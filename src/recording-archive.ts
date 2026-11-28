@@ -2,9 +2,7 @@ import { lstat, mkdir, realpath, unlink } from "node:fs/promises"
 import { join } from "node:path"
 import { CliError, isCliError } from "@wirecat/cli-base"
 import { retryableStatus, statusToCode } from "@wirecat/cli-base/http"
-import { withAttempt } from "@wirecat/cli-core/cli"
-import type { WriterLease } from "@wirecat/cli-core/files"
-import { type RecordingTransferSource, transferRecording } from "@wirecat/cli-core/meetings"
+import { type RecordingTransferSource, transferRecording, type WriterLease, withAttempt } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import {
   type ArchivedFile,

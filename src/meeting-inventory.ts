@@ -1,4 +1,4 @@
-import { addMeetingSeriesInventoryCommand, type MeetingSeriesInventoryReader } from "@wirecat/cli-core/cli"
+import { addMeetingSeriesInventoryCommand, type MeetingSeriesInventoryReader } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { profileAccountKey } from "./config.js"
 import type { RemoteOptions } from "./remote-http.js"

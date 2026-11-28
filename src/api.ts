@@ -14,7 +14,7 @@ import {
   type SourceMeeting,
   type SourceParticipant,
   type SummaryContent,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import { parseZoomChat } from "./chat-file.js"
 import { number, object, string, withIssue, ZoneAssumptions, zoomTime } from "./errors.js"
 import { type RemoteOptions, ZoomRemote } from "./remote-http.js"

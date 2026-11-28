@@ -6,7 +6,7 @@ import {
   type ManagedMeetingChange,
   type MeetingManagement,
   validateMeetingChange,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { object, string } from "./errors.js"
 import { required } from "./recordings.js"

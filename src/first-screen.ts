@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url"
-import { guideCommand, type HelpSection, inSection, MEMO_SCENARIOS } from "@wirecat/cli-core/cli"
+import { guideCommand, type HelpSection, inSection, MEMO_SCENARIOS } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZM } from "./read-only.js"
 

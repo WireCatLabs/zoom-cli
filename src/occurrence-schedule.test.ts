@@ -1,4 +1,4 @@
-import { createUpcomingMeetingReader } from "@wirecat/cli-core/meetings"
+import { createUpcomingMeetingReader } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { zoomOccurrenceSchedule } from "./occurrence-schedule.js"
 

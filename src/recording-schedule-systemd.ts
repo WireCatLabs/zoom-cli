@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process"
 import { isAbsolute, join } from "node:path"
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { openOrdinaryFile, syncDirectory, writeFileAtomic } from "@wirecat/cli-core/files"
+import { openOrdinaryFile, syncDirectory, writeFileAtomic } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import {
   parseRecordingScheduleJob,

@@ -1,7 +1,7 @@
 # Architecture
 
 `@wirecat/cli-base` supplies configuration paths, secure config writes and the keyring seam.
-`@wirecat/cli-core/meetings` supplies the domain model, source/store ports, ingestion, management,
+`@wirecat/cli-core` supplies the domain model, source/store ports, ingestion, management,
 recording transfer, archive synchronization, schedule planning and commands.
 This package contains Zoom-specific login and sources; it contains no SQL.
 

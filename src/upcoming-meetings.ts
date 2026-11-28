@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { createUpcomingMeetingReader } from "@wirecat/cli-core/meetings"
+import { createUpcomingMeetingReader } from "@wirecat/cli-core"
 import { zoomOccurrenceSchedule } from "./occurrence-schedule.js"
 import { type RemoteOptions, ZoomRemote } from "./remote-http.js"
 import { zoomMeetingPath } from "./remote-meeting-id.js"

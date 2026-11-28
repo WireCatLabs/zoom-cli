@@ -1,18 +1,18 @@
 import { isAbsolute } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import type {
-  MeetingMediaDescriptor,
-  MeetingTranscriptionOptions,
-  MeetingTranscriptionReceipt,
-  MeetingTranscriptionSource,
-  MeetingTranscriptReceiptStore,
-} from "@wirecat/cli-core/meetings"
-import type {
-  LocalSpeechRecognitionModel,
-  LocalSpeechRecognizer,
-  LocalSpeechRecognizerOptions,
-} from "@wirecat/cli-core/speech"
-import { openWavAudio, preflightWavAudio, type WavAudioPlan } from "@wirecat/cli-core/speech/wav"
+import {
+  type LocalSpeechRecognitionModel,
+  type LocalSpeechRecognizer,
+  type LocalSpeechRecognizerOptions,
+  type MeetingMediaDescriptor,
+  type MeetingTranscriptionOptions,
+  type MeetingTranscriptionReceipt,
+  type MeetingTranscriptionSource,
+  type MeetingTranscriptReceiptStore,
+  openWavAudio,
+  preflightWavAudio,
+  type WavAudioPlan,
+} from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import { wavFor } from "./media-decode.js"
 
@@ -99,7 +99,7 @@ const engineFailure = async <T>(model: string, work: () => Promise<T>): Promise<
   }
 }
 const loadSpeech = async (): Promise<LocalSpeechPort> => {
-  const speech = await import("@wirecat/cli-core/speech")
+  const speech = await import("@wirecat/cli-core")
   return { describe: speech.localSpeechRecognitionModel, open: speech.openLocalSpeechRecognizer }
 }
 export const createWavTranscriptionSource = (
@@ -229,7 +229,7 @@ export const createLocalTranscriptionCapabilities = (
           env: options.env,
           speech: options.speech,
         })
-        const { transcribeMeeting } = await import("@wirecat/cli-core/meetings")
+        const { transcribeMeeting } = await import("@wirecat/cli-core")
         return await transcribeMeeting(
           source,
           {

@@ -1,6 +1,6 @@
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/server/validators/ajv"
 import { itemEnvelopeSchema, jsonlEndSchema, jsonlItemSchema, listEnvelopeSchema } from "@wirecat/cli-base/standards"
-import { commandContract } from "@wirecat/cli-core/cli"
+import { commandContract } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 

@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { createRecordLog, type Logger } from "@wirecat/cli-base"
-import { startRun } from "@wirecat/cli-core/cli"
+import { startRun } from "@wirecat/cli-core"
 
 type RunStatus = Parameters<ReturnType<typeof startRun>["finish"]>[0]
 

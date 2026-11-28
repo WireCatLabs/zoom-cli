@@ -1,4 +1,3 @@
-import { afterEach } from "vitest"
 import { addProfile } from "../../src/config.js"
 
 export const TEST_PROFILE = "example-profile"
@@ -9,8 +8,3 @@ export const useProfile = (configPath: string, name = TEST_PROFILE, env: NodeJS.
   env.ZM_PROFILE = name
   return name
 }
-
-afterEach(() => {
-  delete process.env.ZM_PROFILE
-  delete process.env.ZM_PROFILE_LOCK
-})

@@ -1,4 +1,4 @@
-import { type Body, modelCatalogueCommand } from "@wirecat/cli-core/cli"
+import { type Body, modelCatalogueCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 export const addModelsCommands = (

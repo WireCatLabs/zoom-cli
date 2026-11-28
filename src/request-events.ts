@@ -1,5 +1,5 @@
 import { isCliError } from "@wirecat/cli-base"
-import { currentAttempt, providerRequest, type RequestEvent } from "@wirecat/cli-core/cli"
+import { currentAttempt, providerRequest, type RequestEvent } from "@wirecat/cli-core"
 
 const SEGMENT = /^(?:v\d+|[a-z][a-z_]{0,23})$/
 

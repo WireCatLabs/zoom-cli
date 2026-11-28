@@ -1,6 +1,6 @@
 import { CliError, errorObjectOf } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { FETCH, LOCAL_READ, LOCAL_WRITE, REMOTE_WRITE } from "@wirecat/cli-core/cli"
+import { FETCH, LOCAL_READ, LOCAL_WRITE, REMOTE_WRITE } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { expect, it } from "vitest"
 import { hostFailureContext, reportFailure } from "./answer-policy.js"

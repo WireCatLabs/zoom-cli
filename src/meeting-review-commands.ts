@@ -1,7 +1,17 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, LOCAL_READ, listOf, NO_EFFECTS, withQuery } from "@wirecat/cli-core/cli"
-import { type MeetingReview, meetingLinkItem, meetingReviewItem } from "@wirecat/cli-core/meetings"
-import type { MeetingLink, MeetingLinksRequest, MeetingReviewRequest } from "@wirecat/cli-core/services"
+import {
+  type Body,
+  LOCAL_READ,
+  listOf,
+  type MeetingLink,
+  type MeetingLinksRequest,
+  type MeetingReview,
+  type MeetingReviewRequest,
+  meetingLinkItem,
+  meetingReviewItem,
+  NO_EFFECTS,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 import {

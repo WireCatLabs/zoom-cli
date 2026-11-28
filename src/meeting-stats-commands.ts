@@ -1,16 +1,21 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, itemOf, LOCAL_READ, listOf, NO_EFFECTS } from "@wirecat/cli-core/cli"
 import {
+  type Body,
+  itemOf,
+  LOCAL_READ,
+  listOf,
   MEETING_COUNTS_GROUPINGS,
   type MeetingCounts,
   type MeetingCountsGrouping,
+  type MeetingCountsRequest,
   type MeetingStats,
+  type MeetingStatsRequest,
   meetingCountsItem,
   meetingSpeakerItem,
   meetingStatsItem,
-} from "@wirecat/cli-core/meetings"
-import type { MeetingCountsRequest, MeetingStatsRequest } from "@wirecat/cli-core/services"
+  NO_EFFECTS,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 import { type SelectionFlags, selectionOf, selectionOptions } from "./meeting-selection-options.js"

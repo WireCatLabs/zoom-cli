@@ -1,6 +1,6 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
 import { timezoneOf, wallTime } from "@wirecat/cli-base/query"
-import type { JsonValue, MeetingStore } from "@wirecat/cli-core/meetings"
+import type { JsonValue, MeetingStore } from "@wirecat/cli-core"
 
 export const checkCancelled = (signal?: AbortSignal): void => {
   if (!signal?.aborted) return

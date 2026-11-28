@@ -1,7 +1,9 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingPreparationReader } from "@wirecat/cli-core/cli"
-import type { MeetingProviderScope } from "@wirecat/cli-core/meetings"
-import { validateMeetingPreparationRequest } from "@wirecat/cli-core/services"
+import {
+  type MeetingPreparationReader,
+  type MeetingProviderScope,
+  validateMeetingPreparationRequest,
+} from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import type { ContextCapture } from "./meeting-communications-binding.js"
 import type { RemoteOptions } from "./remote-http.js"

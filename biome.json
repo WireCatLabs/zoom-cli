@@ -41,12 +41,14 @@
                   {
                     "group": ["@modelcontextprotocol/**"],
                     "message": "only src/mcp.ts serves MCP; commands and services do not know the protocol"
-                  },
-                  {
-                    "group": ["@wirecat/cli-core/store"],
+                  }
+                ],
+                "paths": {
+                  "@wirecat/cli-core": {
+                    "importNames": ["openStore"],
                     "message": "src/store-connection.ts opens the shared store; the rest of zoom receives it as a dependency"
                   }
-                ]
+                }
               }
             }
           }
@@ -61,12 +63,12 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
-                "patterns": [
-                  {
-                    "group": ["@wirecat/cli-core/store"],
+                "paths": {
+                  "@wirecat/cli-core": {
+                    "importNames": ["openStore"],
                     "message": "src/store-connection.ts opens the shared store; the rest of zoom receives it as a dependency"
                   }
-                ]
+                }
               }
             }
           }

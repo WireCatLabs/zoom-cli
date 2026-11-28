@@ -1,13 +1,14 @@
 import { CliError } from "@wirecat/cli-base"
-import { readOnlyLockOf, setupPermissionCeiling } from "@wirecat/cli-core/cli"
 import {
   CEILING_KEY,
   keyForCommand,
   LEVELS,
   type Level,
   levelFor,
+  readOnlyLockOf,
   DEFAULT_PERMISSIONS as SHARED_DEFAULT_PERMISSIONS,
-} from "@wirecat/cli-core/sends"
+  setupPermissionCeiling,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { PROFILE_FREE } from "./commands.js"
 import type { ZoomConfig } from "./config.js"

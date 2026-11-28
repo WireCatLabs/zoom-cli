@@ -2,9 +2,13 @@ import { mkdtemp } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { CliError, memoryKeyring } from "@wirecat/cli-base"
-import { parseMeetingReference } from "@wirecat/cli-core"
-import { createMeetingContext, type MeetingMediaDescriptor, transcribeMeeting } from "@wirecat/cli-core/meetings"
-import { memoryMeetingStore, sampleMeeting } from "@wirecat/cli-core/meetings/testing"
+import {
+  createMeetingContext,
+  type MeetingMediaDescriptor,
+  parseMeetingReference,
+  transcribeMeeting,
+} from "@wirecat/cli-core"
+import { memoryMeetingStore, sampleMeeting } from "@wirecat/cli-core/testing"
 import { expect, it, vi } from "vitest"
 import { readAnswer, readJsonlPage, readReceipt } from "../scripts/testing/answers.js"
 import { fakeConnection } from "../scripts/testing/connection.js"
@@ -34,7 +38,7 @@ const setup = async () => {
     data: (text) => output.push(text),
     diagnostic: (text) => errors.push(text),
   }
-  const writes = vi.fn(async (meetingId: number, change: import("@wirecat/cli-core/meetings").MeetingContextChange) => {
+  const writes = vi.fn(async (meetingId: number, change: import("@wirecat/cli-core").MeetingContextChange) => {
     if (change.action === "event.link") return { meetingId, eventId: change.eventId, previousEventId: 2, changed: true }
     if (change.action === "person.link")
       return {

@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { actorOf, type Body, itemOf, LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import { validateMeetingContextChange } from "@wirecat/cli-core/meetings"
+import { actorOf, type Body, itemOf, LOCAL_READ, LOCAL_WRITE, validateMeetingContextChange } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 import {

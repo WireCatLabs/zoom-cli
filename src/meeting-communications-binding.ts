@@ -1,7 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { isFolderProvider } from "@wirecat/cli-core"
-import type { MeetingOwner } from "@wirecat/cli-core/meetings"
-import type { ContextSource } from "@wirecat/cli-core/services"
+import { type ContextSource, isFolderProvider, type MeetingOwner } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { type ConfiguredContextSource, contextSourcesSchema } from "./context-sources.js"
 

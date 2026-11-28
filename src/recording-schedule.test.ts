@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { planRecordingArchiveSchedule, type RecordingCatalog } from "@wirecat/cli-core/meetings"
+import { planRecordingArchiveSchedule, type RecordingCatalog } from "@wirecat/cli-core"
 import { expect, it, vi } from "vitest"
 import {
   createRecordingScheduleService,

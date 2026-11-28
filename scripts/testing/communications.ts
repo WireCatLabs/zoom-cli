@@ -1,5 +1,5 @@
 import { parseLucene } from "@wirecat/cli-base/query"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { contractSeed } from "@wirecat/cli-core/testing"
 import { setConfig } from "../../src/config.js"
 import { now, preparationFixture } from "./preparation.js"

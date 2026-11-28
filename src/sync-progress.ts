@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { checkpointPath, progressOf, readCheckpoint, saveCheckpoint } from "@wirecat/cli-core/background"
-import type { RunReport } from "@wirecat/cli-core/meetings"
+import { checkpointPath, progressOf, type RunReport, readCheckpoint, saveCheckpoint } from "@wirecat/cli-core"
 import { zmPaths } from "./folders.js"
 
 export const meetingProgress = (profile: string, env: NodeJS.ProcessEnv, now: () => number = Date.now) => {

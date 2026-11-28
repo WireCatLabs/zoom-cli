@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingSource } from "@wirecat/cli-core/meetings"
+import type { MeetingSource } from "@wirecat/cli-core"
 import { ZOOM_FINDS, ZoomApiSource } from "./api.js"
 import { filesZone, type ZoomConfig } from "./config.js"
 import type { ZoneAssumptions } from "./errors.js"

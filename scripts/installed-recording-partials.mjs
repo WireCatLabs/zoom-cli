@@ -8,8 +8,8 @@ import { pathToFileURL } from "node:url"
 const root = resolve(process.argv[2])
 const require = createRequire(join(root, "node_modules/@wirecat/zoom-cli/package.json"))
 const load = (name) => import(pathToFileURL(require.resolve(name)).href)
-const { NativeRecordingPartialStore } = await load("@wirecat/cli-core/persistence/native")
-const { transferRecording } = await load("@wirecat/cli-core/meetings")
+const { NativeRecordingPartialStore } = await load("@wirecat/cli-core")
+const { transferRecording } = await load("@wirecat/cli-core")
 const { ZoomRecordings, verifyArchive } = await load("@wirecat/zoom-cli")
 const digest = (value) => createHash("sha256").update(value).digest("hex")
 const locator = { provider: "example-calls", account: "AliceExample", occurrenceId: "weekly", assetId: "audio" }

@@ -1,5 +1,9 @@
-import { type RecordingAssetLocator, type RecordingPartial, strongRecordingValidator } from "@wirecat/cli-core/meetings"
-import { NativeRecordingPublication } from "@wirecat/cli-core/persistence/native"
+import {
+  NativeRecordingPublication,
+  type RecordingAssetLocator,
+  type RecordingPartial,
+  strongRecordingValidator,
+} from "@wirecat/cli-core"
 import type { ArchivedFile, ArchiveManifest } from "./recording-manifest.js"
 
 export interface RecordingPromotion {

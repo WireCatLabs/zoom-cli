@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingEmbedder, ModelChoice } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MeetingEmbedder, MessageStore, ModelChoice } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import {
   type MeetingEmbeddingOptions,
@@ -12,7 +11,7 @@ import {
 } from "./meeting-semantic-commands.js"
 
 type ProducerSemanticApi = Pick<
-  typeof import("@wirecat/cli-core/services"),
+  typeof import("@wirecat/cli-core"),
   | "meetingEmbeddingModel"
   | "createMeetingRemoteModel"
   | "openMeetingEmbedder"
@@ -20,7 +19,7 @@ type ProducerSemanticApi = Pick<
   | "proposeMeetingEmbedding"
   | "applyMeetingEmbedding"
 >
-const loadProducer = async (): Promise<ProducerSemanticApi> => import("@wirecat/cli-core/services")
+const loadProducer = async (): Promise<ProducerSemanticApi> => import("@wirecat/cli-core")
 /** The connection selects the account; explicit command options select the model. */
 export const createMeetingSemanticCapabilities = (
   store: Pick<MessageStore, "meetings" | "meetingVectors"> & { knowledge?: MessageStore["knowledge"] },

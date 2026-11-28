@@ -2,33 +2,27 @@ import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import {
   type Body,
+  createMeetingSearchCommand,
   FETCH,
   LOCAL_READ,
   listOf,
-  NO_EFFECTS,
-  overrideSharedContract,
-  pagingOf,
-} from "@wirecat/cli-core/cli"
-import { meetingHitsList } from "@wirecat/cli-core/meetings"
-import {
-  createMeetingSearchCommand,
   type MeetingHitSearch,
   type MeetingSearchFlags,
   meetingHitSearchRequest,
+  meetingHitsList,
   meetingSearchArguments,
   meetingSearchMeta,
-} from "@wirecat/cli-core/meetings/cli"
+  NO_EFFECTS,
+  overrideSharedContract,
+  pagingOf,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import type { ArchiveTranscriptService } from "./archive-commands.js"
 import type { ArchiveTranscriptMatch } from "./archive-transcripts.js"
 import { bytes } from "./execution.js"
 import { type MeetingSemanticCapabilities, validateMeetingSemantic } from "./meeting-semantic-commands.js"
 
-export {
-  type MeetingHitSearch,
-  type MeetingHitSearchOptions,
-  validateMeetingHitSearch,
-} from "@wirecat/cli-core/meetings/cli"
+export { type MeetingHitSearch, type MeetingHitSearchOptions, validateMeetingHitSearch } from "@wirecat/cli-core"
 
 interface SearchOptions extends MeetingSearchFlags {
   model?: string
@@ -81,7 +75,7 @@ const recordingHit = (directory: string) => (match: ArchiveTranscriptMatch) => {
   }
 }
 
-type CombinedPage = Awaited<ReturnType<typeof import("@wirecat/cli-core/services").searchMeetingsCombined>>
+type CombinedPage = Awaited<ReturnType<typeof import("@wirecat/cli-core").searchMeetingsCombined>>
 
 /** Combined hits as the list answer: each cites a line, says how it was found, and keeps its passage. */
 const combinedList = (found: CombinedPage, limit: number, args: Record<string, unknown>): Body =>

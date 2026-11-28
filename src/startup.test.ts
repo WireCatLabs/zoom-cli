@@ -32,8 +32,8 @@ const loadedAtStart = (bin: string) => {
 describe("starting zm", () => {
   it("**answers a bare --version without cli-core's command tree**: it was 1,100 of 1,150 files", () => {
     const packages = loadedAtStart(join(import.meta.dirname, "bin", "main.ts"))
-    expect(packages).not.toContain("@wirecat/cli-core/cli")
     expect(packages).not.toContain("@wirecat/cli-core")
-    expect(packages).toContain("@wirecat/cli-core/cli/start")
+    expect(packages).not.toContain("@wirecat/cli-core")
+    expect(packages).toContain("@wirecat/cli-core/start")
   })
 })

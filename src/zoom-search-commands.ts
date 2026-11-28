@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, listOf, NO_EFFECTS, REMOTE_READ } from "@wirecat/cli-core/cli"
+import { type Body, listOf, NO_EFFECTS, REMOTE_READ } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZOOM_SEARCH_SOURCES, type ZoomSearch, type ZoomSearchSource } from "./zoom-search.js"
 

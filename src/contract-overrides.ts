@@ -47,7 +47,7 @@ export const SHELL_OVERRIDES: Readonly<{
       command: ["search"],
       field: "description",
       before:
-        "find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, the separate memo CLI: memo search mail",
+        "find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, wcat: wcat search mail",
       after: "opt-in shared store search; meetings by default",
       reason:
         "Zoom searches explicit local meeting and archive sources, with opt-in unified store reads rather than a live messenger backend.",

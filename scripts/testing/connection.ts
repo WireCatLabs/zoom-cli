@@ -1,4 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 import type { StoreConnection } from "../../src/store-connection.js"
 
 /** Tests fake only the parts of a connection or store a command reaches. */

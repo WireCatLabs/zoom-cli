@@ -6,7 +6,7 @@ import {
   planRecordingArchiveSchedule,
   type RecordingArchiveSchedule,
   recordingArchiveScheduleWindow,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import { profileAccountKey } from "./config.js"
 import { checkCancelled } from "./errors.js"
 import { type ArchiveSyncReceipt, syncRecordingArchive } from "./recording-sync.js"

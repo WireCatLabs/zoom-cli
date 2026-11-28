@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Writable } from "node:stream"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { snakeKeys } from "@wirecat/cli-core/cli"
+import { snakeKeys } from "@wirecat/cli-core"
 import { expect, it, vi } from "vitest"
 import { readReceipt } from "../scripts/testing/answers.js"
 import { fakeConnection } from "../scripts/testing/connection.js"
@@ -36,9 +36,6 @@ vi.mock("@wirecat/cli-core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@wirecat/cli-core")>()),
   parseMeetingReference: api.parseMeetingReference,
   canonicalMeetingReference: api.canonicalMeetingReference,
-}))
-vi.mock("@wirecat/cli-core/services", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@wirecat/cli-core/services")>()),
   readMeetingEvidence: api.readMeetingEvidence,
   personMeetingContext: api.personMeetingContext,
   proposeMeetingTask: api.proposeMeetingTask,

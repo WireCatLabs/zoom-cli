@@ -1,14 +1,14 @@
 import { CliError } from "@wirecat/cli-base"
 import {
   addMeetingBatchCommand,
+  addMeetingPassageCommand,
   addMeetingProjectCandidatesCommand,
   type Body,
   environmentOf,
   formatMeetingBatch,
+  type MeetingBatchReader,
   passageForRun,
-} from "@wirecat/cli-core/cli"
-import type { MeetingBatchReader } from "@wirecat/cli-core/meetings"
-import { addMeetingPassageCommand } from "@wirecat/cli-core/meetings/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type AnswerFormat, bodyOf } from "./answer-output.js"
 import { applyArchiveImport, preflightArchiveImport } from "./archive-import.js"

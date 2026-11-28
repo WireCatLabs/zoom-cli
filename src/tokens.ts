@@ -9,7 +9,7 @@ import {
   type TokenSet,
   tokenKeeper,
   zoomTokenCodec,
-} from "@wirecat/cli-core/oauth"
+} from "@wirecat/cli-core"
 import { ZM } from "./identity.js"
 
 export const REDIRECT = "https://wirecat.dev/zoom-callback"

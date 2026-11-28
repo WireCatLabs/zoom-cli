@@ -12,7 +12,7 @@ import {
   systemKeyring,
 } from "@wirecat/cli-base"
 import { hostFetch } from "@wirecat/cli-base/http"
-import { startCli } from "@wirecat/cli-core/cli/start"
+import { startCli } from "@wirecat/cli-core/start"
 import { dropOwnFolderOverrides } from "../folders.js"
 import { ZM, ZOOM_HOSTS } from "../identity.js"
 import { VERSION } from "../version.js"
@@ -37,7 +37,7 @@ await startCli({
       { TokenManager },
       { zoomClientId },
     ] = await Promise.all([
-      import("@wirecat/cli-core/cli"),
+      import("@wirecat/cli-core"),
       import("../config.js"),
       import("../folders.js"),
       import("../output-file.js"),
@@ -45,7 +45,7 @@ await startCli({
       import("../run-log.js"),
       import("../store-connection.js"),
       import("../streaming.js"),
-      import("@wirecat/cli-core/oauth"),
+      import("@wirecat/cli-core"),
       import("../tokens.js"),
       import("../zoom-app.js"),
     ])

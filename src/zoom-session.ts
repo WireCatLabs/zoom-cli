@@ -1,5 +1,5 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { type Configuration, environmentOf, oauthSessionCommand } from "@wirecat/cli-core/cli"
+import { type Configuration, environmentOf, oauthSessionCommand } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { addProfile, readConfig, setConfig } from "./config.js"
 import { legacyLoginService } from "./folders.js"

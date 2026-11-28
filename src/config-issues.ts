@@ -1,4 +1,4 @@
-import { type ConfigIssue, checkConfigText } from "@wirecat/cli-core/cli"
+import { type ConfigIssue, checkConfigText } from "@wirecat/cli-core"
 import type * as v from "valibot"
 
 /** An issue with the path in the file that `config unset` removes. */

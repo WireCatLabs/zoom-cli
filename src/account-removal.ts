@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { type AccountRemoval, accountRemoveCommand } from "@wirecat/cli-core/cli"
+import { type AccountRemoval, accountRemoveCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { zmPaths } from "./folders.js"
 import { profileAccountKey } from "./profile.js"

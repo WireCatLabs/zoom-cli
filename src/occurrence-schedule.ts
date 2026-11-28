@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingOccurrence, MeetingOccurrenceSchedule } from "@wirecat/cli-core/meetings"
+import type { MeetingOccurrence, MeetingOccurrenceSchedule } from "@wirecat/cli-core"
 import { object, zoomInstant } from "./errors.js"
 
 function invalid(field: string): never {

@@ -1,7 +1,7 @@
 import { createRenderer, exitCodeOfAnswer, projectFields } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import type { Meta } from "@wirecat/cli-base/standards"
-import { type Body, itemOf, listOf, metaNow, renderAnswer, snakeKeys } from "@wirecat/cli-core/cli"
+import { type Body, itemOf, listOf, metaNow, renderAnswer, snakeKeys } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { normalizeZoomAnswer } from "./answer-entities.js"
 
