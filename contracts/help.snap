@@ -20,7 +20,8 @@ Works with:
   wa                                    WhatsApp in the same local store: search, review and tasks offline
   drive                                 Google Drive and Docs as local text, searchable with your other WireCat data
   gcal                                  Google Calendar events, searchable with your other WireCat data
-  memo context <person>                 one person across messengers, mail, notes and meetings
+  wcat context <person>                 one person across messengers, mail, notes and meetings
+  files                                 notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
   mail                                  IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
   b24                                   Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
   amo                                   amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
