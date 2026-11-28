@@ -13,13 +13,13 @@ import {
   environmentOf,
   isBody,
   itemAnswer,
+  type MeetingStore,
   meetingAnswerBody,
   pagingOf,
   runBudgetOf,
   snakeKeys,
   writesNewFileOnlyWith,
-} from "@wirecat/cli-core/cli"
-import type { MeetingStore } from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { addZoomSkillCommands } from "./agent-skill.js"
 import { declareZoomAnswers } from "./answer-entities.js"
@@ -200,7 +200,7 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
       "meetings" in body.item &&
       "warnings" in body.item
     )
-      progress.complete(body.item as import("@wirecat/cli-core/meetings").RunReport)
+      progress.complete(body.item as import("@wirecat/cli-core").RunReport)
     if (!execution) throw new CliError("configuration_error", "command execution is not initialized")
     const answer = renderBody(execution.action, body, {
       format,

@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { NO_EFFECTS } from "@wirecat/cli-core/cli"
-import { addMeetingCommands } from "@wirecat/cli-core/meetings/cli"
+import { addMeetingCommands, NO_EFFECTS } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { runsLong } from "./execution.js"
 

@@ -1,6 +1,6 @@
 import type { ErrorReason } from "@wirecat/cli-base/standards"
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
-import type { AppIdentity } from "@wirecat/cli-core/cli/start"
+import type { AppIdentity } from "@wirecat/cli-core/start"
 import { VERSION } from "./version.js"
 
 export const CLIENT_ID_MISSING = "zoom.client-id-missing"

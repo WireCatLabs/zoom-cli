@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { constants, constantsSchema, oauthApp, oauthClientReport } from "@wirecat/cli-core/constants"
+import { constants, constantsSchema, oauthApp, oauthClientReport } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { REDIRECT } from "./tokens.js"
 

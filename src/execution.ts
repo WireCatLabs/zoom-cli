@@ -1,7 +1,7 @@
 import { CliError, createOutputBuffer, type OutputBuffer } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import type { Meta } from "@wirecat/cli-base/standards"
-import { type BaseEnvironment, parseDuration } from "@wirecat/cli-core/cli"
+import { type BaseEnvironment, parseDuration } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { readMetadata } from "./answers.js"
 

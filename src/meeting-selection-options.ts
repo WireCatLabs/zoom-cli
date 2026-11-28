@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { dateRange, defineQuery, type Predicate, queryFieldsOf } from "@wirecat/cli-base/query"
-import { dateWindow, listQuery, nativeTerms, typedQuery } from "@wirecat/cli-core/cli"
-import { meetingLink } from "@wirecat/cli-core/meetings"
+import { dateWindow, listQuery, meetingLink, nativeTerms, typedQuery } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 

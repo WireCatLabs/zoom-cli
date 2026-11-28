@@ -1,5 +1,8 @@
-import type { RecordingAssetLocator, RecordingTransferWriter } from "@wirecat/cli-core/meetings"
-import { NativeRecordingPartialStore } from "@wirecat/cli-core/persistence/native"
+import {
+  NativeRecordingPartialStore,
+  type RecordingAssetLocator,
+  type RecordingTransferWriter,
+} from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 
 const operation = async <T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> => {

@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { SearchAllFound, SearchAllRequest } from "@wirecat/cli-core/services"
+import type { SearchAllFound, SearchAllRequest } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 
 export type UnifiedSearchRequest = Pick<SearchAllRequest, "text" | "limit" | "offset" | "only" | "exact" | "signal">

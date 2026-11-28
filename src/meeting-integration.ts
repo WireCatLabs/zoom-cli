@@ -1,6 +1,11 @@
 import { CliError } from "@wirecat/cli-base"
-import { canonicalMeetingReference, parseMeetingReference } from "@wirecat/cli-core"
-import type { MeetingContextChange, MeetingContextReceipt, MeetingMutationOptions } from "@wirecat/cli-core/meetings"
+import {
+  canonicalMeetingReference,
+  type MeetingContextChange,
+  type MeetingContextReceipt,
+  type MeetingMutationOptions,
+  parseMeetingReference,
+} from "@wirecat/cli-core"
 
 export type MeetingLinkChange = Extract<MeetingContextChange, { action: "event.link" | "person.link" }>
 export interface MeetingIntegrationCapabilities {

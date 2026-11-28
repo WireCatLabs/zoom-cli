@@ -363,7 +363,7 @@ describe("installed package", { concurrent: false, shuffle: false, timeout: 1500
         "--input-type=module",
         "-e",
         `
-      const { openStore } = await import('@wirecat/cli-core/store');
+      const { openStore } = await import('@wirecat/cli-core');
       const store = await openStore();
       try { console.log(JSON.stringify(await store.accounts.storedAccounts())); }
       finally { await store.close(); }

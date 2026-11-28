@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, itemOf, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import { speechModel } from "@wirecat/cli-core/speech"
+import { type Body, itemOf, LOCAL_WRITE, speechModel } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes, duration, runsLong } from "./execution.js"
 import {

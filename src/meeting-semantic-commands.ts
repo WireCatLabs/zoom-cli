@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, FETCH, itemOf } from "@wirecat/cli-core/cli"
-import type { MeetingHitSearchOptions } from "@wirecat/cli-core/meetings/cli"
+import { type Body, FETCH, itemOf, type MeetingHitSearchOptions } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 

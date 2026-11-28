@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { COMMANDS_PAGE_LABELS, commandsPage, describeOptions, describeProgram } from "@wirecat/cli-base/commands"
-import { commandHelpMarkdown } from "@wirecat/cli-core/cli"
+import { commandHelpMarkdown } from "@wirecat/cli-core"
 import { createProgram } from "./command-program.ts"
 
 const program = createProgram()

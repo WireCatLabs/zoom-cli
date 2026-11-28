@@ -1,7 +1,7 @@
 import { lstat, mkdir, readdir } from "node:fs/promises"
 import { isAbsolute, join, parse, relative, sep } from "node:path"
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { openOrdinaryFile, writeFileAtomic } from "@wirecat/cli-core/files"
+import { openOrdinaryFile, writeFileAtomic } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import {
   parseRecordingScheduleJob,

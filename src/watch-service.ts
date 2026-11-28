@@ -1,5 +1,5 @@
 import { CliError, isCliError, realSleep } from "@wirecat/cli-base"
-import { importFiles, type MeetingStore, pull } from "@wirecat/cli-core/meetings"
+import { importFiles, type MeetingStore, pull } from "@wirecat/cli-core"
 import { ZoomApiSource } from "./api.js"
 import { filesZone, type ZoomConfig } from "./config.js"
 import { checkCancelled, type ZoneAssumptions } from "./errors.js"

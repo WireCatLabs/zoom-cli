@@ -3,11 +3,11 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 
 export const checkPreparationCommunications = async ({ load, path, now, key, connector, readOptions }) => {
-  const { openStore } = await load("@wirecat/cli-core/store")
+  const { openStore } = await load("@wirecat/cli-core")
   const { contractSeed } = await load("@wirecat/cli-core/testing")
   const { parseLucene } = await load("@wirecat/cli-base/query")
   const { captureContextSources, createZoomPreparationReader } = await load("@wirecat/zoom-cli")
-  const { readMeetingPreparation, callMeetingPreparationTool } = await load("@wirecat/cli-core/cli")
+  const { readMeetingPreparation, callMeetingPreparationTool } = await load("@wirecat/cli-core")
   const { projectFields } = await load("@wirecat/cli-base")
   const store = await openStore({ path, now: () => now - 86400000 })
   let folderId

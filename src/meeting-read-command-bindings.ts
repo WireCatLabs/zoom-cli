@@ -1,4 +1,4 @@
-import { addMeetingPreparationCommand } from "@wirecat/cli-core/cli"
+import { addMeetingPreparationCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import type { ContextCapture } from "./meeting-communications-binding.js"
 import {

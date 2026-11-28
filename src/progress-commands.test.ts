@@ -2,7 +2,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { recordingAssetFingerprint } from "@wirecat/cli-core/meetings"
+import { recordingAssetFingerprint } from "@wirecat/cli-core"
 import { expect, it, vi } from "vitest"
 import { readAnswer } from "../scripts/testing/answers.js"
 import { useProfile } from "../scripts/testing/profile.js"
@@ -99,7 +99,7 @@ it("archive status counts confirmed acknowledgements, refuses another profile an
 
 it("refuses a malformed saved ingestion cursor rather than reporting invented progress", async () => {
   const f = await fixture()
-  const { checkpointPath, saveCheckpoint } = await import("@wirecat/cli-core/background")
+  const { checkpointPath, saveCheckpoint } = await import("@wirecat/cli-core")
   const { zmPaths } = await import("./folders.js")
   const path = checkpointPath(zmPaths({ env: f.env }).state, "personal", "meetings")
   saveCheckpoint(path, { done: 1, cursor: { complete: "yes" } })

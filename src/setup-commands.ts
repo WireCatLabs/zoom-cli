@@ -9,7 +9,7 @@ import {
   LOCAL_WRITE,
   NO_EFFECTS,
   settingRows,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { zoomAccountRemoveCommand } from "./account-removal.js"
 import { addStandardCommands } from "./commands.js"

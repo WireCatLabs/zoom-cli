@@ -10,7 +10,7 @@ import {
   termField,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { CONTACT_TYPES, type ContactType, type ZoomContact, type ZoomContacts } from "./contacts.js"
 

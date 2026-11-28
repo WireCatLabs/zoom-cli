@@ -1,7 +1,10 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { NO_EFFECTS, overrideSharedContract } from "@wirecat/cli-core/cli"
-import type { MeetingProjectDiscoveryReader } from "@wirecat/cli-core/meetings"
-import { addMeetingProjectEvidenceCommand } from "@wirecat/cli-core/meetings/cli"
+import {
+  addMeetingProjectEvidenceCommand,
+  type MeetingProjectDiscoveryReader,
+  NO_EFFECTS,
+  overrideSharedContract,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 export const addProjectEvidenceCommand = (

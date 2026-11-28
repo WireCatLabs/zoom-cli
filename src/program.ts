@@ -1,6 +1,10 @@
 import { CliError, type SleepLike } from "@wirecat/cli-base"
-import { type BaseEnvironment, createProgram as sharedProgram } from "@wirecat/cli-core/cli"
-import type { MeetingSource, MeetingStore } from "@wirecat/cli-core/meetings"
+import {
+  type BaseEnvironment,
+  type MeetingSource,
+  type MeetingStore,
+  createProgram as sharedProgram,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import type { ArchiveService, ArchiveTranscriptService, RecordingsService } from "./archive-commands.js"
 import type { ContactsService } from "./contacts-commands.js"

@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { StoredMeetingProjectCandidateReader } from "@wirecat/cli-core/services"
+import type { StoredMeetingProjectCandidateReader } from "@wirecat/cli-core"
 import type { StoreConnection } from "./store-connection.js"
 
 /** Each request owns a read-only connection and settles cleanup before output. */

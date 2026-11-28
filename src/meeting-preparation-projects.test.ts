@@ -1,4 +1,4 @@
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { readAnswer } from "../scripts/testing/answers.js"
 import { preparationFixture } from "../scripts/testing/preparation.js"

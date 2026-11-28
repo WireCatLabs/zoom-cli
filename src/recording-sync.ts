@@ -6,7 +6,7 @@ import {
   RecordingSyncError,
   recordingWindows,
   syncRecordingArchive as syncArchive,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import { validateDownloadOptions } from "./recording-archive.js"
 import { fileRecordingSyncCheckpointStore } from "./recording-sync-store.js"

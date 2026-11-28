@@ -11,11 +11,11 @@ import {
   listQuery,
   NO_EFFECTS,
   REMOTE_READ,
+  recordingWindows,
   typedQuery,
   unfilteredQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { recordingWindows } from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZOOM_ANSWER_ENTITIES } from "./answer-entities.js"
 import { wholeList } from "./answer-output.js"

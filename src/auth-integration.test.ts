@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { PassThrough } from "node:stream"
 import { CliError, memoryKeyring } from "@wirecat/cli-base"
-import { memoryMeetingStore } from "@wirecat/cli-core/meetings/testing"
+import { memoryMeetingStore } from "@wirecat/cli-core/testing"
 import { describe, expect, it } from "vitest"
 import { readAnswer } from "../scripts/testing/answers.js"
 import { fakeConnection } from "../scripts/testing/connection.js"
@@ -485,7 +485,7 @@ it("closes after command failures and preserves the primary error if close also 
 
 it("closes after source and rejected-save errors and sanitizes connector failures", async () => {
   const { deps, stderr, stdout } = await setup()
-  const { fakeMeetingSource } = await import("@wirecat/cli-core/meetings/testing")
+  const { fakeMeetingSource } = await import("@wirecat/cli-core/testing")
   useProfile(deps.configPath, "example")
   let closes = 0
   const store = memoryMeetingStore()

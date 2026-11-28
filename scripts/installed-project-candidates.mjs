@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 export const checkProjectCandidates = async ({ load, path, key, connector, reference, project }) => {
-  const { readMeetingProjectCandidates, callMeetingProjectCandidatesTool } = await load("@wirecat/cli-core/cli")
+  const { readMeetingProjectCandidates, callMeetingProjectCandidatesTool } = await load("@wirecat/cli-core")
   let calls = 0,
     closes = 0
   const read = async (ref, options) => {

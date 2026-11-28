@@ -2,12 +2,14 @@ import { CliError, isCliError } from "@wirecat/cli-base"
 import {
   type MeetingBatchReader,
   type MeetingProjectDiscoveryReader,
+  type MeetingSearchesService,
   type MeetingStore,
   type MeetingTranscriptReceiptStore,
+  type MessageStore,
+  type StoredMeetingProjectCandidateReader,
+  type StoreOptions,
   validateMeetingContextChange,
-} from "@wirecat/cli-core/meetings"
-import type { MeetingSearchesService, StoredMeetingProjectCandidateReader } from "@wirecat/cli-core/services"
-import type { MessageStore, StoreOptions } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { profileAccountKey } from "./config.js"
 import { createLocalTranscriptionCapabilities, type LocalTranscriptionCapabilities } from "./local-transcription.js"
 import type { ContextCapture } from "./meeting-communications-binding.js"
@@ -98,7 +100,7 @@ export const createStoreConnector =
       throw new CliError("validation_error", "expected a selected Zoom profile and read or ingestion intent")
     let store: MessageStore | undefined
     try {
-      const open = options.openStore ?? (await import("@wirecat/cli-core/store")).openStore
+      const open = options.openStore ?? (await import("@wirecat/cli-core")).openStore
       store = await open({
         path: options.path,
         env: options.env,
@@ -122,7 +124,7 @@ export const createStoreConnector =
       let cachedBatchReader: MeetingBatchReader | undefined
       const batchReader = async () => {
         if (!cachedBatchReader) {
-          const { createMeetingBatchReader } = await import("@wirecat/cli-core/services")
+          const { createMeetingBatchReader } = await import("@wirecat/cli-core")
           cachedBatchReader = createMeetingBatchReader(connected, accountId)
         }
         return cachedBatchReader
@@ -131,7 +133,7 @@ export const createStoreConnector =
         meetingPreparation: {
           scope: key,
           create: async (upcoming) => {
-            const { createMeetingPreparationService } = await import("@wirecat/cli-core/services")
+            const { createMeetingPreparationService } = await import("@wirecat/cli-core")
             const reader = connected.contextEvidence
             if (context && !reader)
               throw new CliError("configuration_error", "the installed store does not support bounded communications")
@@ -159,7 +161,7 @@ export const createStoreConnector =
         close: () => connected.close(),
         appendTranscriptsWithReceipt: (input) => meetings.appendTranscriptsWithReceipt(ownAccount(input, "append")),
         meetingProjectCandidates: async (reference, request) => {
-          const { createStoredMeetingProjectCandidateReader } = await import("@wirecat/cli-core/services")
+          const { createStoredMeetingProjectCandidateReader } = await import("@wirecat/cli-core")
           const read = createStoredMeetingProjectCandidateReader(key, accountId, {
             meetings,
             vocabulary: connected.knowledge,
@@ -167,7 +169,7 @@ export const createStoreConnector =
           return read(reference, request)
         },
         meetingProjectEvidence: async (project, request) => {
-          const { readMeetingProjectDiscovery } = await import("@wirecat/cli-core/services")
+          const { readMeetingProjectDiscovery } = await import("@wirecat/cli-core")
           return readMeetingProjectDiscovery(
             {
               vocabulary: connected.knowledge,
@@ -205,7 +207,7 @@ export const createStoreConnector =
         },
         meetingSearch: async (query, request) => {
           validateMeetingHitSearch(query, request)
-          const { searchMeetingHits } = await import("@wirecat/cli-core/services")
+          const { searchMeetingHits } = await import("@wirecat/cli-core")
           return searchMeetingHits({ meetings, knowledge: connected.knowledge }, query, { ...request, accountId })
         },
         meetingIntegration: {
@@ -216,7 +218,7 @@ export const createStoreConnector =
             const change = validateMeetingContextChange(input)
             if (change.action !== "event.link" && change.action !== "person.link")
               throw new CliError("validation_error", "meeting linking supports only explicit event or person changes")
-            const api = await import("@wirecat/cli-core/services")
+            const api = await import("@wirecat/cli-core")
             await api.resolveMeetingReference(meetings, accountId, source.reference, { signal: mutation.signal })
             const service = await api.createMeetingContextService(
               {
@@ -245,30 +247,30 @@ export const createStoreConnector =
         },
         unifiedSearch: async (input) => {
           const request = validateUnifiedSearch(input)
-          const { searchAll } = await import("@wirecat/cli-core/services")
+          const { searchAll } = await import("@wirecat/cli-core")
           // The profile names one Zoom account; another profile's meetings are not this run's to read.
           return searchAll(connected, key, { ...request, scope: { meetings: [key] }, env: options.env })
         },
         meetingContext: createMeetingContextCapabilities(connected, meetings, accountId),
         meetingSemantic: createMeetingSemanticCapabilities(connected, accountId, { env: options.env }),
         meetingSearches: await (async () => {
-          const { meetingSearchesService } = await import("@wirecat/cli-core/services")
+          const { meetingSearchesService } = await import("@wirecat/cli-core")
           return meetingSearchesService(async () => connected.searches)
         })(),
         meetingStats: async (request) => {
-          const { readMeetingStats } = await import("@wirecat/cli-core/services")
+          const { readMeetingStats } = await import("@wirecat/cli-core")
           return readMeetingStats(connected, { ...request, accountId })
         },
         meetingCounts: async (request) => {
-          const { readMeetingCounts } = await import("@wirecat/cli-core/services")
+          const { readMeetingCounts } = await import("@wirecat/cli-core")
           return readMeetingCounts(connected, { ...request, accountId })
         },
         meetingReview: async (request) => {
-          const { readMeetingReview } = await import("@wirecat/cli-core/services")
+          const { readMeetingReview } = await import("@wirecat/cli-core")
           return readMeetingReview(connected, { ...request, accountId })
         },
         meetingLinks: async (request) => {
-          const { readMeetingLinks } = await import("@wirecat/cli-core/services")
+          const { readMeetingLinks } = await import("@wirecat/cli-core")
           return readMeetingLinks(connected, { ...request, accountId })
         },
       }

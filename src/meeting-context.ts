@@ -1,13 +1,13 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingPassageReader } from "@wirecat/cli-core/meetings"
 import type {
+  MeetingContextReadCapabilities,
   MeetingEvidencePacket,
+  MeetingPassageReader,
   MeetingReadStore,
   PersonMeetingContext,
   PersonMeetingReadStore,
   TaskKind,
-} from "@wirecat/cli-core/services"
-import type { MeetingContextReadCapabilities } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 
 export type MeetingTaskKind = TaskKind
@@ -37,7 +37,7 @@ type ProducerContextApi = Pick<
   "parseMeetingReference" | "canonicalMeetingReference"
 > &
   Pick<
-    typeof import("@wirecat/cli-core/services"),
+    typeof import("@wirecat/cli-core"),
     "readMeetingEvidence" | "personMeetingContext" | "proposeMeetingTask" | "readMeetingPassage"
   >
 
@@ -86,7 +86,7 @@ export const validateTaskProposal = (value: unknown): void => {
     throw new CliError("invalid_response", "task proposal must be unapplied and proposal-only")
 }
 const loadProducer = async (): Promise<ProducerContextApi> => {
-  const [domain, services] = await Promise.all([import("@wirecat/cli-core"), import("@wirecat/cli-core/services")])
+  const [domain, services] = await Promise.all([import("@wirecat/cli-core"), import("@wirecat/cli-core")])
   return { ...services, ...domain }
 }
 export const createMeetingContextCapabilities = (

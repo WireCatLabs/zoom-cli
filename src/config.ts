@@ -5,10 +5,11 @@ import {
   issueMessage,
   KEEP_RUNS_FOR_DAYS,
   KEEP_SUCCESSFUL_RUNS_FOR_DAYS,
+  LEVELS,
+  type Level,
   RUNS_SIZE_LIMIT_MB,
   withSettingDefaults,
-} from "@wirecat/cli-core/cli"
-import { LEVELS, type Level } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import {
   configIssues,

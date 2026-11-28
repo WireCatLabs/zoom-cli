@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { nativeWriterLeaseStore, type WriterLease, type WriterLeaseInfo } from "@wirecat/cli-core/files"
+import { nativeWriterLeaseStore, type WriterLease, type WriterLeaseInfo } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 
 export interface ArchiveLockInfo {

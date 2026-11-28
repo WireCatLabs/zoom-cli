@@ -7,9 +7,9 @@ import {
   LOCAL_READ,
   LOCAL_WRITE,
   NO_EFFECTS,
+  type SearchedResource,
   sharedCommandTemplate,
-} from "@wirecat/cli-core/cli"
-import type { SearchedResource } from "@wirecat/cli-core/services"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import type { ArchiveImportPlan, applyArchiveImport, preflightArchiveImport } from "./archive-import.js"
 import { SHELL_OVERRIDES } from "./contract-overrides.js"

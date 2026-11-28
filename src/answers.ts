@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { CliError } from "@wirecat/cli-base"
 import type { Meta } from "@wirecat/cli-base/standards"
-import { metaNow, runnable, answerSchema as sharedAnswerSchema } from "@wirecat/cli-core/cli"
+import { metaNow, runnable, answerSchema as sharedAnswerSchema } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 import { bodyOf } from "./answer-output.js"

@@ -1,9 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type {
-  RecordingAsset as CommonRecordingAsset,
-  RecordingCatalog,
-  RecordingPage,
-} from "@wirecat/cli-core/meetings"
+import type { RecordingAsset as CommonRecordingAsset, RecordingCatalog, RecordingPage } from "@wirecat/cli-core"
 import { encodeUuid } from "./api.js"
 import { object, string, ZoneAssumptions, zoomTime } from "./errors.js"
 import {

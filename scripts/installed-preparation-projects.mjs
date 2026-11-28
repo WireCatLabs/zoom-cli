@@ -14,9 +14,9 @@ export const checkPreparationProjects = async ({
   connector,
   requestCount,
 }) => {
-  const { openStore } = await load("@wirecat/cli-core/store")
-  const { prepareMeetingProjectEvidence } = await load("@wirecat/cli-core/meetings")
-  const { readMeetingPreparation } = await load("@wirecat/cli-core/cli")
+  const { openStore } = await load("@wirecat/cli-core")
+  const { prepareMeetingProjectEvidence } = await load("@wirecat/cli-core")
+  const { readMeetingPreparation } = await load("@wirecat/cli-core")
   const store = await openStore({ path, now: () => now })
   let candidateReference, fingerprint
   try {

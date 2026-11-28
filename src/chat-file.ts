@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { SourceChatLine } from "@wirecat/cli-core/meetings"
+import type { SourceChatLine } from "@wirecat/cli-core"
 
 const TABBED = /^(\d{1,2}):(\d{2}):(\d{2})\t(.*?):\t(.*)$/
 // Zoom has written spaces where the tabs belong (devforum.zoom.us/t/chat-file-download-format/82490).

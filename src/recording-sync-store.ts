@@ -3,13 +3,14 @@ import { lstat, mkdir, open, rmdir, unlink } from "node:fs/promises"
 import { hostname } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import { openOrdinaryFile, writeFileAtomic } from "@wirecat/cli-core/files"
 import {
+  openOrdinaryFile,
   parseRecordingSyncCheckpoint,
   type RecordingSyncCheckpoint,
   type RecordingSyncCheckpointStore,
   type RecordingSyncLease,
-} from "@wirecat/cli-core/meetings"
+  writeFileAtomic,
+} from "@wirecat/cli-core"
 
 const maxBytes = 8 * 1024 ** 2
 const ownerByteLimit = 32 * 1024

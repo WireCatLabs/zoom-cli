@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url"
 const root = resolve(process.argv[2])
 const require = createRequire(join(root, "node_modules/@wirecat/zoom-cli/package.json"))
 const load = (name) => import(pathToFileURL(require.resolve(name)).href)
-const { NativeRecordingPublication } = await load("@wirecat/cli-core/persistence/native")
+const { NativeRecordingPublication } = await load("@wirecat/cli-core")
 const { ZoomRecordings, verifyArchive } = await load("@wirecat/zoom-cli")
 const digest = (value) => createHash("sha256").update(value).digest("hex")
 const folder = join(root, "native-publication")

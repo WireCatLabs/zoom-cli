@@ -1,11 +1,11 @@
-import { memoryMeetingStore } from "@wirecat/cli-core/meetings/testing"
+import { memoryMeetingStore } from "@wirecat/cli-core/testing"
 import { expect, it, vi } from "vitest"
 import { fakeStore } from "../scripts/testing/connection.js"
 import { createStoreConnector } from "./store-connection.js"
 
 const mocked = vi.hoisted(() => ({ search: vi.fn() }))
-vi.mock("@wirecat/cli-core/services", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@wirecat/cli-core/services")>()),
+vi.mock("@wirecat/cli-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wirecat/cli-core")>()),
   searchAll: mocked.search,
 }))
 const setup = () => ({

@@ -9,7 +9,7 @@ import {
   parseTranscriptText,
   parseVtt,
   type SourceMeeting,
-} from "@wirecat/cli-core/meetings"
+} from "@wirecat/cli-core"
 import { TRANSCRIPT_MAX_BYTES } from "./api.js"
 import { filesZone, type ZoomConfig } from "./config.js"
 

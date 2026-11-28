@@ -1,6 +1,6 @@
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { type SkillEnvironment, skillCommand } from "@wirecat/cli-base/skill"
-import { grantsAuthority, LOCAL_WRITE, NO_EFFECTS, skillCommand as sharedSkillCommand } from "@wirecat/cli-core/cli"
+import { grantsAuthority, LOCAL_WRITE, NO_EFFECTS, skillCommand as sharedSkillCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { SHELL_OVERRIDES } from "./contract-overrides.js"
 import { ZM } from "./read-only.js"

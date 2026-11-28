@@ -9,7 +9,7 @@ import {
   runsCommand,
   sharedStoreCommand,
   takesProfile,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZM } from "./read-only.js"
 

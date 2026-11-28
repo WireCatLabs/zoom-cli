@@ -1,5 +1,5 @@
 import { metaOf } from "@wirecat/cli-base/commands"
-import { changesAuthorityNow, isLogin, isStoreChange, readOnlyLockOf, readOnlyRefusal } from "@wirecat/cli-core/cli"
+import { changesAuthorityNow, isLogin, isStoreChange, readOnlyLockOf, readOnlyRefusal } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZM } from "./identity.js"
 

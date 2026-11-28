@@ -8,12 +8,13 @@ import {
   LOCAL_WRITE,
   listOf,
   listQuery,
+  type MeetingSearchesService,
   NO_EFFECTS,
   SEARCHES_QUERY,
+  savedSearchItem as searchItem,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { type MeetingSearchesService, savedSearchItem as searchItem } from "@wirecat/cli-core/services"
+} from "@wirecat/cli-core"
 import { type Command, CommanderError, Option } from "commander"
 import { type MeetingSearchRun, meetingSearchDefinition } from "./meeting-search-commands.js"
 

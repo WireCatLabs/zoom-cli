@@ -1,15 +1,15 @@
 import { CliError } from "@wirecat/cli-base"
-import { memoryMeetingStore } from "@wirecat/cli-core/meetings/testing"
+import { memoryMeetingStore } from "@wirecat/cli-core/testing"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { fakeStore } from "../scripts/testing/connection.js"
 import type { StoreConnectRequest } from "./store-connection.js"
 import { createStoreConnector } from "./store-connection.js"
 
-const mocked = vi.hoisted(() => ({ openStore: vi.fn(), loaded: vi.fn() }))
-vi.mock("@wirecat/cli-core/store", () => {
-  mocked.loaded()
-  return { openStore: mocked.openStore }
-})
+const mocked = vi.hoisted(() => ({ openStore: vi.fn() }))
+vi.mock("@wirecat/cli-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wirecat/cli-core")>()),
+  openStore: mocked.openStore,
+}))
 const request = { profile: "example", externalId: "zm-profile:example", intent: "read" as const }
 const fixture = () => ({
   meetings: Object.assign(memoryMeetingStore(), {
@@ -37,7 +37,7 @@ beforeEach(() => {
 describe("persistent account connector", () => {
   it("opens preparation with native read-only enforcement and leaves normal indexed reads unchanged", async () => {
     const store = fixture()
-    const openStore = vi.fn(async (_options: import("@wirecat/cli-core/store").StoreOptions) => fakeStore(store))
+    const openStore = vi.fn(async (_options: import("@wirecat/cli-core").StoreOptions) => fakeStore(store))
     const connect = createStoreConnector({ openStore })
     const preparation = await connect({ ...request, intent: "preparation" })
     expect(openStore).toHaveBeenLastCalledWith(expect.objectContaining({ readOnly: true }))
@@ -106,14 +106,12 @@ describe("persistent account connector", () => {
     await connection.close()
   })
 
-  it("imports the store lazily and resolves existing read accounts without registration", async () => {
+  it("opens the store on connect and resolves existing read accounts without registration", async () => {
     const store = fixture()
     mocked.openStore.mockResolvedValue(store)
     const connect = createStoreConnector()
-    expect(mocked.loaded).not.toHaveBeenCalled()
     expect(mocked.openStore).not.toHaveBeenCalled()
     const connection = await connect(request)
-    expect(mocked.loaded).toHaveBeenCalledOnce()
     expect(mocked.openStore).toHaveBeenCalledWith({ path: undefined, env: undefined, now: undefined })
     expect(store.accounts.storedAccount).toHaveBeenCalledWith({ provider: "zoom", account: "zm-profile:example" })
     expect(store.accounts.saveAccount).not.toHaveBeenCalled()

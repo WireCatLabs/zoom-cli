@@ -2,17 +2,19 @@ import {
   appCompleteCommand,
   appDoctorCommand,
   appMcpCommand,
+  assertOverridesTighten,
+  COMMAND_PATH_KEY,
   type Configuration,
   commandPermissions,
   DEFAULT_CONFIG,
   type GlobalFlags,
   NONE_NAMED,
   type ProgramDefinition,
+  permissionOverrides,
   type ResolveOptions,
   runSettings,
   run as sharedRun,
-} from "@wirecat/cli-core/cli"
-import { assertOverridesTighten, COMMAND_PATH_KEY, permissionOverrides } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { zoomRunsCommand } from "./commands.js"
 import { inspectConfig, readConfig } from "./config.js"

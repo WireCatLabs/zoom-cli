@@ -2,7 +2,7 @@ import { createHash } from "node:crypto"
 import { type FileHandle, readdir, realpath } from "node:fs/promises"
 import { join } from "node:path"
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { openOrdinaryFile, writeFileAtomic } from "@wirecat/cli-core/files"
+import { openOrdinaryFile, writeFileAtomic } from "@wirecat/cli-core"
 import { checkCancelled, string } from "./errors.js"
 import type { RecordingAsset, RecordingMeeting } from "./recordings.js"
 

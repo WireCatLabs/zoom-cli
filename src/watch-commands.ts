@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, FETCH, itemOf } from "@wirecat/cli-core/cli"
-import { type RunReport, type WatchSleep, watchMeetingIngestion } from "@wirecat/cli-core/meetings"
+import { type Body, FETCH, itemOf, type RunReport, type WatchSleep, watchMeetingIngestion } from "@wirecat/cli-core"
 import { Argument, type Command } from "commander"
 import { duration } from "./execution.js"
 

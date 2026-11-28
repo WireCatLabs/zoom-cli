@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { createMeetingSeriesInventoryReader, type MeetingSeriesCandidate } from "@wirecat/cli-core/meetings"
+import { createMeetingSeriesInventoryReader, type MeetingSeriesCandidate } from "@wirecat/cli-core"
 import { object } from "./errors.js"
 import { zoomScheduledInstant } from "./occurrence-schedule.js"
 import { type RemoteOptions, ZoomRemote } from "./remote-http.js"

@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { answerEntity, type Body, MEETING_RESULT_ENTITIES, meetingResultItem } from "@wirecat/cli-core/cli"
+import { answerEntity, type Body, MEETING_RESULT_ENTITIES, meetingResultItem } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 

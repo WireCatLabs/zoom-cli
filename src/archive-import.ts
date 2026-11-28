@@ -1,10 +1,6 @@
 import { createHash } from "node:crypto"
 import { CliError, isCliError } from "@wirecat/cli-base"
-import {
-  type MeetingTranscriptReceiptStore,
-  type TranscriptAppend,
-  transcriptLanguage,
-} from "@wirecat/cli-core/meetings"
+import { type MeetingTranscriptReceiptStore, type TranscriptAppend, transcriptLanguage } from "@wirecat/cli-core"
 import { type ArchiveTranscriptOptions, readArchiveTranscripts } from "./archive-transcripts.js"
 import { checkCancelled } from "./errors.js"
 

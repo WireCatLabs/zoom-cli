@@ -14,7 +14,7 @@ import {
   unfilteredQuery,
   withQuery,
   writesOwnerFiles,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { ZOOM_ANSWER_ENTITIES } from "./answer-entities.js"
 import { wholeList } from "./answer-output.js"
