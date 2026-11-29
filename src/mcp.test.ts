@@ -14,7 +14,7 @@ import { createStoreConnector } from "./store-connection.js"
 import { TokenManager } from "./tokens.js"
 
 interface Answer {
-  items: { command: string; excerpt: string }[]
+  items: { command?: string; commands?: string[]; excerpt: string }[]
   error: { code: string }
 }
 
@@ -93,7 +93,9 @@ it("offers three tools and runs a stored read as the command line does", async (
 
 it("offers finite commands and reserves authority changes for an explicit grant", async () => {
   const { call } = await setup()
-  const all = (await call("zm_tools_search", {})).structuredContent.items.map((item) => item.command)
+  const all = (await call("zm_tools_search", {})).structuredContent.items.flatMap(
+    (item) => item.command ?? item.commands ?? [],
+  )
   for (const offered of [
     "meetings create",
     "guide",
@@ -113,7 +115,9 @@ it("offers finite commands and reserves authority changes for an explicit grant"
     expect(described).toMatchObject({ availability: { available: false, permission: "mcp.authority" } })
   }
   const granted = await setup({ "mcp.authority": "allow" })
-  const withAuthority = (await granted.call("zm_tools_search", {})).structuredContent.items.map((item) => item.command)
+  const withAuthority = (await granted.call("zm_tools_search", {})).structuredContent.items.flatMap(
+    (item) => item.command ?? item.commands ?? [],
+  )
   expect(withAuthority).toContain("config set")
   expect(withAuthority).toContain("skill install")
   const changed = await granted.call("zm_write", {
@@ -139,8 +143,8 @@ it("takes ask as yes, since no one is at a terminal, and marks denied commands u
   expect(asked.created).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ apply: true }))
 
   const denied = await setup({ "meetings.create": "readonly" })
-  const all = (await denied.call("zm_tools_search", {})).structuredContent.items.map(
-    (item: { command: string }) => item.command,
+  const all = (await denied.call("zm_tools_search", {})).structuredContent.items.flatMap(
+    (item) => item.command ?? item.commands ?? [],
   )
   expect(all).toContain("meetings list")
   expect(all).toContain("meetings create")
