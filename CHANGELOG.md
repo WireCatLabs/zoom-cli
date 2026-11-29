@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.84.2 — 29.11.2026
+
+### Fixed
+
+- **`search all` over meetings is a little faster.** Built on @wirecat/cli-core 3.3.0 (was 3.2.0). A search with
+  garbled spelling read the whole meeting word list for every meeting account; one open store now reads it once, and
+  again only after the store changes. Results are the same.
+- **The help of `meetings show`, `meetings transcript` and `search all` no longer sends an agent to wcat.** It
+  ended with "record it with `wcat facts add` or `wcat memories add`". zm answers only about its own meetings.
+
 ## 0.84.1 — 29.11.2026
 
 ### Fixed
