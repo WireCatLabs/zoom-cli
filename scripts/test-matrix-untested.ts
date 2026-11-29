@@ -12,6 +12,12 @@ export const UNTESTED: { command: string; option?: string; reason: string }[] = 
     reason:
       "cli-core 0.660.0 src/store/meetings-read-through.test.ts drives archive, server and both on a shared source",
   })),
+  ...["--query", "--meeting"].map((option) => ({
+    command: "meetings sync",
+    option,
+    reason:
+      "cli-core 3.4.1 src/store/meetings-read-through.test.ts drives it on a shared source; zm mounts it unchanged",
+  })),
   {
     command: "session start",
     option: "--no-browser",

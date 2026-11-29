@@ -429,7 +429,7 @@ stored meetings and their records
 
 ### `zm meetings list`
 
-meetings, newest first: the service's and the stored ones, kept in the store
+meetings, newest first: the stored ones and the service's, which it never stores
 
 ```sh
 zm meetings list [query] [options]
@@ -441,7 +441,7 @@ zm meetings list [query] [options]
 
 | Option | What it does |
 |---|---|
-| `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, kept in the store (default: both). |
+| `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, never stored (default: both). |
 | `--limit <n>` | meetings per page; the profile's defaults.limit when absent. |
 | `--page <n>` | which page, starting at 1. |
 
@@ -465,7 +465,7 @@ zm meetings show <meeting> [options]
 
 | Option | What it does |
 |---|---|
-| `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, kept in the store (default: both). |
+| `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, never stored (default: both). |
 
 **Returns:** meeting details — ref, id, provider_id, provider, account, title, url, started_at, and 21 more; every field: zm commands info meetings show
 
@@ -573,6 +573,8 @@ zm meetings sync [options]
 | `--since-time <time>` | fetch meetings starting at or after this ISO 8601 date or time, or 30m, 2h, 7d ago. |
 | `--lookback-days <days>` | revisit recent occurrences for late transcripts (0–31). |
 | `--rescan` | read the last 30 days again, not only what came after the last sync. |
+| `--query <query>` | store what `meetings list <query>` finds on the service and shows unstored; the sync's position stays. |
+| `--meeting <id>` | store one meeting as `meetings show` reads it, with its people, transcript and documents: its number, ref or the service's id. |
 
 **Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, timezone; every field: zm commands info meetings sync
 
@@ -1619,7 +1621,7 @@ zm search all <query> [options]
 | `--page <n>` | which page, starting at 1. |
 | `--exact` | request exact matching; unsupported meeting queries are reported as skipped. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 19 more; every field: zm commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 20 more; every field: zm commands info search all
 
 **Example:** `zm personal search all "example plan" --json`
 
@@ -1682,7 +1684,7 @@ zm search recordings <directory> <query> [options]
 |---|---|
 | `--limit <n>` | how many hits, 1 through 1000 (default 100). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 19 more; every field: zm commands info search recordings
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 20 more; every field: zm commands info search recordings
 
 **Example:** `zm personal search recordings ./zoom-archive "example plan" --limit 100 --offline --json`
 

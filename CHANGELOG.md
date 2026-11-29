@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.85.0 — 29.11.2026
+
+### Added
+
+- **`zm <profile> meetings sync --query <query>` and `meetings sync --meeting <id>`** store what `meetings list
+  <query>` and `meetings show <id>` read from Zoom, the way those commands stored it before. Neither moves the position
+  a plain `meetings sync` reads on from. Built on @wirecat/cli-core 3.4.1 (was 3.4.0).
+
+### Changed — may break callers
+
+- **`meetings list` and `meetings show` no longer write to the store.** A meeting the store lacks is shown from Zoom's
+  answer with `found_in: server`, and its `ref` and `id` are `null`. The answer names the `meetings sync` that stores
+  it. A script that read `id` from such a meeting gets `null` now: run `meetings sync --query` first.
+
 ## 0.84.3 — 29.11.2026
 
 ### Security

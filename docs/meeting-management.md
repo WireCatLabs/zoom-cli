@@ -42,6 +42,12 @@ window at a time, newest first, at most 20 meetings' runs a request; without `st
 it stops before the window's end, the answer says it is not complete and asks for a narrower `started_at`.
 `--backend archive` reads only the stored meetings.
 
+**`meetings list` and `meetings show` never write to the store.** A meeting the store lacks is shown with
+`found_in: server`, and its `ref` and `id` are `null` because it has no stored number yet. To keep what they read, run
+`zm personal meetings sync --query 'started_at:[2026-11-01 TO 2026-11-30]'` for a list or
+`zm personal meetings sync --meeting <provider_id>` for one meeting. Neither moves the position a plain
+`meetings sync` reads on from.
+
 `meetings show <id>` reads a meeting that ran again from Zoom, with its people and transcript. The id is the
 instance uuid that `meetings sync` stores, or a meeting number, which answers with its latest instance. This needs
 the optional `meeting:read:past_meeting` scope.
