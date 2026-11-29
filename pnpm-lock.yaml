@@ -7,7 +7,7 @@ settings:
 overrides:
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
-  '@wirecat/cli-core': 3.0.0-dev
+  '@wirecat/cli-core': 3.2.0-dev
 
 importers:
 
@@ -17,8 +17,8 @@ importers:
         specifier: 2.1.0
         version: 2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core':
-        specifier: 3.0.0-dev
-        version: 3.0.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)
+        specifier: 3.2.0-dev
+        version: 3.2.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -1085,11 +1085,45 @@ packages:
       vitest:
         optional: true
 
-  '@wirecat/cli-core-sqlite@1.1.0':
-    resolution: {integrity: sha512-GpGlh/dAIX/nblBYCdT6DfWSLFxav9mxxeELQAfEuw+QZdT9unKxbi5xa02s/s4JS1P7n0PQx2sCABj4FlMRNw==}
+  '@wirecat/cli-core-sqlite-darwin@1.2.0':
+    resolution: {integrity: sha512-3duQwhIMoQfpI8lmXz3sOqEWcrzbmOPHgnXezYiu5/raQyXnbCslubN9mQfcPjrf++xU6k2RYV5rqgBHHgUVAQ==}
+    cpu: [arm64, x64]
+    os: [darwin]
 
-  '@wirecat/cli-core@3.0.0-dev':
-    resolution: {integrity: sha512-j6aWnKq4W8b2etjD5aYCM/2d2xDG4pcGsyRRy/JNQ9He6ciPx62yVHccbJSiqlzlKr+X5qEa2tdXt91yafS0Og==}
+  '@wirecat/cli-core-sqlite-linux-arm64-gnu@1.2.0':
+    resolution: {integrity: sha512-GL1iChTQgYuRfkNYN0ghle7dD2zdkf4UDv0OBD37Yr29CHJGfV5QakDTNFGTyvPKarUzjxwSq8QLJIDV5PszaA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@wirecat/cli-core-sqlite-linux-arm64-musl@1.2.0':
+    resolution: {integrity: sha512-TZcelh1EQXPlsas/wOjBeAAk/DPLV8NgM1ga7S6HEQ/qGfSEOwnRQoXgPKZilExtJHo27hehKZHKg7W5REU2cw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@wirecat/cli-core-sqlite-linux-x64-gnu@1.2.0':
+    resolution: {integrity: sha512-uN3K8i+0sTIaf19Mkje5TQQ+K6JasqVhovQ0/FTfde9/pFdEvt/lQvEecRVmYHfURBmk45OYXBX0aI2OCwtpvw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@wirecat/cli-core-sqlite-linux-x64-musl@1.2.0':
+    resolution: {integrity: sha512-QCUbotHmsWC7qDnwM3zuAR57QqWoxPxHMsOS+ryM6rMEii5evm9bxcoUAS5LKXXe4Et7vlwtjaXQpc59KXztjg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@wirecat/cli-core-sqlite-win32-x64@1.2.0':
+    resolution: {integrity: sha512-QGRmkW9FeSWK5ntk5wq4/BoqByOi3Qjb50Aewvq06W8CvOOakwQz/Gf78ZWJr2dNGVASDD/BTNhHVPsGbPn/VQ==}
+    cpu: [x64]
+    os: [win32]
+
+  '@wirecat/cli-core-sqlite@1.2.0':
+    resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
+
+  '@wirecat/cli-core@3.2.0-dev':
+    resolution: {integrity: sha512-gzFP/DtOEkTQsuzT8WVLA2xBto8Gbt16fOUE8NICxY+A4tKHCCPEKFJh222qfLpoXYBcoqCQW0Gg+zR7jYdT7g==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -2915,16 +2949,41 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@wirecat/cli-core-sqlite@1.1.0': {}
+  '@wirecat/cli-core-sqlite-darwin@1.2.0':
+    optional: true
 
-  '@wirecat/cli-core@3.0.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)':
+  '@wirecat/cli-core-sqlite-linux-arm64-gnu@1.2.0':
+    optional: true
+
+  '@wirecat/cli-core-sqlite-linux-arm64-musl@1.2.0':
+    optional: true
+
+  '@wirecat/cli-core-sqlite-linux-x64-gnu@1.2.0':
+    optional: true
+
+  '@wirecat/cli-core-sqlite-linux-x64-musl@1.2.0':
+    optional: true
+
+  '@wirecat/cli-core-sqlite-win32-x64@1.2.0':
+    optional: true
+
+  '@wirecat/cli-core-sqlite@1.2.0':
+    optionalDependencies:
+      '@wirecat/cli-core-sqlite-darwin': 1.2.0
+      '@wirecat/cli-core-sqlite-linux-arm64-gnu': 1.2.0
+      '@wirecat/cli-core-sqlite-linux-arm64-musl': 1.2.0
+      '@wirecat/cli-core-sqlite-linux-x64-gnu': 1.2.0
+      '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
+      '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
+
+  '@wirecat/cli-core@3.2.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
       '@wirecat/cli-base': 2.1.0(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
-      '@wirecat/cli-core-sqlite': 1.1.0
+      '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0
       commander: 15.0.0
