@@ -1,5 +1,14 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -72,7 +81,30 @@ beforeAll(() => {
   marker = join(install, "unexpected-access")
   writeFileSync(join(install, "npmrc"), "")
   writeFileSync(join(install, "npm-globalrc"), "")
-  writeFileSync(join(install, "package.json"), JSON.stringify({ private: true, type: "module" }))
+  // The CLI runs against the cli-core it was built with: in a cli-core release check that version is not on npm yet.
+  // A packed copy, not a link: a linked cli-core would load a second cli-base from where pnpm keeps it. npm cannot
+  // pack a folder inside pnpm's store ("Exit handler never called"), so it packs a copy.
+  const coreSource = join(install, "cli-core-source")
+  cpSync(realpathSync(join(root, "node_modules", "@wirecat", "cli-core")), coreSource, {
+    recursive: true,
+    dereference: true,
+  })
+  const [core] = JSON.parse(
+    execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", install, coreSource], {
+      cwd: install,
+      encoding: "utf8",
+      timeout: 30000,
+      env: npmEnvironment(),
+    }),
+  ) as { filename: string }[]
+  writeFileSync(
+    join(install, "package.json"),
+    JSON.stringify({
+      private: true,
+      type: "module",
+      overrides: { "@wirecat/cli-core": `file:${join(install, core?.filename ?? "")}` },
+    }),
+  )
   writeFileSync(
     guard,
     `const fs = require('node:fs');
