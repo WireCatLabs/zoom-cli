@@ -283,7 +283,7 @@
         "meetings",
         "list"
       ],
-      "summary": "meetings, newest first: the service's and the stored ones, kept in the store",
+      "summary": "meetings, newest first: the stored ones and the service's, which it never stores",
       "effects": {
         "remote": "read",
         "local": "read"

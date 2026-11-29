@@ -40,8 +40,9 @@ a profile name. The examples use `personal`.
 - **Read around a hit:** `zm personal meetings passage <ref> --before-n 3 --after-n 3 --format text` for transcript
   cues; for summary and chat hits use `meetings show` or `meetings evidence`. Start small and expand only where the
   context needs it. `meetings show <id> --offline` gives more detail; do not reread full summaries for every hit.
-- **`meetings show` and `meetings list` ask Zoom by default** (`--backend both`) and keep what Zoom returns in the
-  store; one `meetings list` can send up to 126 requests, and `meetings show` from Zoom needs the
+- **`meetings show` and `meetings list` ask Zoom by default** (`--backend both`) and never store what Zoom returns:
+  a meeting with `found_in: server` has `ref` and `id` `null`; `meetings sync --query <query>` or
+  `meetings sync --meeting <provider_id>` stores it. One `meetings list` can send up to 126 requests, and `meetings show` from Zoom needs the
   `meeting:read:past_meeting` scope. Add `--offline` to read only the store; ask Zoom only when the store lacks it.
 - **Stored ids are local database ids**, different from Zoom's meeting ids.
 - **Prefer transcript evidence for consequential claims.** `meetings summary <id>` reads the stored provider
