@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**344 ✅ · 22 ⛔ · 0 ❌** — 95 commands, 271 options.
+**344 ✅ · 24 ⛔ · 0 ❌** — 95 commands, 273 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -85,6 +85,8 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `meetings sync` | `--since-time` | ✅ |  |
 | `meetings sync` | `--lookback-days` | ✅ |  |
 | `meetings sync` | `--rescan` | ✅ |  |
+| `meetings sync` | `--query` | ⛔ | cli-core 3.4.1 src/store/meetings-read-through.test.ts drives it on a shared source; zm mounts it unchanged |
+| `meetings sync` | `--meeting` | ⛔ | cli-core 3.4.1 src/store/meetings-read-through.test.ts drives it on a shared source; zm mounts it unchanged |
 | `meetings import` |  | ✅ |  |
 | `meetings repair` |  | ✅ |  |
 | `meetings repair` | `--yes` | ✅ |  |
