@@ -37,6 +37,9 @@
       "properties": {
         "query": {
           "type": "string"
+        },
+        "schema": {
+          "type": "boolean"
         }
       },
       "required": [],
