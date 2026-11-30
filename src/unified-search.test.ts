@@ -17,7 +17,15 @@ const result = {
   searched: ["meetings"] as const,
   skipped: [],
   accounts: [],
-  meetings: [{ provider: "zoom", account: "zm-profile:example", indexing: "pending" as const, hasMore: false }],
+  meetings: [
+    {
+      provider: "zoom",
+      account: "zm-profile:example",
+      indexing: "pending" as const,
+      hasMore: false,
+      by: "words" as const,
+    },
+  ],
 }
 const setup = async () => {
   const root = await mkdtemp(join(tmpdir(), "zm-test-unified-cli-"))

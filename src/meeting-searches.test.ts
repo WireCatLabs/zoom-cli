@@ -68,7 +68,7 @@ it("saves a search with its options, runs it as search meetings does, and lists,
   stdout.length = 0
   expect(await run(["work", "searches", "run", "example-plan", "--json"], deps)).toBe(0)
   const hits = read()
-  expect(hits.items).toHaveLength(1)
+  expect(hits.items.map((one: { scope: string }) => one.scope)).toEqual(["transcript", "title"])
   expect(hits.items[0].excerpt).toMatch(/example plan/)
   expect(hits.page.limit).toBe(5)
   expect(await run(["work", "searches", "list", "--json"], deps)).toBe(0)
@@ -113,5 +113,5 @@ it("reads a relative date in a saved query at each run", async () => {
   expect(await run(["work", "searches", "create", "recent", "example plan date>=36500d", "--json"], deps)).toBe(0)
   stdout.length = 0
   expect(await run(["work", "searches", "run", "recent", "--json"], deps)).toBe(0)
-  expect(JSON.parse(stdout.join("")).items).toHaveLength(1)
+  expect(JSON.parse(stdout.join("")).items.map((one: { scope: string }) => one.scope)).toEqual(["transcript", "title"])
 })

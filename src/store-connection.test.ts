@@ -65,7 +65,7 @@ describe("persistent account connector", () => {
     await connection.close()
   })
 
-  it("binds search, its index refresh and exact append ports to the connection's account", async () => {
+  it("binds search and exact append ports to the connection's account", async () => {
     const store = fixture()
     const search = vi.fn(async () => ({
       items: [],
@@ -97,7 +97,7 @@ describe("persistent account connector", () => {
     await expect(connection.meetingSearch?.("example", { project: "RES" })).rejects.toMatchObject({
       code: "configuration_error",
     })
-    expect(index).toHaveBeenCalledWith(expect.objectContaining({ accountId: 3 }))
+    expect(index).not.toHaveBeenCalled()
     expect(() =>
       connection.appendTranscriptsWithReceipt?.({ accountId: 99, externalId: "example", transcripts: [], now: 1000 }),
     ).toThrowError(expect.objectContaining({ code: "validation_error" }))

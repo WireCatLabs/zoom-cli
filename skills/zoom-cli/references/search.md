@@ -5,7 +5,8 @@ data.
 
 ## Search meetings
 
-`zm personal search meetings 'budget' --limit 20 --json` indexes newly stored meetings locally first, then searches.
+`zm personal search meetings 'budget' --limit 20 --json` searches without writing. A sync or an import indexes what it
+stored; a meeting not indexed yet makes the coverage `indexing: "pending"`.
 Words match prefixes, configured word forms and garbled spellings (`match: "corrected"`); `exact:word` turns that off.
 The query takes `OR`, `(groups)`, `-word`, `"a phrase"`, `"a b"~N` (within N lines) and `from:"Name"`. Try the full
 name and the abbreviation separately; an empty result does not prove absence from incomplete archives.

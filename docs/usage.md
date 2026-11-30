@@ -329,7 +329,7 @@ the brief. Increase the relevant bound when the coverage identifies truncation.
 | `meetings transcript <meeting>` | read current transcripts |
 | `meetings summary <meeting>` | read stored summaries |
 | `meetings export <meeting> --format markdown\|vtt` | export stored meeting content |
-| `search meetings <query>`, `meetings people <query>` | find stored text, indexing new meetings first, or participants |
+| `search meetings <query>`, `meetings people <query>` | find stored text or participants |
 | `meetings scheduled` | discover one bounded page of candidate series; dates remain unverified |
 | `meetings prepare <series-id>` | gather upcoming proof and cited stored context for one selected series |
 | `meetings projects scan <ref>` | suggest existing projects from a bounded stored meeting evidence page; no links saved |

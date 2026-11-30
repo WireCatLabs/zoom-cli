@@ -201,7 +201,6 @@ export const createStoreConnector =
           { env: options.env, now: options.now },
         ),
         meetingBatch: {
-          index: async (input) => (await batchReader()).index(input),
           search: async (query, input) => (await batchReader()).search(query, input),
           passage: async (reference, input) => (await batchReader()).passage(reference, input),
         },
