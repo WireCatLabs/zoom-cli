@@ -13,7 +13,7 @@ import { TokenManager } from "./tokens.js"
 
 type Upkeep = { until?: () => boolean; terms?: boolean }
 
-const setup = async ({ indexes }: { indexes: boolean }) => {
+const setup = async ({ indexes }: { indexes: boolean | "fails" }) => {
   const directory = await mkdtemp(join(tmpdir(), "zm-test-store-upkeep-"))
   const store = join(directory, "store.db")
   const env: NodeJS.ProcessEnv = { MESSAGING_STORE: store, HOME: directory }
@@ -34,6 +34,7 @@ const setup = async ({ indexes }: { indexes: boolean }) => {
         const upkeep = opened.searchIndex.upkeep.bind(opened.searchIndex)
         Reflect.set(opened.searchIndex, "upkeep", async (given: Upkeep = {}) => {
           upkeeps.push(given)
+          if (indexes === "fails" && given.terms !== false) throw new Error("index unavailable")
           return indexes ? upkeep(given) : { done: false }
         })
         return opened
@@ -100,4 +101,11 @@ it("builds every search index to the end after an import, not only for the secon
   const found = await json("work", "search", "meetings", "Seaglass")
   expect(found.items).toHaveLength(1)
   expect(upkeeps.filter(({ terms }) => terms !== false)).toHaveLength(1)
+})
+
+it("an import whose indexing fails still saves, closes the store and answers", async () => {
+  const { json, upkeeps } = await setup({ indexes: "fails" })
+  expect(upkeeps.filter(({ terms }) => terms !== false)).toHaveLength(1)
+  const found = await json("work", "search", "meetings", "Seaglass")
+  expect(found.items).toHaveLength(1)
 })
