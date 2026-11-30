@@ -176,6 +176,12 @@ export const SHELL_OVERRIDES: Readonly<{
           mandatory: false,
         },
         {
+          flags: "--quick",
+          description: "words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written",
+          takes_value: false,
+          mandatory: false,
+        },
+        {
           flags: "--timezone <zone>",
           description: "the IANA timezone for calendar date boundaries",
           takes_value: true,

@@ -202,7 +202,6 @@ export const addStoreCommands = (program: Command, context: StoreCommandContext)
       return deps.readBatchInput(path, signal)
     },
     reader: {
-      index: async (options) => (await batchReader()).index(options),
       search: async (query, options) => (await batchReader()).search(query, options),
       passage: async (reference, options) => (await batchReader()).passage(reference, options),
     },

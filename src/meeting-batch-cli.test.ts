@@ -63,6 +63,7 @@ it("reuses one connection, closes before stdout and emits independent real store
   const transcriptId = saved.transcripts[0]?.transcript.id
   if (!transcriptId) throw Error("missing fixture transcript")
   const ref = `meeting:${accountId}/${saved.meeting.id}/${transcriptId}/0`
+  await store.meetings.indexSearch({ accountId })
   const index = vi.spyOn(store.meetings, "indexSearch"),
     nativeClose = store.close.bind(store)
   let closed = false
@@ -87,7 +88,7 @@ it("reuses one connection, closes before stdout and emits independent real store
   expect(await run(["batch", "-", "--json=items.ref,items.text"], f.deps)).toBe(0)
   expect(f.deps.connectStore).toHaveBeenCalledTimes(1)
   expect(close).toHaveBeenCalledTimes(1)
-  expect(index).toHaveBeenCalledTimes(1)
+  expect(index).not.toHaveBeenCalled()
   const answer = JSON.parse(f.output.join(""))
   expect(answer.items.map((item: { id: string }) => item.id)).toEqual(["q1", "p1", "q2"])
   expect(answer.items[1]).toMatchObject({
@@ -128,7 +129,7 @@ it("cancels cooperatively, closes once and prints no successful stream", async (
   })
   f.deps.signal = controller.signal
   f.deps.connectStore = vi.fn(async () =>
-    fakeConnection({ accountId: 1, close, meetingBatch: { passage: read, search: read, index: read } }),
+    fakeConnection({ accountId: 1, close, meetingBatch: { passage: read, search: read } }),
   )
   useProfile(f.deps.configPath, "AliceExample")
   f.deps.readBatchInput = async () => requests({ id: "p", command: ["meetings", "passage"], args: ["meeting:1/1/1/0"] })
@@ -165,7 +166,7 @@ it("discards buffered batch output when closing the selected store fails", async
     })
   useProfile(f.deps.configPath, "AliceExample")
   f.deps.connectStore = vi.fn(async () =>
-    fakeConnection({ accountId: 1, close, meetingBatch: { passage: read, search: read, index: read } }),
+    fakeConnection({ accountId: 1, close, meetingBatch: { passage: read, search: read } }),
   )
   f.deps.readBatchInput = async () => requests({ id: "p", command: ["meetings", "passage"], args: ["meeting:1/1/1/0"] })
   expect(await run(["batch", "-", "--jsonl"], f.deps)).not.toBe(0)

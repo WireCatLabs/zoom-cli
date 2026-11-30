@@ -248,7 +248,7 @@ zm personal meetings evidence meeting:3/15/20/0 --cues 100 --json  # the exact p
 zm personal meetings context person:7 --meetings 10 --json         # meetings linked to a person
 ```
 
-`search meetings` indexes new meetings first, matches every word by prefix or by stored English, Spanish
+`search meetings` reads the store without writing to it, matches every word by prefix or by stored English, Spanish
 and Russian word forms, and pages with an opaque `--cursor`. References have the form
 `meeting:<account>/<meeting>[/<transcript>[/<cue-position>]]`, stay inside the selected account and
 keep pointing at the same revision after a correction. Bounded reads report their
