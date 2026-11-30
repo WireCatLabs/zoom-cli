@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**344 ✅ · 24 ⛔ · 0 ❌** — 95 commands, 273 options.
+**346 ✅ · 25 ⛔ · 0 ❌** — 96 commands, 275 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -195,6 +195,9 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `commands` |  | ✅ |  |
 | `commands info` |  | ✅ |  |
 | `store info` |  | ✅ |  |
+| `store migrate` |  | ✅ |  |
+| `store migrate` | `--no-backup` | ⛔ | cli-core's storeMigrateCommand; its store-maintenance tests migrate without a rollback copy |
+| `store migrate` | `--json` | ✅ |  |
 | `upgrade` |  | ✅ |  |
 | `upgrade` | `--check` | ✅ |  |
 | `models list` |  | ✅ |  |

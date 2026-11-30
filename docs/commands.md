@@ -1055,6 +1055,25 @@ zm store info
 
 **Example:** `zm personal store info --json`
 
+### `zm store migrate`
+
+bring the store up to this build's schema, then normalize, index and stem the messages and notes stored before it
+
+**Changes local data.**
+
+```sh
+zm store migrate [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--no-backup` | migrate even when no rollback copy can be written; older tools then cannot open the store again. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Returns:** store migration — path, exists, from, to, normalized, indexed, terms, stemmed, and 2 more; every field: zm commands info store migrate
+
+**Example:** `zm personal store migrate --json`
+
 ## `zm upgrade`
 
 upgrade zm with the package manager that installed it; --check only looks
