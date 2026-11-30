@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.86.0 — 30.11.2026
+
+### Added
+
+- **`search meetings` finds a meeting by its title and by a participant's name** (cli-core 3.6.0, was 3.4.1), after
+  every hit in the transcripts. Such a hit has `scope: "title"`.
+- **`zm store migrate`** brings the shared store up to this build and builds every search index it is behind on.
+  `search meetings` and `search all` name it as the step for meetings saved since the index was last built, in place
+  of "search again" (cli-core 3.6.1, was 3.6.0).
+
+### Fixed
+
+- **`search meetings` and `batch` no longer build the meetings index**: they read it as it is. A meeting not indexed
+  yet is reported as `indexing: "pending"`, with `zm store migrate` as the step that indexes it.
+- **`meetings sync`, `meetings import`, `meetings transcribe` and `recordings archive import` build the search indexes
+  to the end** before the store closes, so a search right after a big sync finds every meeting it saved. Before, the
+  close indexed for 1 s, and the rest waited for a later command. Ctrl+C stops the indexing; what is left waits for
+  `zm store migrate`.
+
 ## 0.85.0 — 29.11.2026
 
 ### Added
