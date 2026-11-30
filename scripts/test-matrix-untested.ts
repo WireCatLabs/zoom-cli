@@ -6,6 +6,11 @@ const LONG_RUNNING = `starts an HTTP server or a background process that runs un
 const WRITES_CLIENT = `writes an agent client's own configuration or starts a child server; ${SHARED_MCP}`
 
 export const UNTESTED: { command: string; option?: string; reason: string }[] = [
+  {
+    command: "store migrate",
+    option: "--no-backup",
+    reason: "cli-core's storeMigrateCommand; its store-maintenance tests migrate without a rollback copy",
+  },
   ...["meetings list", "meetings show"].map((command) => ({
     command,
     option: "--backend",

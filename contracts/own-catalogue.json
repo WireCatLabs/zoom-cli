@@ -12,6 +12,7 @@
   "meetings embeddings": "write",
   "meetings status": "read",
   "store info": "read",
+  "store migrate": "write",
   "recordings list": "read",
   "recordings show": "read",
   "recordings download": "write",

@@ -10,6 +10,7 @@ import {
   type StoreOptions,
   validateMeetingContextChange,
 } from "@wirecat/cli-core"
+import type { Command } from "commander"
 import { profileAccountKey } from "./config.js"
 import { createLocalTranscriptionCapabilities, type LocalTranscriptionCapabilities } from "./local-transcription.js"
 import type { ContextCapture } from "./meeting-communications-binding.js"
@@ -22,12 +23,15 @@ import { createMeetingSemanticCapabilities } from "./meeting-semantic.js"
 import type { MeetingSemanticCapabilities } from "./meeting-semantic-commands.js"
 import type { MeetingCountsRead, MeetingStatsRead } from "./meeting-stats-commands.js"
 import { profilePattern } from "./profile.js"
+import { pathOf } from "./read-only.js"
 import { type UnifiedSearch, validateUnifiedSearch } from "./unified-search.js"
 
 export interface StoreConnection {
   store: MeetingStore
   accountId: number
   close: () => Promise<void>
+  /** Builds every search index the store is behind on, until done or `until` says stop. */
+  upkeep?: (until: () => boolean) => Promise<void>
   appendTranscriptsWithReceipt: MeetingTranscriptReceiptStore["appendTranscriptsWithReceipt"]
   meetingIntegration: MeetingIntegrationCapabilities
   meetingSearch: MeetingHitSearch
@@ -45,6 +49,10 @@ export interface StoreConnection {
   meetingLinks?: MeetingLinksRead
   meetingSearches?: MeetingSearchesService
 }
+/** The commands that save rows in bulk; each builds the search indexes to the end before the store closes. */
+const INDEXED_AFTER = new Set(["meetings sync", "meetings import", "meetings transcribe", "recordings archive import"])
+export const indexesToTheEnd = (command: Command): boolean => INDEXED_AFTER.has(pathOf(command))
+
 export interface StoreConnectRequest {
   profile: string
   externalId: string
@@ -159,6 +167,9 @@ export const createStoreConnector =
         store: meetings,
         accountId,
         close: () => connected.close(),
+        upkeep: async (until) => {
+          await connected.searchIndex.upkeep({ until })
+        },
         appendTranscriptsWithReceipt: (input) => meetings.appendTranscriptsWithReceipt(ownAccount(input, "append")),
         meetingProjectCandidates: async (reference, request) => {
           const { createStoredMeetingProjectCandidateReader } = await import("@wirecat/cli-core")

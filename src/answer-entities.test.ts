@@ -195,7 +195,7 @@ it("checks the answer of every command that declares an entity", async () => {
   expect(declared.sort()).toEqual(
     [...answered, "meetings projects evidence", "meetings projects scan", "meetings prepare"]
       // checked where their own fixtures are: account-removal, offline-archive-cli, meeting-project-evidence,
-      // contacts, runs and the preparation tests; the management writes in cli-execution and permissions
+      // contacts, runs, store-upkeep and the preparation tests; the management writes in cli-execution and permissions
       .concat(
         [
           "meetings create",
@@ -215,6 +215,7 @@ it("checks the answer of every command that declares an entity", async () => {
           "runs list",
           "runs show",
           "runs path",
+          "store migrate",
         ],
         Object.keys(ZOOM_ANSWER_ENTITIES),
       )

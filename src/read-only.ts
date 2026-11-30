@@ -5,7 +5,7 @@ import { ZM } from "./identity.js"
 
 export { ZM }
 
-const pathOf = (command: Command): string => {
+export const pathOf = (command: Command): string => {
   const words: string[] = []
   for (let at: Command | null = command; at?.parent; at = at.parent) words.unshift(at.name())
   return words.join(" ")

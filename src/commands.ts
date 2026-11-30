@@ -8,6 +8,7 @@ import {
   profileFree,
   runsCommand,
   sharedStoreCommand,
+  storeMigrateCommand,
   takesProfile,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -15,7 +16,10 @@ import { ZM } from "./read-only.js"
 
 const addStandardCommandsDefinition = (program: Command): void => {
   program.addCommand(commandsCommand(ZM).copyInheritedSettings(program))
-  program.addCommand(sharedStoreCommand().copyInheritedSettings(program))
+  const store = sharedStoreCommand().addCommand(
+    storeMigrateCommand({ app: ZM }).option("--json", "print JSON; --json=id,title keeps only those fields"),
+  )
+  program.addCommand(store.copyInheritedSettings(program))
 }
 
 export const annotateMeetingCommands = (program: Command): void => {

@@ -654,6 +654,19 @@
     },
     {
       "path": [
+        "store",
+        "migrate"
+      ],
+      "summary": "migrate an older local store",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "store.migrate",
+      "entity": "store_migration"
+    },
+    {
+      "path": [
         "upgrade"
       ],
       "summary": "upgrade zm with the package manager that installed it; --check only looks",

@@ -5,6 +5,5 @@
 
 ### Fixed
 
-- **`search meetings` and `batch` no longer build the meetings index**: they read it as it is. A command that
-  writes, such as `meetings sync` or `meetings import`, indexes what it stored when it closes the store, for up to
-  1 s. A meeting not indexed yet is reported as `indexing: "pending"`.
+- **`search meetings` and `batch` no longer build the meetings index**: they read it as it is. A meeting not indexed
+  yet is reported as `indexing: "pending"`, with `zm store migrate` as the step that indexes it.
