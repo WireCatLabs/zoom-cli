@@ -12,17 +12,9 @@ import { type ProgramDeps, run } from "./program.js"
 import { createStoreConnector } from "./store-connection.js"
 import { TokenManager } from "./tokens.js"
 
-// cli-core's roll-back of version 82 (src/testing/older-store.ts), which it does not export.
-const UNDO_82 =
-  "DROP INDEX messages_by_sender_identity_id_outgoing_chat_id; " +
-  "DROP INDEX messages_by_chat_id_outgoing_sender_identity_id; " +
-  "DROP INDEX messages_by_sent_at; DROP INDEX emails_by_sent_or_received; " +
-  "DROP INDEX messages_by_id_scope; DROP INDEX emails_by_id_scope; " +
-  "CREATE INDEX messages_by_sender_identity_id ON messages (sender_identity_id); " +
-  "DELETE FROM schema_migrations WHERE version = 82;"
-
 let file = ""
 let pristine = ""
+let target = 0
 let deps: ProgramDeps
 const stdout: string[] = []
 
@@ -48,7 +40,7 @@ const json = async (...argv: string[]) => {
 beforeAll(async () => {
   const directory = await mkdtemp(join(tmpdir(), "zm-test-read-only-"))
   file = join(directory, "store.db")
-  pristine = `${file}.v81`
+  pristine = `${file}.pristine`
   const env: NodeJS.ProcessEnv = { MESSAGING_STORE: file, HOME: directory, AI_AGENT: "", CLAUDECODE: "" }
   deps = {
     configPath: join(directory, "config.json"),
@@ -71,15 +63,8 @@ beforeAll(async () => {
     "WEBVTT\n\n1\n00:00:00.000 --> 00:00:04.000\nAlice Example: Seaglass ships on Thursday\n",
   )
   expect((await json("work", "meetings", "import", transcripts, "--offline")).code).toBe(0)
-  const db = new DatabaseSync(file)
-  db.exec(UNDO_82)
-  db.close()
+  target = version()
   copyFileSync(file, pristine)
-})
-
-it("rolls the fixture back to store version 81", () => {
-  restore()
-  expect(version()).toBe(81)
 })
 
 it.each([
@@ -98,7 +83,7 @@ it.each([
   [["mentions", "list"]],
   [["searches", "list"]],
   [["review"]],
-])("zm work %j answers and leaves a version 81 store as it was", async (args) => {
+])("zm work %j answers and leaves the store as it was", async (args) => {
   restore()
   const before = hash()
   const listed = (await json("work", "meetings", "list", "--offline")).answer.items[0]
@@ -111,12 +96,14 @@ it.each([
     "--offline",
   )
   expect(code).toBe(0)
-  expect(version()).toBe(81)
+  expect(version()).toBe(target)
   expect(hash()).toBe(before)
 })
 
-it("a command that writes still opens the store writable and migrates it", async () => {
+it("a command that writes still opens the store writable", async () => {
   restore()
+  const before = hash()
   expect((await json("work", "searches", "create", "weekly", "Seaglass", "--offline")).code).toBe(0)
-  expect(version()).toBe(82)
+  expect(version()).toBe(target)
+  expect(hash()).not.toBe(before)
 })

@@ -31,6 +31,7 @@ Works with:
   ydisk                                 Yandex Disk folders as local text, searchable with your other WireCat data
   wordpress                             WordPress posts and pages, searchable with your other WireCat data
   linear                                Linear issues and projects, searchable with your other WireCat data
+  hubspot                               HubSpot CRM: deals, contacts, companies and pipelines, searchable with your other WireCat data
 
 Start here:   zm personal session start  (any profile name works)
               zm session list            your profiles and their logged-in accounts
