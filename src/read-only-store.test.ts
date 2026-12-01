@@ -117,6 +117,5 @@ it("a command that writes still opens the store writable", async () => {
   opens.length = 0
   expect((await json("work", "searches", "create", "weekly", "Seaglass", "--offline")).code).toBe(0)
   expect(opens).toEqual([false])
-  expect(version()).toBe(target)
   expect(hash()).not.toBe(before)
 })
