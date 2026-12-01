@@ -167,6 +167,8 @@ export const createWatchService = ({
       } finally {
         if (cycle) {
           try {
+            // A store's close indexes for 1 s only: what a cycle saved would wait unsearchable for later cycles.
+            await cycle.upkeep?.(() => operation.aborted).catch(() => undefined)
             await cycle.close()
           } catch {
             failure ??= new CliError("configuration_error", "could not close the shared meeting store")

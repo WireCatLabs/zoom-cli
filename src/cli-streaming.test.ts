@@ -192,7 +192,7 @@ it("keeps streamed download receipts after failure and withholds incomplete aggr
   expect(output).toEqual([])
 })
 
-it("rescans watched folders with a fresh closed account connection before each receipt", async () => {
+it("rescans watched folders with a fresh connection, indexed to the end and closed before each receipt", async () => {
   const { deps, controller, output, folder } = await setup()
   useProfile(deps.configPath, "example-profile")
   const store = memoryMeetingStore()
@@ -202,6 +202,9 @@ it("rescans watched folders with a fresh closed account connection before each r
     return fakeConnection({
       store,
       accountId: 1,
+      upkeep: async (until) => {
+        order.push(until() ? "upkeep stopped" : "upkeep")
+      },
       close: async () => {
         order.push("close")
       },
@@ -222,9 +225,32 @@ it("rescans watched folders with a fresh closed account connection before each r
     expect(signal).toBeInstanceOf(AbortSignal)
   }
   expect(await run(["watch", "files", folder, "--pause", "1s", "--jsonl"], deps)).toBe(130)
-  expect(order).toEqual(["open", "read", "close", "receipt", "open", "read", "close", "receipt"])
+  expect(order).toEqual(["open", "read", "upkeep", "close", "receipt", "open", "read", "upkeep", "close", "receipt"])
   expect(output).toHaveLength(2)
   expect(await run(["watch", "files", folder], { ...deps, signal: undefined })).toBe(2)
+})
+
+it("closes the watch store and answers when its indexing fails", async () => {
+  const { deps, controller, output, folder } = await setup()
+  useProfile(deps.configPath, "example-profile")
+  const close = vi.fn(async () => {})
+  deps.connectStore = async () =>
+    fakeConnection({
+      store: memoryMeetingStore(),
+      accountId: 1,
+      upkeep: async () => {
+        throw new Error("example index failure")
+      },
+      close,
+    })
+  deps.readFiles = async () => []
+  deps.streamData = async (text) => {
+    output.push(text)
+  }
+  deps.sleep = async () => controller.abort(new CliError("cancelled", "example watch stopped"))
+  expect(await run(["watch", "files", folder, "--pause", "1s", "--jsonl"], deps)).toBe(130)
+  expect(close).toHaveBeenCalledOnce()
+  expect(output).toHaveLength(1)
 })
 
 it("closes failed watch connections and emits no successful receipt", async () => {
