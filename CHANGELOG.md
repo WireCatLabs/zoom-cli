@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.86.2 — 01.12.2026
+
+### Added
+
+- **zm reads and writes store version 85** (cli-core 3.8.10, was 3.8.2; cli-base 3.1.7, was 2.1.0). Version 83 adds
+  the code domain's tables, version 84 an index for tracker keys and version 85 a column for tracker items taken out
+  of scope. A read cannot skip any of them, so on a store at version 84 or older the first command, a read too,
+  brings it up to 85 before it answers. This undoes, for these three versions, 0.86.1's "a read reads an older store
+  as it is".
+
+### Fixed
+
+- **`zm watch` builds the search indexes to the end after each cycle.** Before, a cycle closed the store, and a
+  close indexes for one second only, so meetings that watch saved could stay out of search for a while. Now each
+  cycle indexes everything it saved before it closes the store, as `meetings sync` and `meetings import` already do.
+
 ## 0.86.1 — 01.12.2026
 
 ### Fixed
