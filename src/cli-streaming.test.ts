@@ -230,6 +230,29 @@ it("rescans watched folders with a fresh connection, indexed to the end and clos
   expect(await run(["watch", "files", folder], { ...deps, signal: undefined })).toBe(2)
 })
 
+it("closes the watch store and answers when its indexing fails", async () => {
+  const { deps, controller, output, folder } = await setup()
+  useProfile(deps.configPath, "example-profile")
+  const close = vi.fn(async () => {})
+  deps.connectStore = async () =>
+    fakeConnection({
+      store: memoryMeetingStore(),
+      accountId: 1,
+      upkeep: async () => {
+        throw new Error("example index failure")
+      },
+      close,
+    })
+  deps.readFiles = async () => []
+  deps.streamData = async (text) => {
+    output.push(text)
+  }
+  deps.sleep = async () => controller.abort(new CliError("cancelled", "example watch stopped"))
+  expect(await run(["watch", "files", folder, "--pause", "1s", "--jsonl"], deps)).toBe(130)
+  expect(close).toHaveBeenCalledOnce()
+  expect(output).toHaveLength(1)
+})
+
 it("closes failed watch connections and emits no successful receipt", async () => {
   const { deps, folder, output } = await setup()
   useProfile(deps.configPath, "example-profile")
