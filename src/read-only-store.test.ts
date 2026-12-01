@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { memoryKeyring } from "@wirecat/cli-base"
+import { openStore } from "@wirecat/cli-core"
 import { beforeAll, expect, it } from "vitest"
 import { useProfile } from "../scripts/testing/profile.js"
 import { setConfig } from "./config.js"
@@ -17,6 +18,7 @@ let pristine = ""
 let target = 0
 let deps: ProgramDeps
 const stdout: string[] = []
+const opens: boolean[] = []
 
 const restore = () => {
   for (const extra of ["-wal", "-shm"]) rmSync(`${file}${extra}`, { force: true })
@@ -49,7 +51,14 @@ beforeAll(async () => {
     fetch: async () => {
       throw new Error("unexpected network")
     },
-    connectStore: createStoreConnector({ path: file, env }),
+    connectStore: createStoreConnector({
+      path: file,
+      env,
+      openStore: (options) => {
+        opens.push(options.readOnly === true)
+        return openStore(options)
+      },
+    }),
     openBrowser: async () => {},
     data: (text) => stdout.push(text),
     diagnostic: () => {},
@@ -90,12 +99,14 @@ it.each([
   const cue = (await json("work", "search", "meetings", "Seaglass", "--offline")).answer.items[0].ref
   expect(hash()).toBe(before)
   const given = { $meeting: String(listed.ref), $id: String(listed.id), $cue: String(cue) }
+  opens.length = 0
   const { code } = await json(
     "work",
     ...args.map((arg) => (arg in given ? given[arg as keyof typeof given] : arg)),
     "--offline",
   )
   expect(code).toBe(0)
+  expect(opens).not.toContain(false)
   expect(version()).toBe(target)
   expect(hash()).toBe(before)
 })
@@ -103,7 +114,9 @@ it.each([
 it("a command that writes still opens the store writable", async () => {
   restore()
   const before = hash()
+  opens.length = 0
   expect((await json("work", "searches", "create", "weekly", "Seaglass", "--offline")).code).toBe(0)
+  expect(opens).toEqual([false])
   expect(version()).toBe(target)
   expect(hash()).not.toBe(before)
 })
