@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.86.1 — 01.12.2026
+
+### Fixed
+
+- **Every read command opens the store read-only** (cli-core 3.8.2, was 3.6.1). `search meetings` (without `--model`),
+  `search all`, `meetings list|show|transcript|summary|people|passage|status`, `events list`, `stats meetings`,
+  `mentions list`, `searches list`, `review` and the other commands marked as local reads opened it writable. On a
+  store behind this build that first migrated it, so a version 81 store got version 82's six index builds inside a
+  read. Now a read reads an older store as it is; `zm store migrate`, a sync or an import brings it up to date. A
+  read with no store file yet still creates it.
+
 ## 0.86.0 — 30.11.2026
 
 ### Added

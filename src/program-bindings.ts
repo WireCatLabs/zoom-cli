@@ -63,6 +63,7 @@ import { addStoreCommands } from "./store-commands.js"
 import {
   connectSelectedProfile,
   indexesToTheEnd,
+  readsOnly,
   type StoreConnection,
   type StoreConnectRequest,
   storeUnavailable,
@@ -162,7 +163,8 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
     const selected = profile()
     if (intent === "ingestion") recordProfile(deps.configPath, selected)
     try {
-      const connection = await connectSelectedProfile(deps.connectStore, selected, intent, context)
+      const reads = intent === "read" && readsOnly(activeAction)
+      const connection = await connectSelectedProfile(deps.connectStore, selected, intent, context, reads)
       if (signal()?.aborted) {
         await connection.close()
         checkCancelled(signal())

@@ -1,4 +1,5 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
+import { metaOf } from "@wirecat/cli-base/commands"
 import {
   type MeetingBatchReader,
   type MeetingProjectDiscoveryReader,
@@ -52,11 +53,17 @@ export interface StoreConnection {
 /** The commands that save rows in bulk; each builds the search indexes to the end before the store closes. */
 const INDEXED_AFTER = new Set(["meetings sync", "meetings import", "meetings transcribe", "recordings archive import"])
 export const indexesToTheEnd = (command: Command): boolean => INDEXED_AFTER.has(pathOf(command))
+/** A run that never writes the store; `search meetings --model` builds missing embeddings, so it is marked a write. */
+export const readsOnly = (command: Command): boolean =>
+  metaOf(command).effects?.local === "read" ||
+  (pathOf(command) === "search meetings" && command.opts().model === undefined)
 
 export interface StoreConnectRequest {
   profile: string
   externalId: string
   intent: "read" | "ingestion" | "preparation"
+  /** A read intent for a command that only reads: the store opens read-only when its file exists. */
+  readOnly?: boolean
   context?: ContextCapture
 }
 export const storeUnavailable = async (): Promise<never> => {
@@ -84,9 +91,16 @@ export const connectSelectedProfile = (
   profile: string | null | undefined,
   intent: StoreConnectRequest["intent"],
   context?: ContextCapture,
+  readOnly?: boolean,
 ): Promise<StoreConnection> => {
   if (!profile) throw new CliError("validation_error", "name a profile: `zm <profile> …`")
-  return connect({ profile, externalId: profileAccountKey(profile), intent, ...(context ? { context } : {}) })
+  return connect({
+    profile,
+    externalId: profileAccountKey(profile),
+    intent,
+    ...(readOnly ? { readOnly } : {}),
+    ...(context ? { context } : {}),
+  })
 }
 
 export interface StoreConnectionOptions extends StoreOptions {
@@ -96,12 +110,13 @@ export interface StoreConnectionOptions extends StoreOptions {
 export const createStoreConnector =
   (options: StoreConnectionOptions = {}) =>
   async (request: StoreConnectRequest): Promise<StoreConnection> => {
-    const { profile, externalId, intent, context } = request ?? {}
+    const { profile, externalId, intent, context, readOnly } = request ?? {}
     if (
       typeof profile !== "string" ||
       !profilePattern.test(profile) ||
       externalId !== profileAccountKey(profile) ||
       (intent !== "read" && intent !== "ingestion" && intent !== "preparation") ||
+      (readOnly !== undefined && (typeof readOnly !== "boolean" || (readOnly && intent !== "read"))) ||
       (context !== undefined &&
         (intent !== "preparation" || typeof context.resolve !== "function" || typeof context.assert !== "function"))
     )
@@ -109,12 +124,18 @@ export const createStoreConnector =
     let store: MessageStore | undefined
     try {
       const open = options.openStore ?? (await import("@wirecat/cli-core")).openStore
-      store = await open({
-        path: options.path,
-        env: options.env,
-        now: options.now,
-        ...(intent === "preparation" ? { readOnly: true } : {}),
-      })
+      const base = { path: options.path, env: options.env, now: options.now }
+      // A writable open migrates a store behind this build and indexes on close; a read never writes. With no store
+      // file yet, a read-only open fails, so the read creates it as before.
+      store =
+        intent === "preparation"
+          ? await open({ ...base, readOnly: true })
+          : readOnly
+            ? await open({ ...base, readOnly: true }).catch((error: unknown) => {
+                if (isCliError(error) && error.code === "not_found") return open(base)
+                throw error
+              })
+            : await open(base)
       const connected = store
       const meetings = connected.meetings
       const key = { provider: "zoom", account: externalId }
