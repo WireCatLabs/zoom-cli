@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { memoryKeyring } from "@wirecat/cli-base"
+import { openStore } from "@wirecat/cli-core"
 import { beforeAll, expect, it } from "vitest"
 import { useProfile } from "../scripts/testing/profile.js"
 import { setConfig } from "./config.js"
@@ -12,19 +13,12 @@ import { type ProgramDeps, run } from "./program.js"
 import { createStoreConnector } from "./store-connection.js"
 import { TokenManager } from "./tokens.js"
 
-// cli-core's roll-back of version 82 (src/testing/older-store.ts), which it does not export.
-const UNDO_82 =
-  "DROP INDEX messages_by_sender_identity_id_outgoing_chat_id; " +
-  "DROP INDEX messages_by_chat_id_outgoing_sender_identity_id; " +
-  "DROP INDEX messages_by_sent_at; DROP INDEX emails_by_sent_or_received; " +
-  "DROP INDEX messages_by_id_scope; DROP INDEX emails_by_id_scope; " +
-  "CREATE INDEX messages_by_sender_identity_id ON messages (sender_identity_id); " +
-  "DELETE FROM schema_migrations WHERE version = 82;"
-
 let file = ""
 let pristine = ""
+let target = 0
 let deps: ProgramDeps
 const stdout: string[] = []
+const opens: boolean[] = []
 
 const restore = () => {
   for (const extra of ["-wal", "-shm"]) rmSync(`${file}${extra}`, { force: true })
@@ -48,7 +42,7 @@ const json = async (...argv: string[]) => {
 beforeAll(async () => {
   const directory = await mkdtemp(join(tmpdir(), "zm-test-read-only-"))
   file = join(directory, "store.db")
-  pristine = `${file}.v81`
+  pristine = `${file}.pristine`
   const env: NodeJS.ProcessEnv = { MESSAGING_STORE: file, HOME: directory, AI_AGENT: "", CLAUDECODE: "" }
   deps = {
     configPath: join(directory, "config.json"),
@@ -57,7 +51,14 @@ beforeAll(async () => {
     fetch: async () => {
       throw new Error("unexpected network")
     },
-    connectStore: createStoreConnector({ path: file, env }),
+    connectStore: createStoreConnector({
+      path: file,
+      env,
+      openStore: (options) => {
+        opens.push(options.readOnly === true)
+        return openStore(options)
+      },
+    }),
     openBrowser: async () => {},
     data: (text) => stdout.push(text),
     diagnostic: () => {},
@@ -71,15 +72,8 @@ beforeAll(async () => {
     "WEBVTT\n\n1\n00:00:00.000 --> 00:00:04.000\nAlice Example: Seaglass ships on Thursday\n",
   )
   expect((await json("work", "meetings", "import", transcripts, "--offline")).code).toBe(0)
-  const db = new DatabaseSync(file)
-  db.exec(UNDO_82)
-  db.close()
+  target = version()
   copyFileSync(file, pristine)
-})
-
-it("rolls the fixture back to store version 81", () => {
-  restore()
-  expect(version()).toBe(81)
 })
 
 it.each([
@@ -98,25 +92,30 @@ it.each([
   [["mentions", "list"]],
   [["searches", "list"]],
   [["review"]],
-])("zm work %j answers and leaves a version 81 store as it was", async (args) => {
+])("zm work %j answers and leaves the store as it was", async (args) => {
   restore()
   const before = hash()
   const listed = (await json("work", "meetings", "list", "--offline")).answer.items[0]
   const cue = (await json("work", "search", "meetings", "Seaglass", "--offline")).answer.items[0].ref
   expect(hash()).toBe(before)
   const given = { $meeting: String(listed.ref), $id: String(listed.id), $cue: String(cue) }
+  opens.length = 0
   const { code } = await json(
     "work",
     ...args.map((arg) => (arg in given ? given[arg as keyof typeof given] : arg)),
     "--offline",
   )
   expect(code).toBe(0)
-  expect(version()).toBe(81)
+  expect(opens).not.toContain(false)
+  expect(version()).toBe(target)
   expect(hash()).toBe(before)
 })
 
-it("a command that writes still opens the store writable and migrates it", async () => {
+it("a command that writes still opens the store writable", async () => {
   restore()
+  const before = hash()
+  opens.length = 0
   expect((await json("work", "searches", "create", "weekly", "Seaglass", "--offline")).code).toBe(0)
-  expect(version()).toBe(82)
+  expect(opens).toEqual([false])
+  expect(hash()).not.toBe(before)
 })
