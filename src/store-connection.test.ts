@@ -48,6 +48,32 @@ describe("persistent account connector", () => {
     expect(store.accounts.saveAccount).not.toHaveBeenCalled()
   })
 
+  it("opens a read-only read without writes, and creates a missing store with a writable open", async () => {
+    const store = fixture()
+    const missing = new CliError("not_found", "The store does not exist as a file")
+    const openStore = vi.fn(async (options: import("@wirecat/cli-core").StoreOptions) => {
+      if (options.readOnly && openStore.mock.calls.length === 1) throw missing
+      return fakeStore(store)
+    })
+    const connect = createStoreConnector({ openStore })
+    await (await connect({ ...request, readOnly: true })).close()
+    expect(openStore.mock.calls.map(([options]) => options.readOnly)).toEqual([true, undefined])
+    await (await connect({ ...request, readOnly: true })).close()
+    expect(openStore.mock.calls[2]?.[0]).toMatchObject({ readOnly: true })
+    expect(openStore).toHaveBeenCalledTimes(3)
+
+    const broken = vi.fn(async () => {
+      throw new CliError("configuration_error", "store refused")
+    })
+    await expect(createStoreConnector({ openStore: broken })({ ...request, readOnly: true })).rejects.toMatchObject({
+      code: "configuration_error",
+    })
+    expect(broken).toHaveBeenCalledOnce()
+    await expect(connect({ ...request, intent: "ingestion", readOnly: true })).rejects.toMatchObject({
+      code: "validation_error",
+    })
+  })
+
   it("captures selected profile and read intent before an asynchronous adapter opens", async () => {
     const selected = { ...request }
     const store = fixture()

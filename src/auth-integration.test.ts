@@ -358,7 +358,12 @@ it("connects lazily once with read intent and closes direct program parsing", as
   let closed = 0
   deps.connectStore = async (request) => {
     opened++
-    expect(request).toEqual({ profile: "example-work", externalId: "zm-profile:example-work", intent: "read" })
+    expect(request).toEqual({
+      profile: "example-work",
+      externalId: "zm-profile:example-work",
+      intent: "read",
+      readOnly: true,
+    })
     return fakeConnection({
       store: memoryMeetingStore(),
       accountId: 1,

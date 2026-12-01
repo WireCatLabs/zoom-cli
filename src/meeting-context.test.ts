@@ -328,7 +328,12 @@ it("CLI validates before connection, uses one read connection and closes before 
   useProfile(deps.configPath, "example")
   expect(await run(["meetings", "evidence", reference, "--json"], deps)).toBe(0)
   expect(connect).toHaveBeenCalledOnce()
-  expect(connect).toHaveBeenCalledWith({ profile: "example", externalId: "zm-profile:example", intent: "read" })
+  expect(connect).toHaveBeenCalledWith({
+    profile: "example",
+    externalId: "zm-profile:example",
+    intent: "read",
+    readOnly: true,
+  })
   expect(close).toHaveBeenCalledOnce()
 })
 

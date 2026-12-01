@@ -117,7 +117,12 @@ it("resolves read intent only after validating query options and closes before f
   expect(await run(["search", "all", "example", "--json"], deps)).toBe(2)
   useProfile(deps.configPath, "example")
   expect(await run(["search", "all", "example", "--json"], deps)).toBe(0)
-  expect(connect).toHaveBeenCalledWith({ profile: "example", externalId: "zm-profile:example", intent: "read" })
+  expect(connect).toHaveBeenCalledWith({
+    profile: "example",
+    externalId: "zm-profile:example",
+    intent: "read",
+    readOnly: true,
+  })
   expect(output).toHaveLength(1)
 })
 
