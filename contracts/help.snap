@@ -3,6 +3,7 @@ pointing at its line.
 
 Usage: zm <profile> <command> [options]
 Account commands start with your profile, a name you choose; none is ever assumed.
+For agents: zm skill show — read it before anything else
 
 What you can do:
   meetings sync                         meetings, transcripts and summaries into the store
@@ -14,28 +15,11 @@ What you can do:
   meetings transcribe <meeting> <file>  a recording turned into text on this machine
   recordings schedule create …          a daily, checked archive of cloud recordings
 
-Works with:
-  tg                                    Telegram in the same local store: search, review and tasks offline
-  max                                   MAX in the same local store: search, review and tasks offline
-  wa                                    WhatsApp in the same local store: search, review and tasks offline
-  drive                                 Google Drive and Docs as local text, searchable with your other WireCat data
-  gcal                                  Google Calendar events, searchable with your other WireCat data
-  wcat context <person>                 one person across messengers, mail, notes and meetings
-  files                                 notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
-  mail                                  IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
-  b24                                   Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
-  amo                                   amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
-  attio                                 Attio CRM: deals, people and companies, searchable with your other WireCat data
-  pbx                                   Asterisk PBX calls and recordings, searchable with your other WireCat data
-  notion                                Notion pages and databases as local text, searchable with your other WireCat data
-  ydisk                                 Yandex Disk folders as local text, searchable with your other WireCat data
-  wordpress                             WordPress posts and pages, searchable with your other WireCat data
-  linear                                Linear issues and projects, searchable with your other WireCat data
-  hubspot                               HubSpot CRM: deals, contacts, companies and pipelines, searchable with your other WireCat data
+Search everything:    wcat search all '<words>' --compact   this tool's data with mail, chats and notes
+Other WireCat tools:  wcat --help
 
 Start here:   zm personal session start  (any profile name works)
               zm session list            your profiles and their logged-in accounts
 Next:         zm commands                every command, by section
               zm guide                   scenarios: command sequences for common tasks
               zm help options            output, offline, timeouts, dry run
-For agents:   zm skill show              rules and the discovery loop
