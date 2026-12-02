@@ -7,12 +7,12 @@ Account commands start with your profile, a name you choose; none is ever assume
 What you can do:
   meetings sync                         meetings, transcripts and summaries into the store
   search meetings "quote"               words across every transcript, with line refs
+  meetings passage <ref>                the lines around a search hit, to quote and cite
+  meetings list --offline               stored meetings by date, without asking Zoom
   meetings context <person>             what past meetings say about one person
   meetings prepare <series-id>          a briefing with sources before a meeting
   meetings transcribe <meeting> <file>  a recording turned into text on this machine
   recordings schedule create …          a daily, checked archive of cloud recordings
-  mcp serve                             commands for an MCP agent, limited by the profile’s permissions
-  ZM_READ_ONLY=1 zm …                   blocks changes to Zoom, login, settings, files and the store; syncs run
 
 Works with:
   tg                                    Telegram in the same local store: search, review and tasks offline
