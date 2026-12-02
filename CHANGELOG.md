@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.86.3 — 02.12.2026
+
+### Fixed
+
+- **Times show in your own time zone, with the offset.** Text output printed stored times in UTC with no mark; it now
+  prints the computer's zone, such as `2026-10-10 17:30 +02:00`, and `--compact` rows give the whole date with its
+  year. A `--json` or `--jsonl` answer keeps every UTC field and adds `<field>_local` beside it, such as
+  `started_at_local`, in the zone `--timezone` names, else the computer's, with that zone in `meta.timezone`.
+- **`zm commands` prints an index of its groups** with each group's command count; `zm commands <group>` lists one
+  group's commands by section.
+- **Uses `@wirecat/cli-core` 3.9.0 and `@wirecat/cli-base` 3.2.1**, which bring both changes above.
+- **The agent skill is shorter and starts with `wcat search all`.** `SKILL.md` keeps the typical flow, the
+  boundaries and the common mistakes; a hit's fields, the store and Zoom, and the JSON output moved to
+  `zm skill show search`. Agents search with wcat first and use `zm`'s own search when wcat is not installed.
+- **`zm search meetings --help` names `meetings passage` first** under "Next usually": the lines around a hit, not
+  the whole transcript.
+- **`zm --help` lists eight tasks**, with `meetings passage` and `meetings list --offline` in place of the MCP and
+  `ZM_READ_ONLY` lines.
+
 ## 0.86.2 — 01.12.2026
 
 ### Added

@@ -7,18 +7,18 @@ settings:
 overrides:
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
-  '@wirecat/cli-core': 3.8.10-dev
+  '@wirecat/cli-core': 3.9.0-dev
 
 importers:
 
   .:
     dependencies:
       '@wirecat/cli-base':
-        specifier: 3.1.7
-        version: 3.1.7(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+        specifier: 3.2.1
+        version: 3.2.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core':
-        specifier: 3.8.10-dev
-        version: 3.8.10-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.1.7(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)
+        specifier: 3.9.0-dev
+        version: 3.9.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -1060,8 +1060,8 @@ packages:
   '@wasm-audio-decoders/ogg-vorbis@0.1.20':
     resolution: {integrity: sha512-zaQPasU5usRjUDXtXOHYED5tfkR4QMXd+EH3Nrz1+4+M5pCsdD+s9YxJqb0oqnTyRu/KUujOmu5Z/m/NT47vwg==}
 
-  '@wirecat/cli-base@3.1.7':
-    resolution: {integrity: sha512-D7VixCa7XRNK3wQnYjFEvKka4cKPlF2z20gA/XenQzHnc+E9H6ZurmdJ6kSIiKIzgl1tG0IokZaBYP67a43ttQ==}
+  '@wirecat/cli-base@3.2.1':
+    resolution: {integrity: sha512-t2gPsHsgicQjUxd7t4WI6FszPQsjC6PrBAmjt9AGP8EHe9rwD/t93uFuEA1onm+4cpIokL7EFo2/yie65WjIpg==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -1073,8 +1073,6 @@ packages:
       vitest: ^5.0.0
     peerDependenciesMeta:
       '@scalar/openapi-upgrader':
-        optional: true
-      commander:
         optional: true
       esbuild:
         optional: true
@@ -1122,8 +1120,8 @@ packages:
   '@wirecat/cli-core-sqlite@1.2.0':
     resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
 
-  '@wirecat/cli-core@3.8.10-dev':
-    resolution: {integrity: sha512-sIWO6wmCWaw4FfpPcylarlne1IO8TqrqWjDFI3O4rAtEHRMUYwTh+S54oIsEOfq6r6BKyhW1ezYjnW0lhdBK9A==}
+  '@wirecat/cli-core@3.9.0-dev':
+    resolution: {integrity: sha512-dT7MVUqf2/L6nzlXd+7aVTe0+bb9RLhFWDHDR3c8iL8QL/e2q4tl2nj/vooAAGKTX8IZu3yDMW7UDRCkont3mA==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -2938,16 +2936,16 @@ snapshots:
       '@wasm-audio-decoders/common': 9.0.7
       codec-parser: 2.5.0
 
-  '@wirecat/cli-base@3.1.7(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
+  '@wirecat/cli-base@3.2.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       cli-table3: 0.6.5
+      commander: 15.0.0
       cross-spawn: 7.1.0
       valibot: 1.5.0(typescript@7.0.2)
       yaml: 2.9.1
     optionalDependencies:
       '@napi-rs/keyring': 2.1.2
-      commander: 15.0.0
       esbuild: 0.28.2
       vitest: 5.0.5(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(@vitest/coverage-v8@5.0.5)(vite@8.3.4(@types/node@22.20.5)(esbuild@0.28.2)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -2980,13 +2978,13 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.8.10-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.1.7(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)':
+  '@wirecat/cli-core@3.9.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(liquidjs@10.30.0)(typescript@7.0.2)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
-      '@wirecat/cli-base': 3.1.7(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+      '@wirecat/cli-base': 3.2.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0

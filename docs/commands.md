@@ -51,7 +51,7 @@ zm runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: zm commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: zm commands info runs list
 
 **Example:** `zm runs list --limit 10`
 
@@ -71,7 +71,7 @@ zm runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: zm commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: zm commands info runs show
 
 **Example:** `zm runs show run-101`
 
@@ -445,7 +445,7 @@ zm meetings list [query] [options]
 | `--limit <n>` | meetings per page; the profile's defaults.limit when absent. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** meeting — ref, id, provider_id, provider, account, title, url, started_at, and 12 more; every field: zm commands info meetings list
+**Returns:** meeting — ref, id, provider_id, provider, account, title, url, started_at, and 16 more; every field: zm commands info meetings list
 
 **Next usually:** `zm meetings show <meeting>`, `zm meetings transcript <meeting>`, `zm meetings summary <meeting>`
 
@@ -467,7 +467,7 @@ zm meetings show <meeting> [options]
 |---|---|
 | `--backend <archive\|server\|both>` | where to read: the store (archive), the service (server), or both, never stored (default: both). |
 
-**Returns:** meeting details — ref, id, provider_id, provider, account, title, url, started_at, and 21 more; every field: zm commands info meetings show
+**Returns:** meeting details — ref, id, provider_id, provider, account, title, url, started_at, and 25 more; every field: zm commands info meetings show
 
 **Next usually:** `zm meetings transcript <meeting>`, `zm meetings summary <meeting>`, `zm meetings invitation <meeting>`
 
@@ -489,7 +489,7 @@ zm meetings transcript <meeting> [options]
 |---|---|
 | `--history` | include superseded transcript versions. |
 
-**Returns:** meeting transcript — ref, meeting, source, language, superseded_at, created_at, lines, untrusted; every field: zm commands info meetings transcript
+**Returns:** meeting transcript — ref, meeting, source, language, superseded_at, created_at, lines, superseded_at_local, and 2 more; every field: zm commands info meetings transcript
 
 **Example:** `zm personal meetings transcript 1 --json`
 
@@ -505,7 +505,7 @@ zm meetings summary <meeting>
 |---|---|---|
 | `meeting` | required | stored meeting id. |
 
-**Returns:** meeting summary — id, meeting, source, title, overview, sections, next_steps, content, and 4 more; every field: zm commands info meetings summary
+**Returns:** meeting summary — id, meeting, source, title, overview, sections, next_steps, content, and 6 more; every field: zm commands info meetings summary
 
 **Next usually:** `zm meetings show <meeting>`, `zm meetings transcript <meeting>`, `zm meetings invitation <meeting>`
 
@@ -723,7 +723,7 @@ zm meetings scheduled [options]
 | `--bytes <bytes>` | answer item UTF-8 JSON bytes, 2048–1048576 (default 65536). |
 | `--cursor <cursor>` | continue with the same absolute window and returned page cursor. |
 
-**Returns:** meeting series inventory — schema_version, kind, scope, after, until, items, page, fingerprint, and 2 more; every field: zm commands info meetings scheduled
+**Returns:** meeting series inventory — schema_version, kind, scope, after, until, items, page, fingerprint, and 4 more; every field: zm commands info meetings scheduled
 
 **Example:** `zm personal meetings scheduled --dry-run --json`
 
@@ -997,7 +997,7 @@ the last meeting ingestion pass: confirmed count, completion and checkpoint age
 zm meetings status
 ```
 
-**Returns:** sync progress — job, profile, done, total, remaining, state, updated_at, cursor_age_ms; every field: zm commands info meetings status
+**Returns:** sync progress — job, profile, done, total, remaining, state, updated_at, cursor_age_ms, and 1 more; every field: zm commands info meetings status
 
 **Example:** `zm personal meetings status --json`
 
@@ -1017,7 +1017,7 @@ zm events list [query]
 |---|---|---|
 | `query` | optional | event id, origin or time fields that narrow the list. |
 
-**Returns:** event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 13 more; every field: zm commands info events list
+**Returns:** event — id, event_series_id, title, description, location, starts_at, ends_at, timezone, and 20 more; every field: zm commands info events list
 
 **Example:** `zm personal events list --json`
 
@@ -1206,7 +1206,7 @@ zm recordings list [query] [options]
 | `--until-time <time>` | last day, YYYY-MM-DD (default today in --timezone). |
 | `--timezone <zone>` | IANA timezone of today (default the computer's). |
 
-**Returns:** zoom recording — id, uuid, title, started_at, assets; every field: zm commands info recordings list
+**Returns:** zoom recording — id, uuid, title, started_at, assets, started_at_local; every field: zm commands info recordings list
 
 **Example:** `zm personal recordings list --since-time 2026-10-01 --until-time 2026-10-10 --dry-run --json`
 
@@ -1222,7 +1222,7 @@ zm recordings show <meeting>
 |---|---|---|
 | `meeting` | required | meeting id or occurrence UUID. |
 
-**Returns:** zoom recording — id, uuid, title, started_at, assets; every field: zm commands info recordings show
+**Returns:** zoom recording — id, uuid, title, started_at, assets, started_at_local; every field: zm commands info recordings show
 
 **Example:** `zm personal recordings show example-occurrence --dry-run --json`
 
@@ -1499,7 +1499,7 @@ zm recordings status <directory> [options]
 |---|---|
 | `--checkpoint <file>` | an explicit archive checkpoint path. |
 
-**Returns:** sync progress — job, profile, done, total, remaining, state, updated_at, cursor_age_ms; every field: zm commands info recordings status
+**Returns:** sync progress — job, profile, done, total, remaining, state, updated_at, cursor_age_ms, and 1 more; every field: zm commands info recordings status
 
 **Example:** `zm personal recordings status ./zoom-archive --json`
 
@@ -1519,7 +1519,7 @@ zm contacts list [query]
 |---|---|---|
 | `query` | optional | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 15 more; every field: zm commands info contacts list
+**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 16 more; every field: zm commands info contacts list
 
 **Next usually:** `zm meetings context <person>`
 
@@ -1537,7 +1537,7 @@ zm contacts show <contact>
 |---|---|---|
 | `contact` | required | their member id from `contacts list`, Zoom user id or email. |
 
-**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 15 more; every field: zm commands info contacts show
+**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 16 more; every field: zm commands info contacts show
 
 **Next usually:** `zm meetings context <person>`
 
@@ -1640,7 +1640,7 @@ zm search all <query> [options]
 | `--page <n>` | which page, starting at 1. |
 | `--exact` | request exact matching; unsupported meeting queries are reported as skipped. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 21 more; every field: zm commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 22 more; every field: zm commands info search all
 
 **Example:** `zm personal search all "example plan" --json`
 
@@ -1703,7 +1703,7 @@ zm search recordings <directory> <query> [options]
 |---|---|
 | `--limit <n>` | how many hits, 1 through 1000 (default 100). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 21 more; every field: zm commands info search recordings
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 22 more; every field: zm commands info search recordings
 
 **Example:** `zm personal search recordings ./zoom-archive "example plan" --limit 100 --offline --json`
 
@@ -1801,7 +1801,7 @@ zm review [options]
 | `--topic-name <name>` | meetings with this topic label, by name or alias. |
 | `--limit <n>` | most meetings, newest first (default 50, at most 200). |
 
-**Returns:** meeting review — ref, id, title, started_at, duration_ms, participants_count, projects, transcript, and 2 more; every field: zm commands info review
+**Returns:** meeting review — ref, id, title, started_at, duration_ms, participants_count, projects, transcript, and 3 more; every field: zm commands info review
 
 **Example:** `zm personal review --json`, `zm personal review --since-time 30d --project RES --json`
 
@@ -1827,7 +1827,7 @@ zm mentions list [query] [options]
 | `--limit <n>` | how many links (default 100). |
 | `--max-messages <n>` | most chat messages to read (default and at most 100000). |
 
-**Returns:** meeting link — url, domain, document_id, count, first_at, last_at, senders, meetings; every field: zm commands info mentions list
+**Returns:** meeting link — url, domain, document_id, count, first_at, last_at, senders, meetings, and 2 more; every field: zm commands info mentions list
 
 **Example:** `zm personal mentions list started_at>=30d --json`, `zm personal mentions list project:RES --json`
 
@@ -1867,7 +1867,7 @@ zm searches create <name> <query> [options]
 | `--max-rows <n>` | by meaning: most transcript lines to read, 1 through 100000. |
 | `--max-text-bytes <bytes>` | by meaning: most transcript text to read (default 4 MiB). |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: zm commands info searches create
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: zm commands info searches create
 
 **Example:** `zm personal searches create weekly-plan "example plan date>=7d" --project RES --json`
 
@@ -1903,7 +1903,7 @@ zm searches list [query]
 |---|---|---|
 | `query` | optional | field:value terms; this list filters by none yet. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: zm commands info searches list
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: zm commands info searches list
 
 **Example:** `zm personal searches list --json`
 
@@ -1919,7 +1919,7 @@ zm searches show <name>
 |---|---|---|
 | `name` | required | a saved search's name. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: zm commands info searches show
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: zm commands info searches show
 
 **Example:** `zm personal searches show weekly-plan`
 
@@ -1937,7 +1937,7 @@ zm searches delete <name>
 |---|---|---|
 | `name` | required | a saved search's name. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: zm commands info searches delete
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: zm commands info searches delete
 
 **Example:** `zm personal searches delete weekly-plan --dry-run`
 
