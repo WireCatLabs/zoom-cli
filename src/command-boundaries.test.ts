@@ -74,7 +74,7 @@ it("keeps CLI paging, calendar filters and participant reads scoped to the selec
   expect(
     (await invoke(["meetings", "people", "Alice", "--jsonl"])).filter((record) => record.type === "item"),
   ).toHaveLength(2)
-  expect((await invoke(["events", "list", "--json"]))[0].items).toEqual([
+  expect((await invoke(["events", "list", "--json"]))[0].items).toMatchObject([
     { ...eventItem(event), untrusted: ["title", "description", "location"] },
   ])
   expect(await invoke(["events", "list", "--jsonl"])).toMatchObject([

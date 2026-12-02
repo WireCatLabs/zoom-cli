@@ -1,10 +1,11 @@
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/server/validators/ajv"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { type MeetingSave, meetingProjectEvidenceTool, openStore } from "@wirecat/cli-core"
+import { itemEnvelopeSchema } from "@wirecat/cli-base/standards"
+import { type MeetingSave, meetingProjectEvidence, openStore, withLocalTimes } from "@wirecat/cli-core"
 import { sampleMeeting } from "@wirecat/cli-core/testing"
+import * as v from "valibot"
 import { expect, it, vi } from "vitest"
 import { readJsonl } from "../scripts/testing/answers.js"
 import { useProfile } from "../scripts/testing/profile.js"
@@ -114,9 +115,7 @@ const fixture = async () => {
     connect: () => connectStore(request),
   }
 }
-const validator = new AjvJsonSchemaValidator().getValidator<Record<string, unknown>>(
-  meetingProjectEvidenceTool.outputSchema,
-)
+const envelope = itemEnvelopeSchema(withLocalTimes(meetingProjectEvidence))
 
 it("keeps empty alias pages, frozen date scope and within-name continuation in the complete CLI envelope", async () => {
   const f = await fixture()
@@ -142,7 +141,7 @@ it("keeps empty alias pages, frozen date scope and within-name continuation in t
   }
   const first = await invoke(query)
   expect(first.code, f.errors.join("")).toBe(0)
-  expect(validator(first.answer).valid).toBe(true)
+  v.parse(envelope, first.answer)
   expect(first.answer).toMatchObject({
     item: {
       hits: [],
@@ -166,7 +165,7 @@ it("keeps empty alias pages, frozen date scope and within-name continuation in t
   while (cursor) {
     const next = await invoke(action.args.query, cursor)
     expect(next.code, f.errors.join("")).toBe(0)
-    expect(validator(next.answer).valid).toBe(true)
+    v.parse(envelope, next.answer)
     hits.push(...next.answer.item.hits.map((hit: { ref: string }) => hit.ref))
     expect(next.answer.item.association).toBe("unconfirmed-word-evidence")
     cursor = next.answer.item.page.next_cursor

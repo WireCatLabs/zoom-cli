@@ -38,7 +38,10 @@ it("joins conflicting dated statements without writing or inferring a winner", a
   expect(await run(args, f.deps)).toBe(0)
   const item = readAnswer(f.output.join("")),
     section = item.communications
-  expect(section.coverage.window).toEqual({ after: input.communications.after, before: input.communications.before })
+  expect(section.coverage.window).toMatchObject({
+    after: input.communications.after,
+    before: input.communications.before,
+  })
   expect(section.items).toHaveLength(3)
   expect(section.items.map((i: { text: string }) => i.text)).toEqual([
     "Launch Friday: target Monday.",

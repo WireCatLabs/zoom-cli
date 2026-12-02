@@ -2,7 +2,7 @@ import { access, mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { CliError, memoryKeyring } from "@wirecat/cli-base"
-import { snakeKeys } from "@wirecat/cli-core"
+import { localIso, snakeKeys } from "@wirecat/cli-core"
 import { memoryMeetingStore } from "@wirecat/cli-core/testing"
 import { describe, expect, it, vi } from "vitest"
 import { readAnswer, readJsonlPage } from "../scripts/testing/answers.js"
@@ -342,7 +342,9 @@ describe("archive and explicit remote command wiring", () => {
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({ from: "2026-09-10", to: "2026-10-10", signal: expect.any(AbortSignal) }),
     )
-    expect(value(stdout).items).toEqual([snakeKeys(meeting)])
+    expect(value(stdout).items).toEqual([
+      { ...(snakeKeys(meeting) as object), started_at_local: localIso(meeting.startedAt, "Europe/Madrid") },
+    ])
     expect(
       await run(["--jsonl", "recordings", "list", "--since-time", "2026-10-01", "--until-time", "2026-10-10"], deps),
     ).toBe(0)

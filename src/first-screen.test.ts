@@ -71,11 +71,17 @@ it("prints help for every command, lists with a query included", async () => {
 
 it("lists commands as text by section, and as JSON with --json", async () => {
   const { deps, stdout } = setup()
-  expect(await run(["commands"], deps)).toBe(0)
-  const text = stdout.join("")
-  expect(text).toMatch(/\nWrite\n {2}zm meetings create(?:.*\n)(?: {2}zm .*\n)* {2}zm meetings transcribe/)
-  expect(text).toMatch(/\nAutomate\n(?: {2}zm .*\n)* {2}zm recordings schedule create/)
-  expect(text).toContain("zm session start [options]")
+  const listed = async (...args: string[]) => {
+    stdout.length = 0
+    expect(await run(["commands", ...args], deps)).toBe(0)
+    return stdout.join("")
+  }
+  expect(await listed()).toMatch(/\nRead\n {2}meetings +\d+ commands/)
+  expect(await listed("meetings")).toMatch(
+    /\nWrite\n {2}zm meetings create(?:.*\n)(?: {2}zm .*\n)* {2}zm meetings transcribe/,
+  )
+  expect(await listed("recordings")).toMatch(/\nAutomate\n(?: {2}zm .*\n)* {2}zm recordings schedule create/)
+  expect(await listed("session")).toContain("zm session start [options]")
   stdout.length = 0
   expect(await run(["commands", "--json"], deps)).toBe(0)
   expect(JSON.parse(stdout.join("")).contract).toBe(3)
