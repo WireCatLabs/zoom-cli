@@ -1,10 +1,10 @@
 ---
 name: zoom-cli
 description: >-
-  Find, read and cite the owner's Zoom meetings with zm: stored transcripts, summaries and meeting chat, the lines
-  around a hit, meetings and cloud recordings, a briefing before a meeting, and creating, changing or cancelling a
-  Zoom meeting when the owner asks. Use when a question could be answered from Zoom calls or names a Zoom meeting,
-  recording or transcript. Not for joining calls.
+  The owner's Zoom meetings through zm: sync transcripts, summaries, chat and recordings into the local store,
+  prepare a briefing, and create, change or cancel a Zoom meeting when the owner asks. To find what was said or
+  decided in a meeting (even when the question names Zoom), start with `wcat search all`; zm's own search is the
+  fallback when wcat is not installed. Not for joining calls.
 metadata:
   openclaw:
     requires:
@@ -31,8 +31,9 @@ Never invent a profile name. `ZM_PROFILE_LOCK`, when set, pins the process to on
 
 ## Typical flow
 
-1. Search: `zm personal search meetings 'budget review' --limit 20 --json`. A hit keeps a `ref`, its `meeting`, an
-   excerpt and `source`; cite the refs.
+1. Search: `wcat search all '<a few key words>' --compact`; read a hit with what it prints and cite its ref. Without
+   wcat: `zm personal search meetings 'budget review' --limit 20 --json`; a hit keeps a `ref`, its `meeting`, an
+   excerpt and `source`.
 2. Read around a transcript hit: `zm personal meetings passage <ref> --before-n 3 --after-n 3 --format text`. Start
    small and widen only where the context needs it; summary and chat hits read with `meetings show` or
    `meetings evidence`.

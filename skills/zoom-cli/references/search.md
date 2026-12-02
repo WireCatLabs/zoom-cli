@@ -65,6 +65,7 @@ For several word queries or retained cue references, use `zm personal batch <fil
 
 ## Search across sources
 
+With wcat installed, `wcat search all '<a few words>'` is the search across sources; what follows is the fallback.
 `zm personal search all 'budget' --json` defaults to meetings; messages, mail and notes are selected explicitly with
 `--only`. A notes search needs at least three characters; a shorter one is refused. Notes match by part of a word,
 any case. It answers a list of hits as tg's `search all` does; a meeting hit carries `scope` and the stored line
