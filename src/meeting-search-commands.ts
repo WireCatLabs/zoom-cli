@@ -13,6 +13,7 @@ import {
   meetingSearchArguments,
   meetingSearchMeta,
   NO_EFFECTS,
+  nextUsually,
   overrideSharedContract,
   pagingOf,
 } from "@wirecat/cli-core"
@@ -193,6 +194,8 @@ export const addMeetingSearchCommands = (
       deps.output(await execute(query, options))
     },
   )
+  // A whole transcript is rarely needed: the lines around a hit answer most questions.
+  nextUsually(command, { pin: ["meetings passage"] })
   overrideSharedContract(
     command,
     "Zoom meeting search may build missing embeddings, so its effects and examples include that explicit mode.",

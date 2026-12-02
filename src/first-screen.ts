@@ -45,15 +45,12 @@ export const ZOOM_FIRST_SCREEN = {
   can: [
     { command: "meetings sync", does: "meetings, transcripts and summaries into the store" },
     { command: 'search meetings "quote"', does: "words across every transcript, with line refs" },
+    { command: "meetings passage <ref>", does: "the lines around a search hit, to quote and cite" },
+    { command: "meetings list --offline", does: "stored meetings by date, without asking Zoom" },
     { command: "meetings context <person>", does: "what past meetings say about one person" },
     { command: "meetings prepare <series-id>", does: "a briefing with sources before a meeting" },
     { command: "meetings transcribe <meeting> <file>", does: "a recording turned into text on this machine" },
     { command: "recordings schedule create …", does: "a daily, checked archive of cloud recordings" },
-    { command: "mcp serve", does: "commands for an MCP agent, limited by the profile’s permissions" },
-    {
-      command: "ZM_READ_ONLY=1 zm …",
-      does: "blocks changes to Zoom, login, settings, files and the store; syncs run",
-    },
   ],
   start: "zm personal session start",
 }

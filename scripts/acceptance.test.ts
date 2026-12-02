@@ -188,7 +188,7 @@ describe("installed package", { concurrent: false, shuffle: false, timeout: 1500
     const help = invoke("--help")
     expect(help.status).toBe(0)
     expect(help.stdout).toContain("zm — your Zoom meetings for agents")
-    expect(help.stdout).toContain("ZM_READ_ONLY=1 zm …")
+    expect(help.stdout).toContain("meetings passage <ref>")
     expect(help.stdout).toContain("zm guide")
     expect(help.stderr).toBe("")
     const full = invoke("--help-all")

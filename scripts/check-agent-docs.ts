@@ -5,8 +5,9 @@ import { validateSkill } from "@wirecat/cli-core/testing"
 import { VERSION } from "../dist/version.js"
 import { createProgram } from "./command-program.ts"
 
-// An agent carries SKILL.md in every turn of its session, so the core stays near 2,000 tokens (WC-DOC-22).
-const MAX_SKILL_BYTES = 8_500
+// An agent carries SKILL.md in every turn of its session (WC-DOC-22); the caps are the WireCat guidance standard's.
+const MAX_SKILL_BYTES = 6_144
+const MAX_REFERENCE_BYTES = 12_288
 
 const file = new URL("../skills/zoom-cli/SKILL.md", import.meta.url)
 const source = readFileSync(file, "utf8")
@@ -24,5 +25,7 @@ for (const name of readdirSync(references).filter((entry) => entry.endsWith(".md
   const text = frontmatter + readFileSync(reference, "utf8")
   assert.deepEqual(validateSkill(text, { file: reference.pathname, program }), [], `references/${name}`)
   assert.ok(source.includes(`](references/${name})`), `SKILL.md does not link references/${name}`)
+  const bytes = Buffer.byteLength(readFileSync(reference))
+  assert.ok(bytes <= MAX_REFERENCE_BYTES, `references/${name} is ${bytes} bytes (at most ${MAX_REFERENCE_BYTES})`)
 }
 process.stdout.write("skill, version and references: ok\n")

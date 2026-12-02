@@ -1682,7 +1682,7 @@ zm search meetings <query> [options]
 
 **Returns:** meeting hit — ref, meeting, scope, id, excerpt, offset_ms, language, line, and 8 more; every field: zm commands info search meetings
 
-**Next usually:** `zm meetings show <meeting>`, `zm meetings transcript <meeting>`, `zm meetings summary <meeting>`
+**Next usually:** `zm meetings passage <reference>`, `zm meetings show <meeting>`, `zm meetings transcript <meeting>`
 
 **Example:** `zm personal search meetings "example plan" --since-time 2026-09-01 --json`, `zm personal search meetings "example plan" --model e5-small --json`
 
