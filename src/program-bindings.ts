@@ -34,6 +34,7 @@ import { cancellableStore, checkCancelled, ZoneAssumptions } from "./errors.js"
 import { commandDeadline, duration, type ExecutionState, sharedExecution } from "./execution.js"
 import { fileNamesHelp, importFile, readDownloadedFiles, validateDownloadedFiles } from "./files.js"
 import { installFirstScreen } from "./first-screen.js"
+import { profileTranscriptionEngine } from "./local-transcription-commands.js"
 import { addZoomMeetingCommands } from "./meeting-commands.js"
 import { type ContextCapture, captureContextSources } from "./meeting-communications-binding.js"
 import { addZoomInventoryCommand } from "./meeting-inventory.js"
@@ -464,6 +465,7 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
     buffer,
     rendered,
     fields: () => fields,
+    transcriptionEngine: profileTranscriptionEngine({ deps, profile, getConfig, signal }),
     meta: () => {
       if (!execution) throw new CliError("configuration_error", "command execution is not initialized")
       return execution.meta()

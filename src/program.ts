@@ -4,6 +4,7 @@ import {
   type MeetingSource,
   type MeetingStore,
   createProgram as sharedProgram,
+  type TranscriptionSpeech,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import type { ArchiveService, ArchiveTranscriptService, RecordingsService } from "./archive-commands.js"
@@ -55,6 +56,8 @@ export interface ProgramDeps {
   signal?: AbortSignal
   sleep?: SleepLike
   streamData?: (text: string, signal: AbortSignal) => Promise<void>
+  /** A test's speech functions in place of cli-core's, for transcription by the profile's own service. */
+  speech?: Partial<TranscriptionSpeech>
 }
 export const run = runCommand
 

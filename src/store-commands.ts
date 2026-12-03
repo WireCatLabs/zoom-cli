@@ -8,6 +8,7 @@ import {
   formatMeetingBatch,
   type MeetingBatchReader,
   passageForRun,
+  type TranscriptionEngine,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type AnswerFormat, bodyOf } from "./answer-output.js"
@@ -46,6 +47,8 @@ export interface StoreCommandContext {
   rendered: (body: Body, format?: AnswerFormat, selectFields?: boolean) => string
   fields: () => string[] | undefined
   meta: ExecutionState["meta"]
+  /** The profile's own service when it sets `transcribe_engine openai`; `undefined` for the local model. */
+  transcriptionEngine: (model?: string) => Promise<TranscriptionEngine | undefined>
 }
 
 /** Zoom's commands over the shared meeting store, each opening it only when its action runs. */
@@ -63,6 +66,7 @@ export const addStoreCommands = (program: Command, context: StoreCommandContext)
     rendered,
     fields,
     meta,
+    transcriptionEngine,
   } = context
   addIngestionSearchCommands(program, {
     signal,
@@ -112,6 +116,7 @@ export const addStoreCommands = (program: Command, context: StoreCommandContext)
     signal,
     output,
     receipt,
+    engine: transcriptionEngine,
     capabilities: async () => (await connected()).meetingTranscription,
   })
   const meetingContext = async () => (await connected()).meetingContext

@@ -8,6 +8,8 @@ import {
   LEVELS,
   type Level,
   RUNS_SIZE_LIMIT_MB,
+  TRANSCRIBE_ENGINES,
+  type TranscribeEngineName,
   withSettingDefaults,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
@@ -38,6 +40,11 @@ export interface ZoomConfig {
   profiles: string[]
   /** What each profile may do: a command path, dotted, to a level (WC-PERM-1). */
   permissions: Record<string, Record<string, Level>>
+  /**
+   * Who transcribes a profile's recordings: its own section only, so sending a business's meetings away is decided
+   * for one profile at a time.
+   */
+  transcription: Record<string, { transcribe_engine?: TranscribeEngineName; transcribe_model?: string }>
   contextSources?: ConfiguredContextSource[]
   /** Keep every run, not only the failed ones. */
   record?: boolean
@@ -47,8 +54,12 @@ export interface ZoomConfig {
   recordInput?: boolean | "failed"
 }
 
+const SPEECH_MODEL = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200), v.regex(/^[^\0\r\n]+$/))
+
 const ProfileEntry = v.strictObject({
   permissions: v.optional(v.record(v.pipe(v.string(), v.regex(/^[a-z][a-z.-]*$/)), v.picklist(LEVELS))),
+  transcribe_engine: v.optional(v.picklist(TRANSCRIBE_ENGINES, "has to be local or openai")),
+  transcribe_model: v.optional(SPEECH_MODEL),
 })
 
 const ConfigFile = v.strictObject({
@@ -141,6 +152,21 @@ const configOf = (file: v.InferOutput<typeof ConfigFile>): ZoomConfig => ({
   permissions: Object.fromEntries(
     Object.entries(file.profiles ?? {}).flatMap(([name, entry]) =>
       entry.permissions ? [[name, entry.permissions]] : [],
+    ),
+  ),
+  transcription: Object.fromEntries(
+    Object.entries(file.profiles ?? {}).flatMap(([name, { transcribe_engine, transcribe_model }]) =>
+      transcribe_engine || transcribe_model
+        ? [
+            [
+              name,
+              {
+                ...(transcribe_engine ? { transcribe_engine } : {}),
+                ...(transcribe_model ? { transcribe_model } : {}),
+              },
+            ],
+          ]
+        : [],
     ),
   ),
   ...(file.context_sources === undefined ? {} : { contextSources: file.context_sources }),
@@ -247,6 +273,25 @@ export const setConfig = (
         profileEntry(raw, name).permissions = parsePermissions(value, permissionKeys ?? new Set())
         return
       }
+      case "transcribe_engine": {
+        const name = profile?.()
+        if (!name)
+          throw new CliError("validation_error", "name a profile: `zm <profile> config set transcribe_engine …`")
+        if (!TRANSCRIBE_ENGINES.includes(value as TranscribeEngineName))
+          throw new CliError("validation_error", "transcribe_engine has to be local or openai")
+        profileEntry(raw, name).transcribe_engine = value
+        return
+      }
+      case "transcribe_model": {
+        const name = profile?.()
+        if (!name)
+          throw new CliError("validation_error", "name a profile: `zm <profile> config set transcribe_model …`")
+        const model = v.safeParse(SPEECH_MODEL, value)
+        if (!model.success)
+          throw new CliError("validation_error", "transcribe_model has to be the service's speech model, one line")
+        profileEntry(raw, name).transcribe_model = model.output
+        return
+      }
       case "context.sources": {
         const broken = issues.find((issue) => issue.at[0] === "context_sources")
         if (broken) throw new CliError("configuration_error", issueMessage([publicIssue(broken)], DOCTOR))
@@ -333,12 +378,14 @@ export const unsetConfig = (
     return at.join(".")
   })
 
+const PROFILE_SETTINGS = new Set(["permissions", "transcribe_engine", "transcribe_model"])
+
 const profileSettingAt = (key: string, profile: string | undefined): string[] => {
-  if (key !== "permissions" && !key.startsWith("permissions."))
+  if (!PROFILE_SETTINGS.has(key) && !key.startsWith("permissions."))
     throw new CliError("validation_error", "unknown config key")
   if (!profile) throw new CliError("validation_error", `name a profile: \`zm <profile> config unset ${key}\``)
-  return key === "permissions"
-    ? ["profiles", profile, "permissions"]
+  return PROFILE_SETTINGS.has(key)
+    ? ["profiles", profile, key]
     : ["profiles", profile, "permissions", key.slice("permissions.".length)]
 }
 

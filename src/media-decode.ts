@@ -56,11 +56,14 @@ export const wavFor = async (
               new CliError(
                 "configuration_error",
                 "decoding a recording that is not WAV needs ffmpeg on PATH; zm does not install it",
+                { reason: "audio.needs-ffmpeg" },
               ),
             )
           if (options.signal?.aborted) return reject(new CliError("cancelled", "decoding was cancelled"))
           reject(
-            new CliError("validation_error", `ffmpeg could not decode the file: ${String(err).trim().slice(0, 300)}`),
+            new CliError("validation_error", `ffmpeg could not decode the file: ${String(err).trim().slice(0, 300)}`, {
+              reason: "audio.unreadable",
+            }),
           )
         },
       ),
