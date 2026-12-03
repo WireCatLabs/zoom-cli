@@ -277,22 +277,25 @@ provenance.
 
 ### Your own transcription service
 
-A profile can send the audio to your own OpenAI-compatible transcription service instead of a local model. Only that
-profile's own setting turns it on:
+You can send the audio to your own OpenAI-compatible transcription service instead of a local model: for every
+WireCat tool at once with `wcat models speech set openai [--base-url <url>] [--model <model>]`, or for one profile.
+A profile's own setting wins over the shared one:
 
 ```sh
 zm personal config set transcribe_engine openai
 zm personal config set transcribe_model gpt-transcribe          # optional; gpt-transcribe when unset
-wcat models ai keys set https://api.openai.com                  # the key, once, in the system keyring
+zm personal config set transcribe_url https://speech.example.com/v1   # optional; your own service's address
+wcat models ai keys set https://speech.example.com              # its key, once, in the system keyring
 zm personal meetings transcribe 1 ./AliceExample.m4a --yes --json
 ```
 
-The service is OpenAI's own, or the address of WireCat's shared AI model when it is set to an OpenAI-compatible one
-(`wcat models ai set openai --model whisper-large-v3 --base-url https://speech.example.com/v1 --secret-stdin`); one on
-this computer needs no key. `wcat models ai keys set <address>` stores a key for that address alone and leaves the
-shared AI model as it is. Only you change these settings: an agent over `zm mcp` that tries is refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
+The service is the profile's `transcribe_url` when set (https, or http only on this computer), else the shared speech
+setting's address, else the address of WireCat's shared AI model when it is an OpenAI-compatible one, else OpenAI's
+own. The key is the one kept for that address: `wcat models ai keys set <address>` stores it and leaves the shared AI model as it is. A service on this
+computer needs no key. Only you change these settings: an agent that tries, over `zm mcp` or in a terminal, is
+refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
 and the run says where on stderr before the first. When it fails, the error names the meeting, the service, the cause
-and the command that fixes it: a refused key names the `wcat models ai keys set` command, no credit left or a piece too
+and the command that fixes it: a refused key names `wcat models ai keys set <address>`, no credit left or a piece too
 large names `zm personal config set transcribe_engine local`. `--offline`, `ZM_READ_ONLY=1` and WireCat's local-only
 switch refuse it. `config set transcribe_engine local` goes back to this computer.
 

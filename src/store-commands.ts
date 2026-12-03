@@ -47,7 +47,7 @@ export interface StoreCommandContext {
   rendered: (body: Body, format?: AnswerFormat, selectFields?: boolean) => string
   fields: () => string[] | undefined
   meta: ExecutionState["meta"]
-  /** The profile's own service when it sets `transcribe_engine openai`; `undefined` for the local model. */
+  /** The service when the profile or the shared speech setting chose `openai`; `undefined` for the local model. */
   transcriptionEngine: (model?: string) => Promise<TranscriptionEngine | undefined>
 }
 

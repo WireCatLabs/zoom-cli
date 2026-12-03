@@ -10,6 +10,7 @@ import {
   RUNS_SIZE_LIMIT_MB,
   TRANSCRIBE_ENGINES,
   type TranscribeEngineName,
+  transcribeUrlAllowed,
   withSettingDefaults,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
@@ -44,7 +45,10 @@ export interface ZoomConfig {
    * Who transcribes a profile's recordings: its own section only, so sending a business's meetings away is decided
    * for one profile at a time.
    */
-  transcription: Record<string, { transcribe_engine?: TranscribeEngineName; transcribe_model?: string }>
+  transcription: Record<
+    string,
+    { transcribe_engine?: TranscribeEngineName; transcribe_model?: string; transcribe_url?: string }
+  >
   contextSources?: ConfiguredContextSource[]
   /** Keep every run, not only the failed ones. */
   record?: boolean
@@ -56,10 +60,20 @@ export interface ZoomConfig {
 
 const SPEECH_MODEL = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200), v.regex(/^[^\0\r\n]+$/))
 
+const TRANSCRIBE_URL_RULE =
+  "has to be the service's address: https, or http only on this computer, without a user name, key or query in it"
+const TRANSCRIBE_URL = v.pipe(
+  v.string(),
+  v.trim(),
+  v.check(transcribeUrlAllowed, TRANSCRIBE_URL_RULE),
+  v.transform((url) => url.replace(/\/+$/, "")),
+)
+
 const ProfileEntry = v.strictObject({
   permissions: v.optional(v.record(v.pipe(v.string(), v.regex(/^[a-z][a-z.-]*$/)), v.picklist(LEVELS))),
   transcribe_engine: v.optional(v.picklist(TRANSCRIBE_ENGINES, "has to be local or openai")),
   transcribe_model: v.optional(SPEECH_MODEL),
+  transcribe_url: v.optional(TRANSCRIBE_URL),
 })
 
 const ConfigFile = v.strictObject({
@@ -155,14 +169,15 @@ const configOf = (file: v.InferOutput<typeof ConfigFile>): ZoomConfig => ({
     ),
   ),
   transcription: Object.fromEntries(
-    Object.entries(file.profiles ?? {}).flatMap(([name, { transcribe_engine, transcribe_model }]) =>
-      transcribe_engine || transcribe_model
+    Object.entries(file.profiles ?? {}).flatMap(([name, { transcribe_engine, transcribe_model, transcribe_url }]) =>
+      transcribe_engine || transcribe_model || transcribe_url
         ? [
             [
               name,
               {
                 ...(transcribe_engine ? { transcribe_engine } : {}),
                 ...(transcribe_model ? { transcribe_model } : {}),
+                ...(transcribe_url ? { transcribe_url } : {}),
               },
             ],
           ]
@@ -292,6 +307,14 @@ export const setConfig = (
         profileEntry(raw, name).transcribe_model = model.output
         return
       }
+      case "transcribe_url": {
+        const name = profile?.()
+        if (!name) throw new CliError("validation_error", "name a profile: `zm <profile> config set transcribe_url …`")
+        const url = v.safeParse(TRANSCRIBE_URL, value)
+        if (!url.success) throw new CliError("validation_error", `transcribe_url ${TRANSCRIBE_URL_RULE}`)
+        profileEntry(raw, name).transcribe_url = url.output
+        return
+      }
       case "context.sources": {
         const broken = issues.find((issue) => issue.at[0] === "context_sources")
         if (broken) throw new CliError("configuration_error", issueMessage([publicIssue(broken)], DOCTOR))
@@ -378,7 +401,7 @@ export const unsetConfig = (
     return at.join(".")
   })
 
-const PROFILE_SETTINGS = new Set(["permissions", "transcribe_engine", "transcribe_model"])
+const PROFILE_SETTINGS = new Set(["permissions", "transcribe_engine", "transcribe_model", "transcribe_url"])
 
 const profileSettingAt = (key: string, profile: string | undefined): string[] => {
   if (!PROFILE_SETTINGS.has(key) && !key.startsWith("permissions."))

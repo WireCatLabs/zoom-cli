@@ -286,7 +286,7 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
     }
     output(wholeList("list", items))
   }
-  addConfigCommands(program, { configPath: deps.configPath, output, warn: deps.diagnostic, named })
+  addConfigCommands(program, { deps, output, named })
   addAppCommand(program, { output, buffer, pretty: () => formatOf() === "pretty" && !environmentOf(program).agent })
   const fetchApi = () => fetchWithSignal(deps.fetch)
   const configured = configuredMeetingSource({ deps, getConfig, tokens, fetch: fetchApi, zones })

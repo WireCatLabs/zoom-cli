@@ -62,7 +62,8 @@ what the profile's permissions allow.
 - Local audio transcription uses an already installed model on your machine and downloads none. A profile that sets
   `transcribe_engine openai` sends the recording's audio, in 30-second pieces, to OpenAI or to your own
   OpenAI-compatible service instead, saying where before the first piece; the meeting's names, ids and the file name
-  are not sent, and the key stays in the system keyring. Only the owner sets it; an agent over `zm mcp` that tries is refused.
+  are not sent, and the key stays in the system keyring. Only the owner sets it, and `transcribe_url`, the service's
+  address; an agent that tries, over `zm mcp` or in a terminal (Claude Code, Codex), is refused.
   Recording a meeting and sending it to a service may need the consent of the people on it.
 - Changes to meetings in Zoom, meeting links, transcription, archive job creation,
   explicit `meetings embeddings` generation and lock recovery preview by default and need `--yes`; `--dry-run` wins where
