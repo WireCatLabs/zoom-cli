@@ -57,7 +57,7 @@ Never invent a profile name. `ZM_PROFILE_LOCK`, when set, pins the process to on
 - `search meetings --model` with a remote model sends transcript passages off this machine. Never put credentials in
   an endpoint URL.
 - Never change `transcribe_engine` or `transcribe_model`, and never store a key: where the recordings go is the
-  owner's choice, and `zm` refuses an agent that tries. Show the owner the `fix` a failed transcription names.
+  owner's choice, and `zm mcp` refuses an agent that tries. Show the owner the `fix` a failed transcription names.
 
 ## Common mistakes
 

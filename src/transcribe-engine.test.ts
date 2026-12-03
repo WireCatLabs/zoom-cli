@@ -125,7 +125,7 @@ const setUp = async (answers?: { status: number; body: unknown }[]) => {
     const code = await run([...args, "--json"], deps)
     return { code, out: out.join(""), err: err.join("") }
   }
-  return { zm, reference, audio: audioOf(directory), heard: service.heard, configPath: deps.configPath }
+  return { zm, deps, reference, audio: audioOf(directory), heard: service.heard, configPath: deps.configPath }
 }
 
 it("a profile set to openai previews without sending anything, then sends each window to the service with --yes", async () => {
@@ -211,6 +211,26 @@ it("a file that is not audio is refused before anything goes to the service", as
   expect(heard).toHaveLength(0)
 })
 
+it("an agent over MCP, even one allowed to change settings, cannot choose where the meetings' audio goes", async () => {
+  const { deps } = await setUp()
+  const failures: unknown[] = []
+  const code = await run(["config", "set", "transcribe_engine", "openai", "--json"], {
+    ...deps,
+    agent: { result: () => {}, failure: (error) => failures.push(error), authority: true },
+  })
+  expect(code).not.toBe(0)
+  expect(JSON.stringify(failures)).toContain("an agent cannot change transcribe_engine")
+})
+
+it("an empty file argument is refused before anything goes to the service", async () => {
+  const { zm, reference, heard } = await setUp()
+  expect((await zm("config", "set", "transcribe_engine", "openai")).code).toBe(0)
+  const done = await zm("meetings", "transcribe", reference, " ", "--yes")
+  expect(done.code).not.toBe(0)
+  expect(done.err).toContain("local audio file is required")
+  expect(heard).toHaveLength(0)
+})
+
 it("the local model is still the default, and it needs --model", async () => {
   const { zm, reference, audio, heard } = await setUp()
   const done = await zm("meetings", "transcribe", reference, audio)
@@ -223,6 +243,8 @@ it("transcribe_engine and transcribe_model belong to one profile, and take only 
   const { configPath } = await setUp()
   expect(() => setConfig(configPath, "transcribe_engine", "openai")).toThrow("name a profile")
   expect(() => setConfig(configPath, "transcribe_engine", "whisper", () => PROFILE)).toThrow("local or openai")
+  expect(() => setConfig(configPath, "transcribe_model", "whisper-large-v3")).toThrow("name a profile")
+  expect(() => setConfig(configPath, "transcribe_model", "two\nlines", () => PROFILE)).toThrow("one line")
   setConfig(configPath, "transcribe_engine", "openai", () => PROFILE)
   setConfig(configPath, "transcribe_model", "whisper-large-v3", () => PROFILE)
   expect(readConfig(configPath).transcription).toEqual({

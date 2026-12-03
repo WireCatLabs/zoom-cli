@@ -290,7 +290,7 @@ zm personal meetings transcribe 1 ./AliceExample.m4a --yes --json
 The service is OpenAI's own, or the address of WireCat's shared AI model when it is set to an OpenAI-compatible one
 (`wcat models ai set openai --model whisper-large-v3 --base-url https://speech.example.com/v1 --secret-stdin`); one on
 this computer needs no key. wcat keeps the key together with the shared AI model, so storing it this way also makes
-that model WireCat's AI model. Only you change these settings: an agent that tries is refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
+that model WireCat's AI model. Only you change these settings: an agent over `zm mcp` that tries is refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
 and the run says where on stderr before the first. When it fails, the error names the meeting, the service, the cause
 and the command that fixes it: a refused key names the `wcat models ai set` command, no credit left or a piece too
 large names `zm personal config set transcribe_engine local`. `--offline`, `ZM_READ_ONLY=1` and WireCat's local-only

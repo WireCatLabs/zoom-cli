@@ -12,7 +12,7 @@
   [Your own transcription service](docs/archive.md#your-own-transcription-service).
 - **A failed transcription by your own service says what to do**: the meeting, the service, the cause (key refused,
   no credit left, unknown model, piece too large, service out of reach) and the exact command that fixes it.
-  `transcribe_engine` and `transcribe_model` are the owner's: an agent that changes them is refused, and `--offline`
+  `transcribe_engine` and `transcribe_model` are the owner's: an agent over `zm mcp` that changes them is refused, and `--offline`
   refuses the service.
 
 ## 0.86.4 — 02.12.2026
