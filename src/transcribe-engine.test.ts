@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
@@ -154,6 +154,20 @@ it("a profile set to openai previews without sending anything, then sends each w
   expect(`${done.out}${done.err}`).not.toContain(INVENTED_KEY)
 })
 
+it("a profile with no transcribe_engine follows wcat's shared speech setting, and says so", async () => {
+  const { zm, deps, reference, audio, heard } = await setUp()
+  const shared = join(deps.env?.HOME as string, "wirecat")
+  mkdirSync(shared, { recursive: true })
+  writeFileSync(join(shared, "config.json"), JSON.stringify({ speech: { engine: "openai", model: "whisper-1" } }))
+  ;(deps.env as NodeJS.ProcessEnv).WIRECAT_CONFIG_DIR = shared
+
+  const done = await zm("meetings", "transcribe", reference, audio, "--yes")
+
+  expect(done.code, done.err).toBe(0)
+  expect(heard.map(({ model }) => model)).toEqual(["whisper-1", "whisper-1"])
+  expect(done.err).toContain("as the shared speech setting chose (`wcat models speech show`)")
+})
+
 it("a refused key says which meeting, which service, why, and the command that stores the key", async () => {
   const { zm, reference, audio } = await setUp([{ status: 401, body: { error: { code: "invalid_api_key" } } }])
   expect((await zm("config", "set", "transcribe_engine", "openai")).code).toBe(0)
@@ -167,6 +181,45 @@ it("a refused key says which meeting, which service, why, and the command that s
     `${reference}: api.openai.com (gpt-transcribe) refused the key; store the right one: ` +
       "`wcat models ai keys set https://api.openai.com`",
   )
+})
+
+it("transcribe_url sends the audio to the profile's own service, which on this computer needs no key", async () => {
+  const { zm, deps, reference, audio, heard } = await setUp()
+  delete deps.env?.OPENAI_API_KEY
+  expect((await zm("config", "set", "transcribe_engine", "openai")).code).toBe(0)
+  expect((await zm("config", "set", "transcribe_url", "http://127.0.0.1:8000/v1/")).code).toBe(0)
+
+  const done = await zm("meetings", "transcribe", reference, audio, "--yes")
+
+  expect(done.code).toBe(0)
+  expect(heard).toHaveLength(2)
+  expect(heard[0]?.authorization).toBeUndefined()
+  expect(done.err).toContain("goes to 127.0.0.1:8000 on this computer (gpt-transcribe)")
+})
+
+it("an agent in a terminal cannot choose where the meetings' audio goes either", async () => {
+  const { deps } = await setUp()
+  for (const key of ["transcribe_engine", "transcribe_url"]) {
+    const err: string[] = []
+    const code = await run(
+      ["config", "set", key, key === "transcribe_url" ? "https://a.example" : "openai", "--json"],
+      {
+        ...deps,
+        env: { ...deps.env, CLAUDECODE: "1" },
+        diagnostic: (text) => err.push(text),
+      },
+    )
+    expect(code).not.toBe(0)
+    expect(err.join("")).toContain(`an agent cannot change ${key}`)
+  }
+  const err: string[] = []
+  const unset = await run(["config", "unset", "transcribe_engine", "--json"], {
+    ...deps,
+    env: { ...deps.env, CLAUDECODE: "1" },
+    diagnostic: (text) => err.push(text),
+  })
+  expect(unset).not.toBe(0)
+  expect(err.join("")).toContain("an agent cannot change transcribe_engine")
 })
 
 it("no credit left and a piece too large each name the setting that goes back to the local model", async () => {
@@ -252,4 +305,10 @@ it("transcribe_engine and transcribe_model belong to one profile, and take only 
   })
   unsetConfig(configPath, "transcribe_engine", PROFILE)
   expect(readConfig(configPath).transcription).toEqual({ [PROFILE]: { transcribe_model: "whisper-large-v3" } })
+  expect(() => setConfig(configPath, "transcribe_url", "https://speech.example")).toThrow("name a profile")
+  expect(() => setConfig(configPath, "transcribe_url", "http://speech.example/v1", () => PROFILE)).toThrow(
+    "https, or http only on this computer",
+  )
+  setConfig(configPath, "transcribe_url", "https://speech.example/v1/", () => PROFILE)
+  expect(readConfig(configPath).transcription[PROFILE]?.transcribe_url).toBe("https://speech.example/v1")
 })

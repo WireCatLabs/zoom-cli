@@ -33,8 +33,9 @@ export const ZOOM_HOSTS: readonly string[] = ["zoom.us", "*.zoom.us", "zoom.com"
 export const DESKTOP: ManifestIdentity = {
   ...ZM,
   docs: "https://wirecat.dev/en/docs/zm",
-  // api.openai.com only when a profile sets transcribe_engine openai, through cli-core's speech code.
+  // api.openai.com only with transcribe_engine openai (the profile's or wcat's shared one), through cli-core's speech.
   hosts: [...ZOOM_HOSTS, "api.openai.com"],
+  userHosts: "the transcription service you chose, when transcribe_engine is openai",
   // One port per WireCat tool, so two servers never collide (wirecat-desktop docs/dev/cli-registry.md).
   mcpPort: 8752,
   tagline: "Zoom transcripts and recordings, searchable",

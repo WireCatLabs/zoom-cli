@@ -1,6 +1,7 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import {
+  agentOf,
   type Body,
   environmentOf,
   grantsAuthority,
@@ -21,30 +22,30 @@ import type { ProgramDeps } from "./program.js"
 import { addUpgradeCommand } from "./upgrade.js"
 import { zoomAppChecklist, zoomAppSetup } from "./zoom-app.js"
 
-const refuseAgentPermissions = (command: Command, key: string) => {
-  if (!environmentOf(command).agent) return
-  if (key === "permissions" || key.startsWith("permissions."))
+const refuseAgentPermissions = (command: Command, env: NodeJS.ProcessEnv, key: string) => {
+  const { agent } = environmentOf(command)
+  if (agent && (key === "permissions" || key.startsWith("permissions.")))
     throw new CliError("permission_error", "change profile permissions in a terminal")
-  // Where a profile's recordings go and which key pays is the owner's choice.
-  if ((TRANSCRIBE_SETTINGS as readonly string[]).includes(key))
+  // Where a profile's recordings go and which key pays is the owner's choice, so an agent in a terminal counts too.
+  if ((agent || agentOf(env)) && (TRANSCRIBE_SETTINGS as readonly string[]).includes(key))
     throw new CliError("permission_error", `an agent cannot change ${key} — the owner sets it in a terminal`)
 }
 
 export const addConfigCommands = (
   program: Command,
   {
-    configPath,
+    deps,
     output,
-    warn,
     named,
   }: {
-    configPath: string
+    deps: Pick<ProgramDeps, "configPath" | "env" | "diagnostic">
     output: (body: Body) => void
-    warn: (text: string) => void
     /** The profile named for this command, if any; never asks for one. */
     named: () => string | undefined
   },
 ): void => {
+  const { configPath, diagnostic: warn } = deps
+  const env = () => deps.env ?? process.env
   const cfg = annotate(program.command("config"), { effects: NO_EFFECTS }).description("local Zoom configuration")
   annotate(cfg.command("show"), { effects: LOCAL_READ })
     .description("show local configuration")
@@ -59,14 +60,14 @@ export const addConfigCommands = (
     .argument("<key>", "setting name, such as zoom.client_id")
     .argument("<value>", "new value")
     .action(function (this: Command, key: string, value: string) {
-      refuseAgentPermissions(this, key)
+      refuseAgentPermissions(this, env(), key)
       output(itemOf(setConfig(configPath, key, value, named, permissionKeys(program))))
     })
   grantsAuthority(annotate(cfg.command("unset"), { effects: LOCAL_WRITE, examples: ["zm config unset files.folder"] }))
     .description("remove a setting, or a part of the file doctor reports a problem in")
     .argument("<key>", "setting name, such as files.folder, or the key a doctor fix names")
     .action(function (this: Command, key: string) {
-      refuseAgentPermissions(this, key)
+      refuseAgentPermissions(this, env(), key)
       output(itemOf(unsetConfig(configPath, key, named(), permissionKeys(program))))
     })
   grantsAuthority(annotate(cfg.command("migrate"), { effects: LOCAL_WRITE, examples: ["zm config migrate"] }))

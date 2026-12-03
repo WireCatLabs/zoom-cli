@@ -6,6 +6,7 @@ import {
   LOCAL_WRITE,
   reachesOtherService,
   refuseOffline,
+  sharedTranscribeEngine,
   speechModel,
   type TranscriptionEngine,
   transcriptionEngine,
@@ -23,8 +24,8 @@ import type { ProgramDeps } from "./program.js"
 import { ZM } from "./read-only.js"
 
 /**
- * The profile's own transcription service, or `undefined` for the local model. Only the profile's own section turns
- * it on: nothing sends every profile's meetings away at once. Zoom's 30-second windows are each one request.
+ * The transcription service, or `undefined` for the local model: the profile's own `transcribe_engine`, else the one
+ * `wcat models speech set` chose for every tool. Zoom's 30-second windows are each one request.
  */
 export const profileTranscriptionEngine =
   (given: {
@@ -37,11 +38,12 @@ export const profileTranscriptionEngine =
     const { deps } = given
     const profile = given.profile()
     const configured = given.getConfig().transcription[profile] ?? {}
-    if ((configured.transcribe_engine ?? "local") === "local") return undefined
+    const env = deps.env ?? process.env
+    if ((configured.transcribe_engine ?? (await sharedTranscribeEngine(env))) === "local") return undefined
     return transcriptionEngine({
       app: ZM,
       profile,
-      env: deps.env ?? process.env,
+      env,
       keyring: deps.tokens.options.keyring,
       configured,
       model,
@@ -63,7 +65,7 @@ export const addLocalTranscriptionCommands = (
     signal: () => AbortSignal | undefined
     output: (body: Body) => void
     receipt: (body: Body) => Promise<void>
-    /** The profile's own transcription service, when it sets `transcribe_engine openai`. */
+    /** The transcription service, when the profile or the shared speech setting chose `openai`. */
     engine: (model?: string) => Promise<TranscriptionEngine | undefined>
   },
 ): void => {
@@ -72,8 +74,8 @@ export const addLocalTranscriptionCommands = (
   annotate(
     reachesOtherService(runsLong(meetings.command("transcribe")))
       .description(
-        "preview transcribing a recording, on this machine or, when the profile sets transcribe_engine openai, by " +
-          "your own service; --yes adds the transcript",
+        "preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or " +
+          "wcat models speech), by your own service; --yes adds the transcript",
       )
       .argument("<meeting>", "stored meeting id or meeting reference")
       .argument("<file>", "a recording: WAV as it is, MP4, M4A or other audio and video through an installed ffmpeg")

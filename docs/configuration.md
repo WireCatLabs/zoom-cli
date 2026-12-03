@@ -39,8 +39,9 @@ files folder and the time zone are not written: unset, they mean "none yet" and 
 | `keep_runs_for_days` | how many days a failed run stays before it is removed; 30 by default |
 | `keep_successful_runs_for_days` | how many days a successful run stays; 7 by default |
 | `runs_size_limit_mb` | the most the run log may hold; the oldest successful runs go first; 200 by default |
-| `transcribe_engine` | per profile (`zm <profile> config set …`): `local` (default), a speech model on this computer, or `openai`, your own OpenAI-compatible service ([transcribe local audio](archive.md#your-own-transcription-service)) |
+| `transcribe_engine` | per profile (`zm <profile> config set …`): `local` (default), a speech model on this computer, or `openai`, your own OpenAI-compatible service ([transcribe local audio](archive.md#your-own-transcription-service)). Unset on the profile, this and the two below come from WireCat's shared speech setting (`wcat models speech show`) |
 | `transcribe_model` | per profile: the service's speech model for `transcribe_engine openai`; `gpt-transcribe` when unset |
+| `transcribe_url` | per profile: the service's address for `transcribe_engine openai`, https or http only on this computer; the shared speech setting's address, else the shared AI model's, else OpenAI's, when unset |
 
 Check `zm config show` after editing. The profile is not a setting: it is the first word of each
 command ([profiles](sessions.md#select-a-local-profile)). A sign-in keeps working only with the app it was made
