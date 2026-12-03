@@ -164,8 +164,8 @@ it("a refused key says which meeting, which service, why, and the command that s
   const { error } = JSON.parse(done.err.slice(done.err.lastIndexOf('{"error"')))
   expect(error).toMatchObject({ code: "authentication_error", reason: "auth.failed" })
   expect(error.message).toBe(
-    `${reference}: api.openai.com (gpt-transcribe) refused the key; store the right one (this also makes OpenAI ` +
-      "WireCat's shared AI model): `wcat models ai set openai --model gpt-5-mini --secret-stdin`",
+    `${reference}: api.openai.com (gpt-transcribe) refused the key; store the right one: ` +
+      "`wcat models ai keys set https://api.openai.com`",
   )
 })
 
