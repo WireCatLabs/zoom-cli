@@ -841,7 +841,7 @@ zm meetings link <reference> [options]
 
 ### `zm meetings transcribe`
 
-preview transcribing a recording on this machine; --yes adds the transcript
+preview transcribing a recording, on this machine or, when the profile sets transcribe_engine openai, by your own service; --yes adds the transcript
 
 **Changes local data.**
 
@@ -856,7 +856,7 @@ zm meetings transcribe <meeting> <file> [options]
 
 | Option | What it does |
 |---|---|
-| `--model <model>` | installed speech model. |
+| `--model <model>` | installed speech model; needed when the profile transcribes locally. |
 | `--models-dir <dir>` | shared installed speech-model directory. |
 | `--max-bytes <bytes>` | largest audio file to read, in bytes (default 1 GiB). |
 | `--max-duration <duration>` | longest audio to transcribe (default 4h). |

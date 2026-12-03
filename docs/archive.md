@@ -275,6 +275,28 @@ windows of up to 30 seconds, so timestamps describe those windows. Speakers rema
 transcripts and historical revisions are preserved; the applied receipt gives transaction counts and
 provenance.
 
-Recognition needs an installed supported speech model; this guide does not assume one is present. A recording
+### Your own transcription service
+
+A profile can send the audio to your own OpenAI-compatible transcription service instead of a local model. Only that
+profile's own setting turns it on:
+
+```sh
+zm personal config set transcribe_engine openai
+zm personal config set transcribe_model gpt-transcribe          # optional; gpt-transcribe when unset
+wcat models ai set openai --model gpt-5-mini --secret-stdin     # the key, once, in the system keyring
+zm personal meetings transcribe 1 ./AliceExample.m4a --yes --json
+```
+
+The service is OpenAI's own, or the address of WireCat's shared AI model when it is set to an OpenAI-compatible one
+(`wcat models ai set openai --model whisper-large-v3 --base-url https://speech.example.com/v1 --secret-stdin`); one on
+this computer needs no key. wcat keeps the key together with the shared AI model, so storing it this way also makes
+that model WireCat's AI model. Only you change these settings: an agent that tries is refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
+and the run says where on stderr before the first. When it fails, the error names the meeting, the service, the cause
+and the command that fixes it: a refused key names the `wcat models ai set` command, no credit left or a piece too
+large names `zm personal config set transcribe_engine local`. `--offline`, `ZM_READ_ONLY=1` and WireCat's local-only
+switch refuse it. `config set transcribe_engine local` goes back to this computer.
+
+Recognition needs an installed supported speech model, unless the profile uses its own service; this guide does not
+assume one is present. A recording
 that is not a ready WAV needs `ffmpeg` on `PATH`; zm does not install it. After an applied receipt, open `meetings transcript` and check the words and timestamp
 windows before treating the new text as evidence. Continue with [search and citations](search.md).

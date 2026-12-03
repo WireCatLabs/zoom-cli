@@ -11,6 +11,7 @@ import {
   type MeetingTranscriptReceiptStore,
   openWavAudio,
   preflightWavAudio,
+  type TranscriptionEngine,
   type WavAudioPlan,
 } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
@@ -23,6 +24,8 @@ export interface LocalSpeechPort {
 export interface LocalTranscriptionOptions extends MeetingTranscriptionOptions {
   model: string
   modelsDirectory?: string
+  /** The profile's own service in place of the local model; each 30-second window is one request. */
+  engine?: Pick<TranscriptionEngine, "recognition" | "recognize">
 }
 export interface LocalTranscriptionTarget {
   accountId: number
@@ -33,14 +36,18 @@ export interface LocalTranscriptionCapabilities {
   transcribe(reference: string, file: string, options: LocalTranscriptionOptions): Promise<MeetingTranscriptionReceipt>
 }
 export const validateLocalTranscriptionOptions = (input: LocalTranscriptionOptions): LocalTranscriptionOptions => {
-  const options = { ...input }
+  const { engine, ...options } = input
   if (
     typeof options.model !== "string" ||
     !options.model.trim() ||
     options.model.length > 200 ||
     /[\0\r\n]/.test(options.model)
   )
-    throw new CliError("validation_error", "local transcription requires an explicit speech model")
+    throw new CliError(
+      "validation_error",
+      "local transcription requires an explicit speech model: --model <model> (see zm models list), or the " +
+        "profile's own service with transcribe_engine openai",
+    )
   if (
     options.modelsDirectory !== undefined &&
     (typeof options.modelsDirectory !== "string" ||
@@ -60,7 +67,7 @@ export const validateLocalTranscriptionOptions = (input: LocalTranscriptionOptio
   for (const value of [options.apply, options.dryRun])
     if (value !== undefined && typeof value !== "boolean")
       throw new CliError("validation_error", "transcription apply and dry-run options must be booleans")
-  return options
+  return engine ? { ...options, engine } : options
 }
 export const compactLocalTranscriptionReceipt = (receipt: MeetingTranscriptionReceipt) => {
   const append = receipt.append
@@ -109,8 +116,10 @@ export const createWavTranscriptionSource = (
     modelsDirectory?: string
     env?: NodeJS.ProcessEnv
     speech?: () => Promise<LocalSpeechPort>
+    engine?: LocalTranscriptionOptions["engine"]
   },
 ): MeetingTranscriptionSource => {
+  if (options.engine) return serviceTranscriptionSource(file, options.engine)
   const selected = { ...options, ...(options.env ? { env: { ...options.env } } : {}) }
   let plan: WavAudioPlan | undefined
   let recognition: Readonly<LocalSpeechRecognitionModel> | undefined
@@ -187,6 +196,49 @@ export const createWavTranscriptionSource = (
     },
   }
 }
+/** The same 30-second windows the local model hears, each sent to the profile's own service as one request. */
+const serviceTranscriptionSource = (
+  file: string,
+  engine: NonNullable<LocalTranscriptionOptions["engine"]>,
+): MeetingTranscriptionSource => {
+  let plan: WavAudioPlan | undefined
+  const recognition = Object.freeze({
+    engine: engine.recognition.engine,
+    model: engine.recognition.model,
+    timing: "fixed-windows" as const,
+  })
+  return {
+    async describe(context) {
+      checkCancelled(context.signal)
+      plan = await preflightWavAudio(file, context)
+      return Object.freeze({ ...plan.media, recognition })
+    },
+    async *segments(media, context) {
+      if (
+        !plan ||
+        media.contentHash !== plan.media.contentHash ||
+        media.id !== plan.media.id ||
+        media.size !== plan.media.size ||
+        media.durationMs !== plan.media.durationMs ||
+        media.recognition.engine !== recognition.engine ||
+        media.recognition.model !== recognition.model
+      )
+        throw new CliError("validation_error", "transcription media descriptor does not match its prepared audio")
+      const audio = await openWavAudio(plan, context)
+      try {
+        for await (const window of audio.windows()) {
+          checkCancelled(context.signal)
+          const heard = await engine.recognize({ samples: window.samples, rate: 16_000 })
+          checkCancelled(context.signal)
+          yield { startMs: window.startMs, endMs: window.endMs, text: heard.map(({ text }) => text).join(" ") }
+        }
+      } finally {
+        await audio.close()
+      }
+    },
+  }
+}
+
 export const createLocalTranscriptionCapabilities = (
   store: {
     accountId: number
@@ -228,6 +280,7 @@ export const createLocalTranscriptionCapabilities = (
           modelsDirectory: request.modelsDirectory,
           env: options.env,
           speech: options.speech,
+          ...(request.engine ? { engine: request.engine } : {}),
         })
         const { transcribeMeeting } = await import("@wirecat/cli-core")
         return await transcribeMeeting(

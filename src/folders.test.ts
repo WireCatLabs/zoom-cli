@@ -91,8 +91,8 @@ describe("zm folders", () => {
   })
 })
 
-it("tells WireCat Desktop the hosts zm's fetch is limited to, and each command's permission key", () => {
-  expect(WCAT.hosts).toBe(ZOOM_HOSTS)
+it("tells WireCat Desktop the hosts zm reaches, and each command's permission key", () => {
+  expect(WCAT.hosts).toEqual([...ZOOM_HOSTS, "api.openai.com"])
   expect(WCAT.permissionOf?.(["meetings", "create"])).toBe(permissionKeyForPath(["meetings", "create"]))
 })
 

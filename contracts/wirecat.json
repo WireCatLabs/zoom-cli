@@ -519,7 +519,7 @@
         "meetings",
         "transcribe"
       ],
-      "summary": "preview transcribing a recording on this machine; --yes adds the transcript",
+      "summary": "preview transcribing a recording, on this machine or, when the profile sets transcribe_engine openai, by your own service; --yes adds the transcript",
       "effects": {
         "remote": "none",
         "local": "write"
@@ -1309,6 +1309,7 @@
       "*.zoom.us",
       "zoom.com",
       "*.zoom.com",
+      "api.openai.com",
       "registry.npmjs.org",
       "huggingface.co",
       "*.huggingface.co",

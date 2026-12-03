@@ -9,6 +9,7 @@ import {
   LOCAL_WRITE,
   NO_EFFECTS,
   settingRows,
+  TRANSCRIBE_SETTINGS,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { zoomAccountRemoveCommand } from "./account-removal.js"
@@ -21,8 +22,12 @@ import { addUpgradeCommand } from "./upgrade.js"
 import { zoomAppChecklist, zoomAppSetup } from "./zoom-app.js"
 
 const refuseAgentPermissions = (command: Command, key: string) => {
-  if (environmentOf(command).agent && (key === "permissions" || key.startsWith("permissions.")))
+  if (!environmentOf(command).agent) return
+  if (key === "permissions" || key.startsWith("permissions."))
     throw new CliError("permission_error", "change profile permissions in a terminal")
+  // Where a profile's recordings go and which key pays is the owner's choice.
+  if ((TRANSCRIBE_SETTINGS as readonly string[]).includes(key))
+    throw new CliError("permission_error", `an agent cannot change ${key} — the owner sets it in a terminal`)
 }
 
 export const addConfigCommands = (

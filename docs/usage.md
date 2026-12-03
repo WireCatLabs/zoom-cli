@@ -335,7 +335,7 @@ the brief. Increase the relevant bound when the coverage identifies truncation.
 | `meetings projects scan <ref>` | suggest existing projects from a bounded stored meeting evidence page; no links saved |
 | `meetings projects evidence <project> [query...]` | read bounded canonical-name/key/alias evidence for an existing project |
 | `meetings link <reference>` | preview or apply owner-selected stored event and person links |
-| `meetings transcribe <meeting> <file> --model <model>` | preview or locally recognize a recording (MP4, M4A, WAV) into an independent transcript |
+| `meetings transcribe <meeting> <file> [--model <model>]` | preview or recognize a recording (MP4, M4A, WAV) into an independent transcript, locally or by the profile's own service |
 | `models list\|download` | the speech models for transcription; download or repair one |
 | `meetings passage <reference>`, `meetings evidence <reference>`, `meetings context <person>` | read bounded evidence or identity-linked person context |
 | `meetings task-proposal <reference> --type <type>` | preview a task with meeting provenance |

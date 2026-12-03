@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.86.5 — 03.12.2026
+
+### Added
+
+- **`meetings transcribe` can use your own transcription service.** `zm <profile> config set transcribe_engine openai`
+  sends a recording's audio, one 30-second window per request, to OpenAI or to the OpenAI-compatible address of
+  WireCat's shared AI model, with `transcribe_model` for its speech model; `--model` is then not needed. `local`, the
+  default, keeps everything on this computer. The key is the one `wcat models ai set` keeps in the system keyring. It
+  is the same setting Asterisk and Beeline have; see
+  [Your own transcription service](docs/archive.md#your-own-transcription-service).
+- **A failed transcription by your own service says what to do**: the meeting, the service, the cause (key refused,
+  no credit left, unknown model, piece too large, service out of reach) and the exact command that fixes it.
+  `transcribe_engine` and `transcribe_model` are the owner's: an agent that changes them is refused, and `--offline`
+  refuses the service.
+
 ## 0.86.4 — 02.12.2026
 
 ### Fixed

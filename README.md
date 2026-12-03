@@ -151,7 +151,7 @@ More: [compared with other tools](https://github.com/WireCatLabs/zoom-cli/blob/m
 | Evidence and people | `meetings passage <reference>`, `meetings evidence <reference>`, `meetings context <person>`, `meetings link <reference>`, `meetings task-proposal <reference> --type <type>` |
 | Several reads at once | `batch <file>` runs bounded `search meetings` and `meetings passage` requests from a JSON file |
 | Search by meaning | `search meetings <query> --model <model>`, `meetings embeddings --model <model>` |
-| Local transcription | `meetings transcribe <meeting> <file> --model <model>` |
+| Local transcription | `meetings transcribe <meeting> <file> --model <model>`, or your own service with `transcribe_engine openai` |
 | Cloud recordings | `recordings list`, `recordings show <meeting>`, `recordings download <meeting> --output-dir <dir>`, `recordings download --since-time <date> --until-time <date> --output-dir <dir> --jsonl`, `recordings schedule create\|list\|show\|run\|disable` |
 | Local archive | `recordings archive show\|check\|locks\|recover <directory>`, `recordings archive transcript\|import <directory>`, `search recordings <directory> <query>` |
 | Zoom meetings | `meetings invitation <meeting>`, `meetings create\|update\|cancel` |

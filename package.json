@@ -1,6 +1,6 @@
 {
   "name": "@wirecat/zoom-cli",
-  "version": "0.86.4",
+  "version": "0.86.5",
   "description": "Zoom cloud recording archives, persistent transcripts and meeting tools",
   "mcpName": "dev.wirecat/zoom-cli",
   "license": "Apache-2.0",
@@ -66,8 +66,8 @@
     "check:agent-docs": "node --experimental-strip-types scripts/check-agent-docs.ts"
   },
   "dependencies": {
-    "@wirecat/cli-base": "3.2.1",
-    "@wirecat/cli-core": "3.9.0",
+    "@wirecat/cli-base": "3.2.3",
+    "@wirecat/cli-core": "3.10.4",
     "commander": "15.0.0",
     "valibot": "1.5.0"
   },

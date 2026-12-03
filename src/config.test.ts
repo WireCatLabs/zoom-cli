@@ -32,6 +32,7 @@ describe("config names", () => {
       filesTimezone: "Europe/Madrid",
       profiles: ["example"],
       permissions: {},
+      transcription: {},
     })
     expect(readFileSync(path, "utf8")).toBe(before)
     expect(statSync(path).mode & 0o777).toBe(0o600)
