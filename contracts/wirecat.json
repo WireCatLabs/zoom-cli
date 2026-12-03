@@ -519,7 +519,7 @@
         "meetings",
         "transcribe"
       ],
-      "summary": "preview transcribing a recording, on this machine or, when the profile sets transcribe_engine openai, by your own service; --yes adds the transcript",
+      "summary": "preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or wcat models speech), by your own service; --yes adds the transcript",
       "effects": {
         "remote": "none",
         "local": "write"
@@ -1316,7 +1316,8 @@
       "*.hf.co",
       "github.com",
       "*.githubusercontent.com"
-    ]
+    ],
+    "user_hosts": "the transcription service you chose, when transcribe_engine is openai"
   },
   "desktop": {
     "tagline": "Zoom transcripts and recordings, searchable",

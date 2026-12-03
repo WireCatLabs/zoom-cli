@@ -45,7 +45,7 @@ export const validateLocalTranscriptionOptions = (input: LocalTranscriptionOptio
   )
     throw new CliError(
       "validation_error",
-      "local transcription requires an explicit speech model: --model <model> (see zm models list), or the " +
+      "local transcription requires an explicit speech model: --model <model> (see zm models list), or " +
         "your own service with transcribe_engine openai",
     )
   if (

@@ -42,8 +42,8 @@ export interface ZoomConfig {
   /** What each profile may do: a command path, dotted, to a level (WC-PERM-1). */
   permissions: Record<string, Record<string, Level>>
   /**
-   * Who transcribes a profile's recordings: its own section only, so sending a business's meetings away is decided
-   * for one profile at a time.
+   * Who transcribes a profile's recordings: its own section only, never `defaults`; what it leaves unset comes from
+   * wcat's shared speech setting.
    */
   transcription: Record<
     string,

@@ -841,7 +841,7 @@ zm meetings link <reference> [options]
 
 ### `zm meetings transcribe`
 
-preview transcribing a recording, on this machine or, when the profile sets transcribe_engine openai, by your own service; --yes adds the transcript
+preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or wcat models speech), by your own service; --yes adds the transcript
 
 **Changes local data.**
 
