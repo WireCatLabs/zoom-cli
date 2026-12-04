@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`zm <profile> meetings import` reads an English text transcript.** A `.txt` transcript's header was read only
+  with Russian labels (`Встреча:`, `Дата:`, `Говорят:`), and an English file was refused. `Meeting:`, `Date:`,
+  `Meeting ID:` and `Speakers:` now work as well, and a label it does not know is read by its value: the meeting id,
+  the date, the speakers and the title. Built on @wirecat/cli-core 3.12.8 (was 3.12.0).
+
 ## 0.86.7 — 03.12.2026
 
 ### Added

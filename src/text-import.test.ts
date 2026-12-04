@@ -31,6 +31,19 @@ it("keeps a .txt header's title, time, Zoom meeting id and speakers, reading the
   expect(file.participants?.[0]?.identity.externalId).toBe(`name:Alice Example@7/${file.meeting.externalId}:0`)
 })
 
+it("reads an English .txt header as it reads a Russian one", () => {
+  const english = text
+    .replace("Встреча: Планёрка по релизу", "Meeting: Release planning")
+    .replace("Дата:", "Date:")
+    .replace("Говорят:", "Speakers:")
+    .replace("Реплик:", "Lines:")
+  const file = importFile({ name, content: english }, 7, "Europe/Madrid")
+  expect(file.meeting.title).toBe("Release planning")
+  expect(file.meeting.endedAt).toBe(Date.parse("2026-10-21T08:30:00Z"))
+  expect(file.meeting.series?.externalId).toBe("84000000000")
+  expect(file.participants?.map((p) => p.displayName)).toEqual(["Alice Example", "Bob Sample"])
+})
+
 it("gives a .txt and a .vtt of one meeting one key, and keeps the .txt", () => {
   const vtt = {
     name: "2026-10-21_1030_planerka.vtt",
