@@ -62,18 +62,19 @@ last_run() {
 previous=$(last_run)
 gh workflow run release.yml --ref main -f commit="$(git rev-parse HEAD)"
 run=""
-for _ in $(seq 30); do
+# Every WireCat session shares one GitHub API limit: ask at most every 30 s.
+for _ in $(seq 3); do
   run=$(last_run)
   [ -n "$run" ] && [ "$run" != "$previous" ] && break
   run=""
-  sleep 2
+  sleep 30
 done
 [ -n "$run" ] || { echo "release dispatch not found; check GitHub Actions" >&2; exit 1; }
 # gh run watch also exits non-zero when one of its own requests to GitHub fails, while the run goes on:
 # only the run's conclusion says whether the release failed.
 watch_release() {
   for _ in $(seq 30); do
-    gh run watch "$run" --exit-status && return 0
+    gh run watch "$run" --interval 60 --exit-status && return 0
     state=$(gh run view "$run" --json status,conclusion --jq '.status + ":" + .conclusion' 2>/dev/null || true)
     case "$state" in
       completed:success) return 0 ;;
