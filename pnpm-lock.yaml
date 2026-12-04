@@ -7,7 +7,7 @@ settings:
 overrides:
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
-  '@wirecat/cli-core': 3.12.0-dev
+  '@wirecat/cli-core': 3.12.8-dev
 
 importers:
 
@@ -17,8 +17,8 @@ importers:
         specifier: 3.2.5
         version: 3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core':
-        specifier: 3.12.0-dev
-        version: 3.12.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
+        specifier: 3.12.8-dev
+        version: 3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -1120,14 +1120,14 @@ packages:
   '@wirecat/cli-core-sqlite@1.2.0':
     resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
 
-  '@wirecat/cli-core@3.12.0-dev':
-    resolution: {integrity: sha512-1nnhjkDj+OeD0QXafsMicHCkGqHuT/MJqEwg6NGmNQxRPwiU2H/JSVYqf5FkhvScjdlMWZH56/MoGoFg0Vp02A==}
+  '@wirecat/cli-core@3.12.8-dev':
+    resolution: {integrity: sha512-5NcbYUC+wpaKX7YD81vTDwrGqbLeZBLfw2U8HP6tbjoAkrOOIZfTorhqRLxnW9QS85SRMyDq3uuJua76WDy05Q==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/server': ^2.4.0
       '@napi-rs/canvas': '>=0.1.69 <2'
-      '@wirecat/cli-base': ^2.0.0 || ^3.0.0
+      '@wirecat/cli-base': ^3.2.5
       commander: ^15.0.0
       liquidjs: ^10.30.0
       mysql2: ^3.24.6
@@ -2963,7 +2963,7 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.12.0-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
+  '@wirecat/cli-core@3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
