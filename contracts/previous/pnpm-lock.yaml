@@ -260,6 +260,7 @@ packages:
   '@wirecat/cli-core@0.19.3':
     resolution: {integrity: sha512-epRpcP5RZ8d6mBCAjx61Kee+quzpiOaANZZtydvuPu0R6f4gG5i7JsaJ6R4D2Czwy4CRQjmeJpGA7CDD+6n8BQ==}
     engines: {node: '>=22'}
+    deprecated: Old releases from when this name held the framework now published as @wirecat/cli-base. Use @wirecat/cli-base, or @wirecat/cli-core 0.262.0 or newer.
     hasBin: true
     peerDependencies:
       commander: '>=15'
@@ -270,22 +271,27 @@ packages:
   '@wirecat/cli-meetings@0.2.1':
     resolution: {integrity: sha512-exg66m0jGHmiFf47pnTQPGhwELAsLB6+fo8Fg1XCkq09kBwTLMrGV06n+mOJJKDyPU53DfIMTQagjcvyjgsSgw==}
     engines: {node: '>=22.12.0'}
+    deprecated: 'Moved to @wirecat/cli-messaging: import @wirecat/cli-messaging/meetings instead'
 
   '@wirecat/cli-meetings@0.2.4':
     resolution: {integrity: sha512-Rq761G7dgT3D2w3mSFgujW56TAMR6sPXPRulsbyT8ZkSEFLXFWzsLO9pY3xQR+vuLNv3FfWfPoOFDDQaB7gHeg==}
     engines: {node: '>=22.12.0'}
+    deprecated: 'Moved to @wirecat/cli-messaging: import @wirecat/cli-messaging/meetings instead'
     peerDependencies:
       '@wirecat/cli-core': '>=0.18.1 <0.20.0'
 
   '@wirecat/cli-messaging-onnx@1.0.0':
     resolution: {integrity: sha512-U8x0jee2htq5VaWLFeyfmV+Eq3Lv5KTKIZMjyZLnZdA56OYSYwomFAT3usHN3MlA3qCqm6v0Vn77W0OfQg/OGA==}
+    deprecated: Renamed to @wirecat/cli-core-onnx
 
   '@wirecat/cli-messaging-sqlite@1.0.0':
     resolution: {integrity: sha512-xdPRDx6p8189iHUikaauadrOUro1LCxkQzwP3jV8fJpA1I6NUoVNmeE3sKVtIkSiT/6XmAPEGov4AgSCuqy6wg==}
+    deprecated: Renamed to @wirecat/cli-core-sqlite
 
   '@wirecat/cli-messaging@0.218.0':
     resolution: {integrity: sha512-HIIUD1RCH8QE6M/cGY3+qDYpdhHouU+MY1d9Uov2LSVa+qJ1avqtcxA2z+FjHYaf/OrTKtjlFdHxWoxYQEiExQ==}
     engines: {node: ^22.16.0 || >=24}
+    deprecated: 'Renamed to @wirecat/cli-core: install it and import @wirecat/cli-core/<subpath>'
     hasBin: true
     peerDependencies:
       '@napi-rs/canvas': '>=0.1.69 <2'
@@ -304,6 +310,7 @@ packages:
   '@wirecat/cli-tasks@0.2.1':
     resolution: {integrity: sha512-og9li309jbYkddyNX7joec/8CfFWsz2tjz6iSlDAyZn26Qb1OlIbHfNgz+au+ttjybf/2n9mYRgKLAafRNd03g==}
     engines: {node: '>=22'}
+    deprecated: 'Moved to @wirecat/cli-messaging: import @wirecat/cli-messaging/tasks instead'
 
   '@wirecat/zoom-cli@0.2.1':
     resolution: {integrity: sha512-HycUo6wbeapJp4nHfGGhDFOCv7M0tPqDGAJhGWzOIHbKwItB/NK8EFHnu2YFzpvhIW8WFu1PmFKd4LXUDNzGrw==}
@@ -529,8 +536,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.13:
-    resolution: {integrity: sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA==}
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
     engines: {node: '>=16.9.0'}
 
   http-errors@2.0.1:
@@ -871,9 +878,9 @@ snapshots:
 
   '@eshaz/web-worker@1.2.2': {}
 
-  '@hono/node-server@2.1.4(hono@4.13.13)':
+  '@hono/node-server@2.1.4(hono@4.13.23)':
     dependencies:
-      hono: 4.13.13
+      hono: 4.13.23
 
   '@huggingface/tokenizers@0.2.0': {}
 
@@ -883,7 +890,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.1(zod@4.6.5)':
     dependencies:
-      '@hono/node-server': 2.1.4(hono@4.13.13)
+      '@hono/node-server': 2.1.4(hono@4.13.23)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -893,7 +900,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.1(express@5.3.0)
-      hono: 4.13.13
+      hono: 4.13.23
       jose: 6.2.12
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -1338,7 +1345,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.13: {}
+  hono@4.13.23: {}
 
   http-errors@2.0.1:
     dependencies:
