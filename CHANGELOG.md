@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`zm <profile> meetings import` reads Zoom's own file names.** A transcript downloaded from Zoom's cloud recordings,
+  `GMT20250314-101500_Recording.transcript.vtt`, was refused. Now its stamp is the start, in UTC and to the second,
+  and the folder it sits in gives its title (`Zoom recording` at the top of the import folder). Its `.cc.vtt`
+  captions are the same meeting and are read only when there is no transcript. A `.vtt` in a folder Zoom's desktop
+  app names `2025-03-14 10.15.00 Topic` takes that folder's start, in `files.timezone`, and topic. The import also
+  reads the folders directly inside the one you give; there only a name it can date counts. Zoom's chat files are
+  left alone.
+
 ## 0.86.8 — 04.12.2026
 
 ### Fixed
