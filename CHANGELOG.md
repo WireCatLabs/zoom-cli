@@ -1,16 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.86.9 — 05.12.2026
 
 ### Fixed
 
 - **Built on @wirecat/cli-base 3.2.9 (was 3.2.5)**, which takes `cross-spawn` 7.1.1: 7.1.0 has a high advisory
   ([GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)).
-
-## 0.86.9 — 05.12.2026
-
-### Fixed
-
 - **`zm <profile> meetings import` reads Zoom's own file names.** A transcript downloaded from Zoom's cloud recordings,
   `GMT20250314-101500_Recording.transcript.vtt`, was refused. Now its stamp is the start, in UTC and to the second,
   and the folder it sits in gives its title (`Zoom recording` at the top of the import folder). Its `.cc.vtt`
