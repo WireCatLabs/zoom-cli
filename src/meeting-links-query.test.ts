@@ -40,7 +40,7 @@ it("selects meetings by started_at before reading their chat", async () => {
     }),
   )
 })
-it.each(["count>1", "domain:example.com", "url:a OR url:b", "started_at>=1d AND started_at<=0d", "event_id:0"])(
+it.each(["count>1", "domain:example.com", "url:a OR url:b", "started_at>=1d AND started_at>=0d", "event_id:0"])(
   "refuses unsupported %s before obtaining a reader",
   async (query) => {
     const f = setup()
