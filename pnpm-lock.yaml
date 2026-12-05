@@ -14,11 +14,11 @@ importers:
   .:
     dependencies:
       '@wirecat/cli-base':
-        specifier: 3.2.5
-        version: 3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+        specifier: 3.2.9
+        version: 3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core':
         specifier: 3.12.8-dev
-        version: 3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
+        version: 3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -1060,8 +1060,8 @@ packages:
   '@wasm-audio-decoders/ogg-vorbis@0.1.20':
     resolution: {integrity: sha512-zaQPasU5usRjUDXtXOHYED5tfkR4QMXd+EH3Nrz1+4+M5pCsdD+s9YxJqb0oqnTyRu/KUujOmu5Z/m/NT47vwg==}
 
-  '@wirecat/cli-base@3.2.5':
-    resolution: {integrity: sha512-RQWYL5ucWEla5XgYGNFMOAerYccJqcDKexPeQYSAHyurSlp2xVK3xwPQAkMWZbaxg6mEVfWN1egUczYddpesqw==}
+  '@wirecat/cli-base@3.2.9':
+    resolution: {integrity: sha512-vVgWsfZxIFde8UVvbNzHStaQCDFZR2E7VlGv5cndjq++QWErqo7HSGeVVJb+A5ONf2SAwokLr/2MZzH1VAaqSg==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -1250,8 +1250,8 @@ packages:
     resolution: {integrity: sha512-uiqLcOiVDJtBP8WGkZHEP+FZIhTzP1dxvn59EfoYUi9gqupjrBWVQkO2atDrbnKPwLeotFYDsuNb26uBMqB+hw==}
     engines: {node: '>= 6'}
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.1:
+    resolution: {integrity: sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==}
     engines: {node: '>= 8'}
 
   cross-spawn@7.1.2:
@@ -2921,12 +2921,12 @@ snapshots:
       '@wasm-audio-decoders/common': 9.0.7
       codec-parser: 2.5.0
 
-  '@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
+  '@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       cli-table3: 0.6.5
       commander: 15.0.0
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.1
       valibot: 1.5.0(typescript@7.0.2)
       yaml: 2.9.1
     optionalDependencies:
@@ -2963,13 +2963,13 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
+  '@wirecat/cli-core@3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
-      '@wirecat/cli-base': 3.2.5(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+      '@wirecat/cli-base': 3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0
@@ -3080,7 +3080,7 @@ snapshots:
       array-timsort: 1.0.3
       esprima: 4.0.1
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.1:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
