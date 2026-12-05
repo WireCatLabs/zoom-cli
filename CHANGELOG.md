@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Built on @wirecat/cli-base 3.2.9 (was 3.2.5)**, which takes `cross-spawn` 7.1.1: 7.1.0 has a high advisory
+  ([GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)).
+
 ## 0.86.9 — 05.12.2026
 
 ### Fixed
