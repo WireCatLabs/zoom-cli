@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MeetingEmbedder, MessageStore, ModelChoice } from "@wirecat/cli-core"
+import { deadlineMargin, type MeetingEmbedder, type MessageStore, type ModelChoice } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
 import {
   type MeetingEmbeddingOptions,
@@ -20,6 +20,8 @@ type ProducerSemanticApi = Pick<
   | "applyMeetingEmbedding"
 >
 const loadProducer = async (): Promise<ProducerSemanticApi> => import("@wirecat/cli-core")
+/** Passages embedded and saved together; a smaller batch loses less to a stop and costs little more. */
+export const MEETING_BATCH = 32
 /** The connection selects the account; explicit command options select the model. */
 export const createMeetingSemanticCapabilities = (
   store: Pick<MessageStore, "meetings" | "meetingVectors"> & { knowledge?: MessageStore["knowledge"] },
@@ -104,14 +106,32 @@ export const createMeetingSemanticCapabilities = (
           signal: input.signal,
         })
         checkCancelled(input.signal)
-        const result = await api.applyMeetingEmbedding(store.meetingVectors, accountId, embedder, {
-          maxChunks: input.limit,
-          afterHash: input.afterHash,
-          maxRows: input.maxRows,
-          maxTextBytes: input.maxTextBytes,
-          signal: input.signal,
-        })
-        return { ...result, applied: true, model: descriptor, rebuild }
+        // A local model blocks the event loop while it embeds, so a deadline timer fires only between batches:
+        // each batch is saved on its own, and a stop keeps every batch already done for the next run.
+        const limit = input.limit ?? 100
+        const until = input.deadline ? input.deadline.endsAt - deadlineMargin(input.deadline) : Number.POSITIVE_INFINITY
+        let saved = 0
+        let skipped = 0
+        let slowest = 0
+        let afterHash = input.afterHash
+        for (;;) {
+          const started = Date.now()
+          const batch = await api.applyMeetingEmbedding(store.meetingVectors, accountId, embedder, {
+            maxChunks: Math.min(MEETING_BATCH, limit - saved - skipped),
+            ...(afterHash === undefined ? {} : { afterHash }),
+            maxRows: input.maxRows,
+            maxTextBytes: input.maxTextBytes,
+            signal: input.signal,
+          })
+          slowest = Math.max(slowest, Date.now() - started)
+          saved += batch.saved
+          skipped += batch.skipped
+          const done = { ...batch, saved, skipped, applied: true, model: descriptor, rebuild }
+          if (!batch.hasMore || batch.nextHash === undefined || saved + skipped >= limit) return done
+          const stopped = input.signal?.aborted ? "cancelled" : Date.now() + slowest >= until ? "deadline" : undefined
+          if (stopped) return { ...done, stopped }
+          afterHash = batch.nextHash
+        }
       } finally {
         await embedder.close()
       }

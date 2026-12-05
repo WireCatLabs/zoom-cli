@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type Body, FETCH, itemOf, type MeetingHitSearchOptions } from "@wirecat/cli-core"
+import { type Body, type Deadline, environmentOf, FETCH, itemOf, type MeetingHitSearchOptions } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { bytes } from "./execution.js"
 
@@ -30,6 +30,8 @@ export interface MeetingEmbeddingOptions extends MeetingModelOptions {
   maxTextBytes?: number
   yes?: boolean
   signal?: AbortSignal
+  /** The run's deadline: generation stops between batches before it, keeps what it saved, and answers `stopped`. */
+  deadline?: Deadline
 }
 export interface MeetingSemanticCapabilities {
   search: (query: string, options: MeetingSemanticOptions) => Promise<unknown>
@@ -122,15 +124,22 @@ export const addMeetingEmbeddingCommand = (
       .option("--after-transcript-id <id>", "continue splitting transcripts after this one", bytes)
       .option("--after-hash <hash>", "continue embedding after this passage")
       .option("--yes", "split transcripts and build their vectors; otherwise only preview")
-      .action(async (options: MeetingEmbeddingOptions) => {
+      .action(async (options: MeetingEmbeddingOptions, command: Command) => {
         validateMeetingEmbeddings(options)
         if (options.baseUrl !== undefined && deps.offline())
           throw new CliError("configuration_error", "remote embeddings require network access; remove --offline")
         const api = await deps.capabilities()
-        const result = await api.generate({ ...options, signal: deps.signal() })
+        const deadline = environmentOf(command).deadline?.()
+        const result = await api.generate({ ...options, signal: deps.signal(), ...(deadline ? { deadline } : {}) })
         if (options.yes) await deps.receipt(itemOf(result))
         else deps.output(itemOf(result))
       }),
-    { origin: "handwritten", effects: FETCH, examples: ["zm personal meetings embeddings --model e5-small --json"] },
+    {
+      origin: "handwritten",
+      effects: FETCH,
+      // A local model takes minutes for a big batch; it stops between batches before the deadline and keeps them.
+      cooperative: true,
+      examples: ["zm personal meetings embeddings --model e5-small --json"],
+    },
   )
 }
