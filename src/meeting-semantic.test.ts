@@ -221,3 +221,33 @@ it("splits every transcript page and embeds every missing passage page before a 
   expect(api.searchMeetingsCombined).toHaveBeenCalledOnce()
   expect(embedder.close).toHaveBeenCalledOnce()
 })
+
+it("saves each batch of 32 on its own and stops before the deadline with what it saved", async () => {
+  const { store, api, load } = fixture()
+  let clock = 1_000_000
+  vi.spyOn(Date, "now").mockImplementation(() => clock)
+  let call = 0
+  api.applyMeetingEmbedding.mockImplementation(async () => {
+    call += 1
+    clock += 10_000
+    return {
+      accountId: 3,
+      model: api.meetingEmbeddingModel(),
+      saved: 32,
+      skipped: 0,
+      hasMore: true,
+      nextHash: String(call).repeat(64).slice(0, 64),
+    }
+  })
+  const capability = createMeetingSemanticCapabilities(store, 3, { load })
+  // The 5 s margin leaves room for two 10 s batches, not a third.
+  const deadline = { endsAt: clock + 5_000 + 25_000, ms: 30_000 }
+  const result = await capability.generate({ model: "example", yes: true, limit: 1000, deadline })
+  expect(api.applyMeetingEmbedding).toHaveBeenCalledTimes(2)
+  expect(api.applyMeetingEmbedding.mock.calls.map((args) => (args as unknown[])[3])).toEqual([
+    expect.objectContaining({ maxChunks: 32 }),
+    expect.objectContaining({ maxChunks: 32, afterHash: "1".repeat(64) }),
+  ])
+  expect(result).toMatchObject({ applied: true, saved: 64, hasMore: true, stopped: "deadline" })
+  vi.restoreAllMocks()
+})
