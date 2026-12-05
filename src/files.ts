@@ -16,6 +16,8 @@ import { filesZone, type ZoomConfig } from "./config.js"
 export interface DownloadedFile {
   name: string
   content: string
+  /** The folder the file sits in, when that folder tells the meeting: one level down, or a Zoom desktop folder. */
+  folder?: string
 }
 const localTimestamp = (
   year: number,
@@ -73,7 +75,22 @@ const localTimestamp = (
   return [...possibilities][0] ?? target
 }
 const FILE_NAME = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})_(.+)\.(vtt|txt)$/i
+/**
+ * Zoom's own names. Zoom's help pages name no pattern, so these are as downloads show them: a cloud recording's
+ * transcript is `GMT20250314-101500_Recording.transcript.vtt` and its captions `….cc.vtt`, with the recording's start
+ * in UTC; older downloads hold a cut topic where `Recording` is now. The desktop app saves a meeting into a folder
+ * `2025-03-14 10.15.00 Topic`, its start on this computer's clock.
+ */
+const ZOOM_CLOUD = /^GMT(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})_(.+?)(\.transcript|\.cc)?\.vtt$/i
+const ZOOM_FOLDER = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})\.(\d{2})\.(\d{2}) (.+)$/
 const isText = (name: string): boolean => /\.txt$/i.test(name)
+const isTranscript = (name: string): boolean => /\.vtt$/i.test(name) || (isText(name) && FILE_NAME.test(name))
+/** Which of two copies of one meeting to read: a .txt has a header, a Zoom transcript has speakers, captions none. */
+const rank = (name: string): number =>
+  isText(name) ? 3 : /\.transcript\.vtt$/i.test(name) ? 2 : /\.cc\.vtt$/i.test(name) ? 0 : 1
+const NAMES =
+  "YYYY-MM-DD_HHMM_topic.vtt or .txt, Zoom's GMT20250314-101500_Recording.transcript.vtt, " +
+  "or a .vtt in a Zoom folder named 2025-03-14 10.15.00 Topic"
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 /** `Mar 4, 2026 10:30 AM`, as the Zoom web portal shows a recording: the wall clock of the zone the files were made in. */
@@ -92,9 +109,49 @@ const headerTime = (date: string | null, timezone: string): number | null => {
   )
 }
 
-export const fileMeeting = (name: string, timezone = "UTC"): SourceMeeting => {
+const zoomMeeting = (name: string, timezone: string, folder?: string): SourceMeeting => {
+  const cloud = ZOOM_CLOUD.exec(name)
+  const desktop = folder === undefined ? null : ZOOM_FOLDER.exec(folder)
+  if (!cloud && !(desktop && /\.vtt$/i.test(name)))
+    throw new CliError("validation_error", `expected a transcript named ${NAMES}`)
+  const label = cloud?.[7]
+  const named = label && !/^recording$/i.test(label) ? label.replace(/-/g, " ") : (desktop?.[7] ?? folder)
+  const title = named?.normalize("NFC").trim() || "Zoom recording"
+  let startedAt: number
+  let key: string
+  if (cloud) {
+    const [, year, month, day, hour, minute, second] = cloud.map(Number)
+    startedAt = Date.UTC(year ?? 0, (month ?? 0) - 1, day, hour, minute, second)
+    const date = new Date(startedAt)
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== (month ?? 0) - 1 ||
+      date.getUTCDate() !== day ||
+      date.getUTCHours() !== hour ||
+      date.getUTCMinutes() !== minute ||
+      date.getUTCSeconds() !== second
+    )
+      throw new CliError("validation_error", "transcript filename contains an invalid date or time")
+    // The stamp alone: a recording's transcript and captions, wherever they sit, are one meeting.
+    key = `zoom:${name.slice(0, 18).toUpperCase()}`
+  } else {
+    const [, year, month, day, hour, minute, second] = (desktop ?? []).map(Number)
+    if ((second ?? 60) > 59) throw new CliError("validation_error", "folder name contains an invalid time")
+    startedAt = localTimestamp(year ?? 0, month ?? 0, day ?? 0, hour ?? 0, minute ?? 0, timezone) + (second ?? 0) * 1000
+    key = `zoom-folder:${folder?.normalize("NFC")}`
+  }
+  const id = `file:${createHash("sha256").update(key).digest("hex")}`
+  const seriesId = `file:${title}`
+  return {
+    series: { id: seriesId, provider: "zoom", title },
+    occurrence: { id, seriesId, title, startedAt: new Date(startedAt).toISOString(), endedAt: null },
+    timezone: cloud ? "UTC" : timezone,
+  }
+}
+
+export const fileMeeting = (name: string, timezone = "UTC", folder?: string): SourceMeeting => {
   const match = FILE_NAME.exec(basename(name))
-  if (!match) throw new CliError("validation_error", "expected a transcript named YYYY-MM-DD_HHMM_topic.vtt or .txt")
+  if (!match) return zoomMeeting(basename(name), timezone, folder)
   const [, year, month, day, hour, minute, topic = ""] = match
   const startedAt = localTimestamp(Number(year), Number(month), Number(day), Number(hour), Number(minute), timezone)
   const slug = topic.normalize("NFC")
@@ -158,7 +215,7 @@ const textHeader = (
 }
 
 export const importFile = (file: DownloadedFile, accountId: number, timezone = "UTC"): ImportFile => {
-  const source = fileMeeting(file.name, timezone)
+  const source = fileMeeting(file.name, timezone, file.folder)
   const header = textHeader(file, accountId, source.occurrence.id, timezone, Date.parse(source.occurrence.startedAt))
   const title = header?.title ?? source.occurrence.title
   return {
@@ -175,7 +232,7 @@ export const importFile = (file: DownloadedFile, accountId: number, timezone = "
       startedAt: header?.startedAt ?? Date.parse(source.occurrence.startedAt),
       endedAt: header?.endedAt ?? null,
       durationMs: header?.durationMs ?? null,
-      timezone,
+      timezone: source.timezone ?? timezone,
       hostIdentityId: null,
       participantsCount: null,
       metadata: null,
@@ -199,12 +256,12 @@ const indexDownloadedFiles = (
   timezone: string,
 ): Map<string, { meeting: SourceMeeting; file: DownloadedFile }> => {
   const result = new Map<string, { meeting: SourceMeeting; file: DownloadedFile }>()
-  for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name))) {
-    const meeting = fileMeeting(file.name, timezone)
+  const path = (file: DownloadedFile) => `${file.folder ?? ""}/${file.name}`
+  for (const file of [...files].sort((a, b) => path(a).localeCompare(path(b)))) {
+    const meeting = fileMeeting(file.name, timezone, file.folder)
     const existing = result.get(meeting.occurrence.id)
-    // A .txt and a .vtt of one meeting are two copies; the .txt also carries the header.
-    if (existing && isText(existing.file.name) !== isText(file.name)) {
-      if (isText(file.name)) result.set(meeting.occurrence.id, { meeting, file })
+    if (existing && rank(existing.file.name) !== rank(file.name)) {
+      if (rank(file.name) > rank(existing.file.name)) result.set(meeting.occurrence.id, { meeting, file })
       continue
     }
     if (existing && existing.file.content !== file.content)
@@ -218,34 +275,53 @@ export const validateDownloadedFiles = (files: DownloadedFile[], timezone = "UTC
 /** Every file is held in memory until the import ends. */
 export const FOLDER_MAX_FILES = 10_000
 
-export const readDownloadedFiles = async (folder: string): Promise<DownloadedFile[]> => {
-  const listing = await readdir(folder, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+const listFolder = (folder: string) =>
+  readdir(folder, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") throw new CliError("not_found", `folder not found: ${folder}`)
     if (error.code === "ENOTDIR") throw new CliError("validation_error", `not a folder: ${folder}`)
     if (error.code === "EACCES" || error.code === "EPERM")
       throw new CliError("permission_error", `cannot read folder: ${folder}`)
     throw error
   })
-  const entries = listing
-    // Any .vtt is a transcript and a misnamed one is an error; a .txt is one only when named like one.
-    .filter(
-      (entry) => entry.isFile() && (/\.vtt$/i.test(entry.name) || (isText(entry.name) && FILE_NAME.test(entry.name))),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name))
+
+/**
+ * The folder and the folders directly in it: Zoom's desktop app keeps one folder per meeting, and a cloud download
+ * often lands in a folder named for its meeting. In the folder itself any .vtt is a transcript and a misnamed one is
+ * an error; one level down only a name zm can date counts, so a zm archive or other files beside it are left alone.
+ */
+export const readDownloadedFiles = async (folder: string): Promise<DownloadedFile[]> => {
+  const top = await listFolder(folder)
+  const own = basename(folder)
+  const entries: { path: string; name: string; folder?: string }[] = []
+  const take = (dir: string, list: typeof top, named: string | undefined, strict: boolean) => {
+    for (const entry of list.filter((one) => one.isFile() && isTranscript(one.name))) {
+      const dated =
+        FILE_NAME.test(entry.name) ||
+        ZOOM_CLOUD.test(entry.name) ||
+        (named !== undefined && ZOOM_FOLDER.test(named) && /\.vtt$/i.test(entry.name))
+      if (!strict && !dated) continue
+      entries.push({ path: join(dir, entry.name), name: entry.name, ...(named === undefined ? {} : { folder: named }) })
+    }
+  }
+  take(folder, top, ZOOM_FOLDER.test(own) ? own : undefined, true)
+  for (const sub of top.filter((one) => one.isDirectory() && !one.name.startsWith("."))) {
+    const dir = join(folder, sub.name)
+    take(dir, await listFolder(dir), sub.name, false)
+  }
+  entries.sort((a, b) => a.path.localeCompare(b.path))
   if (entries.length > FOLDER_MAX_FILES)
     throw new CliError(
       "validation_error",
       `the folder holds ${entries.length} transcript files and zm reads at most ${FOLDER_MAX_FILES} — move some into another folder`,
     )
   const files: DownloadedFile[] = []
-  for (const entry of entries) {
-    const path = join(folder, entry.name)
+  for (const { path, ...entry } of entries) {
     if ((await stat(path)).size > TRANSCRIPT_MAX_BYTES)
       throw new CliError(
         "validation_error",
-        `${entry.name} is larger than ${TRANSCRIPT_MAX_BYTES / 1024 ** 2} MiB, the most zm reads from one transcript`,
+        `${path} is larger than ${TRANSCRIPT_MAX_BYTES / 1024 ** 2} MiB, the most zm reads from one transcript`,
       )
-    files.push({ name: entry.name, content: await readFile(path, "utf8") })
+    files.push({ ...entry, content: await readFile(path, "utf8") })
   }
   return validateDownloadedFiles(files)
 }
@@ -300,6 +376,9 @@ export const fileNamesHelp = (config: () => Pick<ZoomConfig, "filesTimezone">): 
     zone = "files.timezone, else this computer's zone"
   }
   return `Files: YYYY-MM-DD_HHMM_topic.vtt, and YYYY-MM-DD_HHMM_topic.txt with a header (Встреча:, Дата:, Zoom ID:, Говорят:).
-The time in a file name and in Дата: is read in ${zone}; set another with
+Zoom's own names too: a cloud download's GMT20250314-101500_Recording.transcript.vtt (its start in UTC; .cc.vtt
+captions are read only without a transcript), and a .vtt in a desktop folder named 2025-03-14 10.15.00 Topic. The
+folder and the folders directly in it are read; a folder's name gives the topic a Zoom file name lacks.
+The time in a file name, a Zoom folder name and Дата: is read in ${zone}; set another with
 zm config set files.timezone <IANA zone>. Times are stored in UTC, and the import names the zone it used.`
 }

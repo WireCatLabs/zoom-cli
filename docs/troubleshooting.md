@@ -97,7 +97,7 @@ OAuth callback values, tokens and private transcript text.
 | A meeting someone else hosted is missing | Sync never reads it: Zoom's API lists only meetings you scheduled. Ask the host for the VTT file, then `meetings import` it | Check imported date/title and text |
 | Transcript appeared after the first sync | Revisit with `zm personal meetings sync --lookback-days 7`, or an older explicit `--since-time` | Open the newly stored transcript |
 | Sync failed partway | Repair the reported error and retry; failed occurrences do not advance the cursor | Inspect the completion receipt and meeting list |
-| Import rejects a filename or time | Use `YYYY-MM-DD_HHMM_topic.vtt` and the filename's timezone; resolve conflicting or ambiguous times | Import succeeds with the intended date/title |
+| Import rejects a filename or time | Keep Zoom's own name (`GMT…_Recording.transcript.vtt`) or use `YYYY-MM-DD_HHMM_topic.vtt` and the filename's timezone; resolve conflicting or ambiguous times | Import succeeds with the intended date/title |
 | Search gives no matches | Check transcript availability, selected profile and indexing coverage before changing the query | Open a known passage and confirm its indexed/searchable state |
 
 Run one sync at a time for the same account. See [transcript settings](zoom-app.md#before-your-first-zm-meetings-sync),

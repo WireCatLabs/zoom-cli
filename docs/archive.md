@@ -79,8 +79,25 @@ zm personal meetings import ./downloaded-transcripts
 zm personal meetings list --json
 ```
 
-The files source reads `.vtt` and `.txt` files directly inside a folder, without recursion.
-Names use `YYYY-MM-DD_HHMM_topic-slug.vtt` or `.txt`. A `.txt` is the form zoom-searcher wrote: a header
+The files source reads `.vtt` and `.txt` files inside a folder and in the folders directly inside it. In the folder
+itself, every `.vtt` must have a name zm can date; one level down, other files are left alone.
+
+Zoom's own names need no renaming:
+
+- A cloud recording's transcript, as Zoom's web portal downloads it: `GMT20250314-101500_Recording.transcript.vtt`.
+  The stamp is the recording's start in UTC, to the second, whatever `files.timezone` says. The name holds no topic,
+  so the title is the name of the folder the file sits in, or `Zoom recording` at the top of the import folder; an
+  older download with a cut topic in place of `Recording` keeps that topic. The `.cc.vtt` closed captions of the same
+  recording are the same meeting and are read only without a transcript, which has speaker names. The chat file
+  (`…_RecordingnewChat.txt`) is not a transcript and is skipped.
+- A `.vtt` in a folder Zoom's desktop app names `2025-03-14 10.15.00 Topic`: the folder's time is the start, read
+  in `files.timezone`, and its topic is the title.
+
+Zoom's help pages describe the file types
+(["Understanding recording file formats"](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064394)) but not these
+name patterns; they are as Zoom's downloads and desktop app write them.
+
+Your own names use `YYYY-MM-DD_HHMM_topic-slug.vtt` or `.txt`. A `.txt` is the form zoom-searcher wrote: a header
 (`Встреча:` title, `Дата:` start, `Zoom ID:`, `Говорят:` speakers), then `[hh:mm:ss] Speaker: text` lines. Its
 title replaces the one in the file name; its time (like the file name's) is when the recording ended, so the start is that less the last line's offset, its Zoom meeting ID becomes the series key, and its speakers
 become participants of that meeting only, keyed by name — never one person across meetings. A `.txt` and a `.vtt`
