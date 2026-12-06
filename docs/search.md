@@ -5,7 +5,9 @@ computer, and every transcript hit comes with a reference that opens the lines a
 discussed with one person, or link a meeting to its project.
 
 Word forms in English, Russian and Spanish match, and so do words that speech recognition garbled. Search covers only
-meetings that were synced or imported, so an empty answer does not mean the topic never came up.
+meetings that were synced or imported, so an empty answer does not mean the topic never came up. With `wcat`
+installed, `wcat search all` searches these meetings together with your other WireCat sources, and the `zm` skill
+sends an agent there first; `zm`'s own search below works without it.
 
 **On this page:**
 
@@ -46,8 +48,11 @@ zm personal search meetings "example plan" --limit 20 --cursor eyJvZmZzZXQiOjIwf
 
 The second command continues with the `page.next_cursor` of the first answer; the cursor shown is an invented one.
 This searches the stored profile, not Zoom's live history. [Sync or import missing meetings](archive.md)
-first. `search meetings` indexes whatever was stored since the last search before it reads, so there is no
-separate index step. All query words must match, through literal prefixes or stored word forms. The default
+first. `search meetings` only reads the word index and never writes to the store. `meetings sync`, `meetings import`,
+`meetings transcribe`, `recordings archive import` and `watch` build the index to the end before they finish. A
+meeting not indexed yet, say after a sync you stopped with Ctrl+C, makes the answer's coverage `indexing: "pending"`,
+with `missing` and a `next` step that names `zm <profile> store migrate`, which builds it. All query words must
+match, through literal prefixes or stored word forms. The default
 configuration adds English, Russian and Spanish word stems; a store can disable or customize it. A word of four
 letters or more also matches spellings speech recognition garbled («риелтор» finds «реелтора», «рилторов»); exact
 hits come first, and a widened hit has `match: "corrected"` and the stored word in `corrections`. The query is the
@@ -64,7 +69,9 @@ zm personal search meetings 'from:"Alice Example" бюджет' --json   # lines
 `from:` is who said the line; who attended is `--identity-id` or `--person-id`. `--meeting-id`, `--event-id`, `--series-id`, `--since-time` and `--until-time`
 narrow the selected account. The opaque cursor belongs to that account, query and filters; it can continue
 inside a large transcript. JSON provides `page.next_cursor`, `next` and any `missing` index information. JSONL emits hit records followed by an end record with the page and completeness. Hits include the cited `ref`,
-meeting reference `meeting`, `excerpt` and `offset_ms`; expand a cue with `meetings passage`.
+meeting reference `meeting`, `scope`, `excerpt` and `offset_ms`; expand a cue with `meetings passage`. After the
+transcript hits come meetings whose title or participant name matches, with `scope: "title"`; such a hit has no
+transcript line to open, so read it with `meetings show`.
 
 ## Search by meaning or in an archive
 
@@ -120,8 +127,8 @@ for another zone. Existing continuation and coverage rules still apply.
 
 If a meeting has not been linked to a project or labelled yet, start with word search and inspect
 the evidence before organising it with [`wcat`'s shared records](https://wirecat.dev/en/docs/wcat/usage).
-Over MCP, `search meetings` is a read: run it through `zm_read`. It updates the word index before searching.
-It uses the same filters and time syntax as the CLI, in the server-selected profile.
+Over MCP, `search meetings` is a read: run it through `zm_read`. It reads the word index as it is and never builds
+it. It uses the same filters and time syntax as the CLI, in the server-selected profile.
 
 `meetings people <query>` finds saved participant observations by name or email within the selected account.
 It uses literal Unicode matching; it does not translate names or infer that two people are the same.
@@ -140,7 +147,8 @@ service and searches only meetings by default, those of the profile's own Zoom a
 the meeting search index and ranks them with the other sources. It answers a list of hits, as tg's `search all`
 does: a meeting hit has `scope` (transcript, chat or summary), the stored line `id`, and a transcript hit's
 `cue_ref`, which `meetings passage` opens. One meeting gives at most 3 hits. Continue with `--page`. Search all
-never builds the index; when `missing` names the account, `zm <profile> search meetings` builds it.
+never builds the index; when `missing` counts rows written since it was last built, the `next` step
+`zm <profile> store migrate` builds it.
 `meetings evidence` and `meetings context` name each line by `ref`, its start by `offset_ms`, and ids as
 strings, as `meetings prepare` does:
 
@@ -228,8 +236,8 @@ and cite the surrounding passage before suggesting a fact or follow-up task.
 ## Read several queries or passages together
 
 When checking several names or cited lines, your agent can use one batch to keep each answer and
-its continuation together. It uses the selected profile and stored meetings, with one bounded
-index pass before word searches. It does not contact Zoom or run a model.
+its continuation together. It uses the selected profile and stored meetings and reads the word index
+as it is, like `search meetings`. It does not contact Zoom or run a model.
 
 Save a JSON file such as `requests.json`, replacing the fictional reference with a retained cue
 from your search results:
@@ -257,12 +265,13 @@ continuing. Only word `search meetings` and `meetings passage` are accepted; mod
 write options cannot be nested inside the batch.
 
 A batch accepts at most 32 requests and 256 KiB of UTF-8 input. Its default stored-text allowance
-is 64 MiB: it reserves each request's full `--max-read-bytes` ceiling, plus 4 MiB once for indexing,
-without refunding unused bytes. These are conservative ceilings, not measured database I/O.
+is 64 MiB: it reserves each request's full `--max-read-bytes` ceiling (4 MiB by default), without
+refunding unused bytes. The batch's own help still mentions a 4 MiB index pass; since 0.86.0 there is none. These are conservative ceilings, not measured database I/O.
 Use smaller per-request ceilings or separate batches when needed. The batch-level
 `--max-read-bytes` can lower the aggregate allowance. Output is limited to 4 MiB and the global
 `--max-output-bytes` can lower it; a limit too small for result framing fails before any stored read.
 
+A search whose index is pending answers with `complete: false` and a `meeting-index` issue.
 Check every status and the outer `meta.complete`: a budget refusal is `not_run`, while an executed
 request whose answer exceeded the output allowance is `error`; later requests are `not_run`.
 Partial results exit zero and retain all request IDs. Malformed input exits 2 before opening the
@@ -315,8 +324,8 @@ names only; it does not invent aliases or create projects, labels, person links 
 
 The answer is one `item`, keeping its canonical `project`, matched `term`, cited `hits`,
 `selection`, limits, `page` and explicit `coverage`, plus run metadata. Each call reads one name
-page from the existing local word index; it does not refresh that index. Run a normal word search
-after ingestion when new passages need indexing. Word reads default to 4 MiB and at most 100 hits;
+page from the existing local word index; it does not refresh that index. A sync or an import builds
+it; `zm <profile> store migrate` builds what a stopped one left out. Word reads default to 4 MiB and at most 100 hits;
 `--max-read-bytes` and `--limit` change those budgets. Catalog resolution has a separate 1 MiB
 budget and at most 32 names. Excess vocabulary fails visibly. Archive/index completeness stays unknown.
 
