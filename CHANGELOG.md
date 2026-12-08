@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.87.1 — 08.12.2026
+
+### Fixed
+
+- **Built on @wirecat/cli-core 3.17.5 (was 3.17.1).** Search by meaning uses `embeddinggemma-gpu` by default: the
+  same EmbeddingGemma model through llama.cpp, 3-5x faster where a GPU answers, and a store moves to it a part per
+  sync. Every WireCat tool that shares the store must be on this core, or it embeds the old vectors again. A
+  recording rule with `deliver: crm` writes on the call's own CRM record, or skips a call whose record is unclear, and
+  the note starts with the call's date and time. A rule that writes to Notion, Attio or HubSpot uses the profile in
+  the rule.
+
 ## 0.87.0 — 08.12.2026
 
 ### Added
