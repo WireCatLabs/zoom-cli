@@ -326,3 +326,39 @@ it("never reads the protocol's stdin as batch input", async () => {
   expect(answer.isError).toBe(true)
   expect(readBatchInput).not.toHaveBeenCalled()
 })
+
+it("readonly runs what changes only this computer, in a terminal and through zm_read alike; ZM_READ_ONLY still refuses", async () => {
+  const { call, deps } = await setup({ meetings: "readonly", searches: "readonly" })
+  const errors: string[] = []
+  deps.diagnostic = (text) => errors.push(text)
+  const folder = await mkdtemp(join(tmpdir(), "zm-test-readonly-"))
+  await writeFile(join(folder, "2026-10-02_1000_example-review.vtt"), "WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n")
+  const audio = join(folder, "call.wav")
+  await writeFile(audio, "")
+  const listed = await call("zm_read", { command: "meetings list", arguments: {} })
+  const meeting = (listed.structuredContent.items[0] as unknown as { ref: string }).ref
+  // link and transcribe stop at their own validation, past the permission check, with no event or speech model here.
+  const cases: [string, string[], Record<string, unknown>, string | undefined][] = [
+    ["searches create", ["terminal-search", "hello"], { name: "agent-search", query: "hello" }, undefined],
+    ["meetings import", [folder], { folder }, undefined],
+    ["meetings repair", ["--yes"], { yes: true }, undefined],
+    ["meetings link", [String(meeting)], { reference: meeting }, "validation_error"],
+    ["meetings transcribe", [String(meeting), audio], { meeting, file: audio }, "validation_error"],
+  ]
+  for (const [command, argv, args, failure] of cases) {
+    errors.length = 0
+    const code = await run(["work", ...command.split(" "), ...argv, "--json"], deps)
+    const answer = await call("zm_read", { command, arguments: args })
+    if (failure) {
+      expect(JSON.parse(errors.at(-1) ?? "{}").error?.code, command).toBe(failure)
+      expect(answer.structuredContent.error?.code, command).toBe(failure)
+    } else {
+      expect(code, `${command}: ${errors.join(" ")}`).toBe(0)
+      expect(answer.isError, `${command}: ${JSON.stringify(answer.structuredContent)}`).toBeFalsy()
+    }
+  }
+  deps.env = { ...deps.env, ZM_READ_ONLY: "1" }
+  errors.length = 0
+  expect(await run(["work", "searches", "create", "locked-search", "hello", "--json"], deps)).toBe(5)
+  expect(JSON.parse(errors.at(-1) ?? "{}").error?.code).toBe("permission_error")
+})
