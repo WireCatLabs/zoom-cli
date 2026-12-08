@@ -14,7 +14,7 @@ Command.prototype.parseAsync = function (...args: Parameters<Command["parseAsync
         for (const option of at.options)
           if (at.getOptionValueSource(option.attributeName()) === "cli") options.add(option.long ?? option.short ?? "")
       }
-      const destination = process.env.ZM_TEST_ARGV_LOG
+      const destination = process.env.WCZM_TEST_ARGV_LOG
       if (destination)
         appendFileSync(destination, `${JSON.stringify({ command: path.join(" "), options: [...options] })}\n`)
     })

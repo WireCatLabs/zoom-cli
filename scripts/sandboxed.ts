@@ -11,7 +11,7 @@ if (!command) {
   process.exit(2)
 }
 const home = mkdtempSync(join(tmpdir(), "zm-sandbox-"))
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(XDG_|ZM_)/.test(name)))
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(XDG_|WCZM_)/.test(name)))
 const run = spawnSync(command, args, {
   stdio: "inherit",
   shell: process.platform === "win32",

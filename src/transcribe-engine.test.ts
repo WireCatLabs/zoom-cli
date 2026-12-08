@@ -19,7 +19,7 @@ const PROFILE = "AliceExample"
 let server: Server | undefined
 afterEach(() => {
   server?.close()
-  delete process.env.ZM_PROFILE
+  delete process.env.WCZM_PROFILE
 })
 
 /** A fake OpenAI-compatible transcription service on this computer; OpenAI's address is sent to it. */

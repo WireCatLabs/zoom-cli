@@ -35,12 +35,12 @@ const setup = async (env: NodeJS.ProcessEnv) => {
     },
     data: () => {},
     diagnostic: (text) => stderr.push(text),
-    env: { ZM_WORK_FOLDER: WORK, ...env, HOME: directory },
+    env: { WCZM_WORK_FOLDER: WORK, ...env, HOME: directory },
   }
   return { deps, network, stderr }
 }
 
-describe("ZM_READ_ONLY", () => {
+describe("WCZM_READ_ONLY", () => {
   it.each([
     [["meetings", "create", "--title", "Example", "--start-time", "2026-10-10T15:30:00Z", "--yes"], "meetings create"],
     [["meetings", "cancel", "123456789", "--yes"], "meetings cancel"],
@@ -59,9 +59,9 @@ describe("ZM_READ_ONLY", () => {
     ],
     [["search", "meetings", "budget", "--model", "e5-small"], "embedding service"],
   ])("refuses %j with exit 5 before any network or store call", async (args, what) => {
-    const { deps, network, stderr } = await setup({ ZM_READ_ONLY: "1" })
+    const { deps, network, stderr } = await setup({ WCZM_READ_ONLY: "1" })
     expect(await run([...args, "--json"], deps)).toBe(5)
-    expect(stderr.join("")).toContain("this process is read-only (ZM_READ_ONLY)")
+    expect(stderr.join("")).toContain("this process is read-only (WCZM_READ_ONLY)")
     if (what === "outside a sync") expect(stderr.join("")).toMatch(/local store|what a later run may do/)
     else expect(stderr.join("")).toContain(what)
     expect(network).not.toHaveBeenCalled()
@@ -74,13 +74,13 @@ describe("ZM_READ_ONLY", () => {
     [["recordings", "download", "--since-time", "2026-01-01", "--output-dir", ARCHIVE, "--json"]],
     [["watch", "api", "--jsonl"]],
   ])("lets the mirroring sync %j run", async (args) => {
-    const { deps, stderr } = await setup({ ZM_READ_ONLY: "1" })
+    const { deps, stderr } = await setup({ WCZM_READ_ONLY: "1" })
     expect(await run(args, deps)).not.toBe(5)
     expect(stderr.join("")).not.toContain("read-only")
   })
 
   it("refuses a download outside the run's work folder before any network or store call", async () => {
-    const { deps, network, stderr } = await setup({ ZM_READ_ONLY: "1" })
+    const { deps, network, stderr } = await setup({ WCZM_READ_ONLY: "1" })
     const args = ["recordings", "download", "123456789", "--output-dir", "/tmp/zm-archive", "--json"]
     expect(await run(args, deps)).toBe(5)
     expect(stderr.join("")).toContain("read-only.output-outside")
@@ -89,14 +89,14 @@ describe("ZM_READ_ONLY", () => {
   })
 
   it("lets reads through, word search and its index included", async () => {
-    const { deps, stderr } = await setup({ ZM_READ_ONLY: "1" })
+    const { deps, stderr } = await setup({ WCZM_READ_ONLY: "1" })
     expect(await run(["doctor", "--json"], deps)).toBe(0)
     expect(await run(["search", "meetings", "budget", "--json"], deps)).not.toBe(5)
     expect(stderr.join("")).not.toContain("read-only")
   })
 
   it("is off when set to 0", async () => {
-    const { deps, stderr } = await setup({ ZM_READ_ONLY: "0" })
+    const { deps, stderr } = await setup({ WCZM_READ_ONLY: "0" })
     await run(["config", "set", "files.timezone", "UTC", "--json"], deps)
     expect(stderr.join("")).not.toContain("read-only")
   })

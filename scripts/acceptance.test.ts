@@ -29,11 +29,11 @@ const environment = () => ({
   PATH: process.env.PATH,
   HOME: install,
   USERPROFILE: install,
-  ZM_CONFIG_DIR: config,
-  ZM_STATE_DIR: join(install, "state"),
-  ZM_CACHE_DIR: join(install, "cache"),
+  WCZM_CONFIG_DIR: config,
+  WCZM_STATE_DIR: join(install, "state"),
+  WCZM_CACHE_DIR: join(install, "cache"),
   MESSAGING_STORE: join(install, "unused.db"),
-  ZM_ACCEPTANCE_GUARD_MARKER: marker,
+  WCZM_ACCEPTANCE_GUARD_MARKER: marker,
   NODE_OPTIONS: `--no-addons --require ${JSON.stringify(guard)}`,
 })
 const npmEnvironment = () => ({
@@ -110,7 +110,7 @@ beforeAll(() => {
     `const fs = require('node:fs');
 const Module = require('node:module');
 const deny = () => {
-  fs.appendFileSync(process.env.ZM_ACCEPTANCE_GUARD_MARKER, 'unexpected access\\n');
+  fs.appendFileSync(process.env.WCZM_ACCEPTANCE_GUARD_MARKER, 'unexpected access\\n');
   throw new Error('acceptance test denied external access');
 };
 const originalLoad = Module._load;
@@ -250,7 +250,7 @@ describe("installed package", { concurrent: false, shuffle: false, timeout: 1500
     const isolated = join(install, "mcp-config")
     const child = spawn(executable, ["personal", "mcp", "serve"], {
       cwd: install,
-      env: { ...environment(), ZM_CONFIG_DIR: isolated, MESSAGING_STORE: join(install, "mcp-unused.db") },
+      env: { ...environment(), WCZM_CONFIG_DIR: isolated, MESSAGING_STORE: join(install, "mcp-unused.db") },
       stdio: ["pipe", "pipe", "pipe"],
     })
     let errors = ""

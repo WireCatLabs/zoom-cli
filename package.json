@@ -66,8 +66,8 @@
     "check:agent-docs": "node --experimental-strip-types scripts/check-agent-docs.ts"
   },
   "dependencies": {
-    "@wirecat/cli-base": "3.3.1",
-    "@wirecat/cli-core": "3.18.0",
+    "@wirecat/cli-base": "3.4.0",
+    "@wirecat/cli-core": "3.19.0",
     "commander": "15.0.0",
     "valibot": "1.5.0"
   },

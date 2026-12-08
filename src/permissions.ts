@@ -101,7 +101,7 @@ const refuse = (key: string, level: Level, profile: string, what: string) =>
 /**
  * Checks a command against its profile's permissions before anything connects. `deny` stops it; `readonly` stops it
  * only when it changes the source (`changesSource`), as cli-core judges it and `zm_read` routes it: a transcription,
- * an import or a saved search changes only this computer. `ZM_READ_ONLY` stays stricter (`refusalOf`). A change to
+ * an import or a saved search changes only this computer. `WCZM_READ_ONLY` stays stricter (`refusalOf`). A change to
  * Zoom asks later, in `askBeforeWrite`.
  */
 export const checkPermission = (command: Command, context: PermissionContext): Promise<void> | undefined => {
@@ -144,7 +144,7 @@ export const askBeforeWrite = async (command: Command, context: PermissionContex
   await askOwner(command, by ?? key, named ?? "<profile>", context.confirm)
 }
 
-/** `ZM_READ_ONLY` first, then the profile's permissions; a promise only while a y/N question is open. */
+/** `WCZM_READ_ONLY` first, then the profile's permissions; a promise only while a y/N question is open. */
 export const guardCommand = (
   command: Command,
   env: NodeJS.ProcessEnv,

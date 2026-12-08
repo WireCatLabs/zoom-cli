@@ -10,7 +10,7 @@ const ZOOM_REASONS: readonly ErrorReason[] = [
   {
     reason: CLIENT_ID_MISSING,
     code: "configuration_error",
-    message: "no Zoom app is set: zoom.client_id and ZM_ZOOM_CLIENT_ID are empty",
+    message: "no Zoom app is set: zoom.client_id and WCZM_ZOOM_CLIENT_ID are empty",
     details: [],
   },
 ]
@@ -19,7 +19,7 @@ const ZOOM_REASONS: readonly ErrorReason[] = [
 export const ZM: AppIdentity = {
   command: "zm",
   appName: "zoom-cli",
-  envPrefix: "ZM",
+  envPrefix: "WCZM",
   description: "Zoom meeting transcripts and summaries",
   version: VERSION,
   messenger: false,

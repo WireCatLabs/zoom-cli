@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { ZOOM_APP_SCOPES, zoomApp, zoomAppChecklist } from "./zoom-app.js"
 
-const env = { ZM_ZOOM_CLIENT_ID: "example-env-client" }
+const env = { WCZM_ZOOM_CLIENT_ID: "example-env-client" }
 
 describe("which Zoom app a sign-in uses", () => {
-  it("takes --client-id, then ZM_ZOOM_CLIENT_ID, then zoom.client_id, and none when nothing names one", () => {
+  it("takes --client-id, then WCZM_ZOOM_CLIENT_ID, then zoom.client_id, and none when nothing names one", () => {
     const of = (options: Parameters<typeof zoomApp>[0]) => {
       const app = zoomApp(options)
       return app && [app.client.clientId, app.source]

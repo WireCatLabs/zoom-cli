@@ -108,7 +108,7 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
   let activeTokens: TokenManager | undefined
   const named = () => {
     const env = deps.env ?? process.env
-    return program.opts().profile !== undefined || env.ZM_PROFILE?.trim() || env.ZM_PROFILE_LOCK?.trim()
+    return program.opts().profile !== undefined || env.WCZM_PROFILE?.trim() || env.WCZM_PROFILE_LOCK?.trim()
       ? profile()
       : undefined
   }

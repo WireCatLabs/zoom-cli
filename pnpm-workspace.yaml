@@ -8,4 +8,4 @@ overrides:
   # markdownlint 0.42.0 (its latest) pins re2js 2.8.6 exactly (GHSA-gg6h-894w-4m9c).
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
-  "@wirecat/cli-core": 3.18.0-dev
+  "@wirecat/cli-core": 3.19.0-dev

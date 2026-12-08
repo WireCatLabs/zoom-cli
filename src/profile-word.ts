@@ -3,7 +3,7 @@ import { addProfile, readConfig } from "./config.js"
 
 export const PROFILE_HELP =
   "The first word is the profile whenever it is not a command — `zm personal meetings list`.\n" +
-  "`ZM_PROFILE` says the same thing for a whole shell session.\n" +
+  "`WCZM_PROFILE` says the same thing for a whole shell session.\n" +
   "No profile is assumed: without one, a command that uses an account stops and lists the profiles here."
 
 /**

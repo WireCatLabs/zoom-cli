@@ -57,7 +57,7 @@ unlock the keyring and run `session start` again from a desktop session.
 ### Commands stop with "Zoom token request failed"
 
 Each token request records its outcome in `~/.local/share/zoom-cli/runs/<date>/<run>/events.jsonl` (the
-`runs` folder under `ZM_STATE_DIR` when it is set). A record holds the HTTP status, whether Zoom sent
+`runs` folder under `WCZM_STATE_DIR` when it is set). A record holds the HTTP status, whether Zoom sent
 a new refresh token, whether the keyring save worked, a timeout or cancellation, and the process id.
 It never holds a token. Two records with different process ids close together suggest two commands
 refreshing at once. Read them with `cat ~/.local/share/zoom-cli/runs/*/*/events.jsonl`, then run
@@ -78,7 +78,7 @@ still allows `--help`, `--version`, `zm config` and `zm doctor`; other commands 
 to remove it. `zm doctor --json` lists every problem under `config.issues`, each with its `fix` when a command can
 remove it, and `zm config show` prints them after the settings that still load. Changing the profile
 label does not change the logged-in Zoom user. If the terminal and MCP app see different data,
-check their `ZM_CONFIG_DIR` and `MESSAGING_STORE` values.
+check their `WCZM_CONFIG_DIR` and `MESSAGING_STORE` values.
 
 ## Zoom replies
 

@@ -190,8 +190,8 @@ More: [your Zoom app][docs/zoom-app.md] · [login and sessions][docs/sessions.md
 ## Profiles and the local store
 
 The first word is the profile: `zm personal meetings list`. A profile is one Zoom login and its own
-meetings in the store; `zm work session start` makes a second one. `ZM_PROFILE` names it for a shell
-session, and `ZM_PROFILE_LOCK` pins a process to one profile. Nothing picks a profile for you: without
+meetings in the store; `zm work session start` makes a second one. `WCZM_PROFILE` names it for a shell
+session, and `WCZM_PROFILE_LOCK` pins a process to one profile. Nothing picks a profile for you: without
 one, a command that uses an account stops and lists the profiles on this computer. Names have 1–64
 letters, digits, dots, underscores or hyphens. Login makes a profile; so does the first import on a computer with
 none. An import or sync naming an unknown profile beside others is refused, so a typo stores nothing.
@@ -283,7 +283,7 @@ The server offers zm's commands as the three tools every WireCat CLI serves — 
 `zm_write` — and runs each call as the command line would. The profile's [permissions][docs/configuration.md]
 decide what it offers: `{"meetings.create": "readonly", "meetings.update": "readonly", "meetings.cancel": "readonly"}` keeps an agent
 from changing Zoom meetings. A desktop app
-may need the full path from `command -v zm` (Linux/macOS) or `where.exe zm` (Windows), and the same `ZM_CONFIG_DIR`
+may need the full path from `command -v zm` (Linux/macOS) or `where.exe zm` (Windows), and the same `WCZM_CONFIG_DIR`
 or `MESSAGING_STORE` in the entry's `env`.
 
 More: [MCP and skills][docs/mcp.md] · [MCP and skills on wirecat.dev][wirecat/en/docs/mcp] ·
@@ -317,12 +317,12 @@ More: [usage][docs/usage.md] · [Zoom on wirecat.dev][wirecat/en/docs/zoom]
 
 | Setting | Meaning |
 |---|---|
-| `zoom.client_id` | your Zoom app's Public Client ID; `ZM_ZOOM_CLIENT_ID` or `session start --client-id` win over it ([which app][docs/configuration.md#which-zoom-app-zm-uses]) |
+| `zoom.client_id` | your Zoom app's Public Client ID; `WCZM_ZOOM_CLIENT_ID` or `session start --client-id` win over it ([which app][docs/configuration.md#which-zoom-app-zm-uses]) |
 | `source` | `api` or `files` for `meetings sync` and `watch` |
 | `files.folder`, `files.timezone` | the transcript folder and the zone of its filenames |
-| `ZM_CONFIG_DIR` | another configuration directory (also changes the keyring entry) |
-| `ZM_STATE_DIR`, `ZM_CACHE_DIR` | another state (recorded runs) or cache directory |
-| `ZM_READ_ONLY` | `1` allows reads and syncs only, other changes exit 5 ([security][docs/security.md]) |
+| `WCZM_CONFIG_DIR` | another configuration directory (also changes the keyring entry) |
+| `WCZM_STATE_DIR`, `WCZM_CACHE_DIR` | another state (recorded runs) or cache directory |
+| `WCZM_READ_ONLY` | `1` allows reads and syncs only, other changes exit 5 ([security][docs/security.md]) |
 | `WIRECAT_STATE_DIR` | another WireCat folder; the default database is `~/.local/share/WireCat/wirecat.db` |
 | `MESSAGING_STORE` | another shared database path |
 | `OPENAI_API_KEY` | only for an OpenAI embedding endpoint you select |
@@ -337,7 +337,7 @@ More: [configuration][docs/configuration.md] · [Zoom on wirecat.dev][wirecat/en
 - Manifests and saved jobs never hold signed URLs, tokens or credentials; diagnostics omit raw
   provider error text.
 - The MCP server offers reads and writes for the profile it serves (or each profile `--profiles` names), limited by its permissions; `ask` writes run without a terminal question.
-- `ZM_READ_ONLY=1` refuses changes to Zoom, the login, settings and anything you added (imports, links,
+- `WCZM_READ_ONLY=1` refuses changes to Zoom, the login, settings and anything you added (imports, links,
   transcripts, exports, jobs), with exit 5, before any network call; reads and the syncs that copy Zoom into
   the store or an archive still run. Give it to an agent that should only read.
 

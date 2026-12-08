@@ -25,7 +25,7 @@ what the profile's permissions allow.
   `oauth:zoom:<profile>`. When the keyring is unavailable, or with `session start --credential-storage file`, they go to
   `credentials.json` in zm's config folder, readable by you only, and zm says so once on stderr. They are never
   written to `config.json`.
-- A run with moved folders (`ZM_CONFIG_DIR`, a throwaway `HOME`) reads your sign-in but never replaces or deletes it;
+- A run with moved folders (`WCZM_CONFIG_DIR`, a throwaway `HOME`) reads your sign-in but never replaces or deletes it;
   its own sign-in goes to a temporary entry that its `session end` removes.
 - One refresh of a sign-in runs at a time across every zm process, so the archive timer and an agent never use the
   same refresh token twice.
@@ -72,7 +72,7 @@ what the profile's permissions allow.
 - Word search updates its index automatically. Search with `--model` generates missing vectors before
   ranking; a remote `--base-url` receives transcript passages as well as the query.
 - Task proposals never create a task.
-- `ZM_READ_ONLY=1` lets a run read and mirror, never change, as `TG_READ_ONLY` does in tg, max and wa.
+- `WCZM_READ_ONLY=1` lets a run read and mirror, never change, as `TG_READ_ONLY` does in tg, max and wa.
   Refused with exit 5 before it connects to anything, previews included: changes to meetings in Zoom, login,
   configuration, skill install, import, export, links, transcription, archive jobs and lock recovery, building
   vectors (`meetings embeddings`, search by meaning with `--model`) and an MCP server whose semantic queries go to a

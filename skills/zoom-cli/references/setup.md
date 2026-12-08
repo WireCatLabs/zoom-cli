@@ -16,7 +16,7 @@ The core rules in [SKILL.md](../SKILL.md) apply.
 
 WireCat has no Zoom app: the person brings their own Public Client ID
 ([how](https://github.com/WireCatLabs/zoom-cli/blob/main/docs/zoom-app.md)). zm takes, first match wins,
-`session start --client-id <id>` (saved as `zoom.client_id` on success), `ZM_ZOOM_CLIENT_ID`, then `zoom.client_id`;
+`session start --client-id <id>` (saved as `zoom.client_id` on success), `WCZM_ZOOM_CLIENT_ID`, then `zoom.client_id`;
 `zm doctor --json` names the source under `oauth_client`.
 
 ## MCP

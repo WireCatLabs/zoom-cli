@@ -6,5 +6,5 @@ export default function setup(): void {
   mkdirSync(join(process.cwd(), "coverage"), { recursive: true })
   if (existsSync(path)) copyFileSync(path, join(process.cwd(), "coverage", "argv.previous.jsonl"))
   writeFileSync(path, "")
-  process.env.ZM_TEST_ARGV_LOG = path
+  process.env.WCZM_TEST_ARGV_LOG = path
 }
