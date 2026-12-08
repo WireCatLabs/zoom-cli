@@ -206,7 +206,7 @@ it("runs native shared discovery and guides with Core's agent environment and ke
   })
 })
 
-it("runs date-range downloads through the same typed command over MCP", async () => {
+it("runs date-range downloads through the read tool, since they change only this computer", async () => {
   const recordings: RecordingsService = {
     list: vi.fn(),
     show: vi.fn(),
@@ -226,7 +226,7 @@ it("runs date-range downloads through the same typed command over MCP", async ()
     }),
   }
   const { deps, call } = await setup(undefined, undefined, { recordings })
-  const answer = await call("zm_write", {
+  const download = {
     command: "recordings download",
     arguments: {
       since_time: "2026-10-01",
@@ -234,7 +234,9 @@ it("runs date-range downloads through the same typed command over MCP", async ()
       output_dir: join(deps.configPath, "..", "archive"),
       resume: false,
     },
-  })
+  }
+  expect(JSON.stringify(await call("zm_write", download))).toContain("call it with zm_read")
+  const answer = await call("zm_read", download)
   expect(answer.isError).toBeFalsy()
   expect(answer.structuredContent).toMatchObject({ items: [{ meeting: { uuid: "example-occurrence" } }] })
 })

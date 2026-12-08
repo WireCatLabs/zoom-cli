@@ -120,7 +120,7 @@ zm personal config set permissions '{"meetings.create": "allow", "recordings": "
 | Level | Effect |
 |---|---|
 | `deny` | the command is refused |
-| `readonly` | it runs only when it changes nothing, as under `ZM_READ_ONLY` |
+| `readonly` | it runs only when it changes nothing at Zoom: a sync, a recording download, a transcription and other changes on this computer run; a command that replaces or deletes the local store is refused |
 | `ask` | a change to Zoom asks y/N at a terminal; without one it needs `--yes` (exit 7 otherwise). Over MCP it runs without asking |
 | `allow` | it runs; a change to Zoom applies without `--yes` |
 

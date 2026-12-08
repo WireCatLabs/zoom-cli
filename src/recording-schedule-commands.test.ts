@@ -101,16 +101,22 @@ it("list/show and disable previews work offline without current configuration, k
   expect(fixture.fail).not.toHaveBeenCalled()
   expect(fixture.tokenAccess).not.toHaveBeenCalled()
 })
-it("readonly and deny refuse a run, which downloads recordings into the job's saved folder", async () => {
-  for (const level of ["readonly", "deny"]) {
+it("readonly runs a job, which only downloads recordings into its saved folder, and deny refuses it", async () => {
+  for (const [level, code] of [
+    ["readonly", 0],
+    ["deny", 5],
+  ] as const) {
     const fixture = await setup()
     setConfig(fixture.deps.configPath, "zoom.client_id", "example-client")
     useProfile(fixture.deps.configPath, "AliceExample")
     const permissions = JSON.stringify({ recordings: level })
     setConfig(fixture.deps.configPath, "permissions", permissions, () => "AliceExample", new Set(["recordings"]))
-    expect(await run(["recordings", "schedule", "run", fixture.job.schedule.id, "--jsonl"], fixture.deps)).toBe(5)
-    expect(JSON.parse(fixture.errors.at(-1) ?? "{}").error).toMatchObject({ code: "permission_error" })
-    expect(fixture.service.run).not.toHaveBeenCalled()
+    expect(await run(["recordings", "schedule", "run", fixture.job.schedule.id, "--jsonl"], fixture.deps)).toBe(code)
+    if (level === "readonly") expect(fixture.service.run).toHaveBeenCalledOnce()
+    else {
+      expect(JSON.parse(fixture.errors.at(-1) ?? "{}").error).toMatchObject({ code: "permission_error" })
+      expect(fixture.service.run).not.toHaveBeenCalled()
+    }
   }
 })
 it("headless run requires receipt output before obtaining a scheduler service", async () => {

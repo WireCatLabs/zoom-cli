@@ -2,6 +2,7 @@ import { CliError } from "@wirecat/cli-base"
 import { annotate, describeProgram, flatten, metaOf } from "@wirecat/cli-base/commands"
 import {
   commandsCommand,
+  destroysLocalData,
   hasSharedContract,
   NO_EFFECTS,
   overrideSharedContract,
@@ -17,7 +18,10 @@ import { ZM } from "./read-only.js"
 const addStandardCommandsDefinition = (program: Command): void => {
   program.addCommand(commandsCommand(ZM).copyInheritedSettings(program))
   const store = sharedStoreCommand().addCommand(
-    storeMigrateCommand({ app: ZM }).option("--json", "print JSON; --json=id,title keeps only those fields"),
+    destroysLocalData(storeMigrateCommand({ app: ZM })).option(
+      "--json",
+      "print JSON; --json=id,title keeps only those fields",
+    ),
   )
   program.addCommand(store.copyInheritedSettings(program))
 }

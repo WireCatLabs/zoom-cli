@@ -4,7 +4,7 @@ import {
   type Body,
   itemOf,
   LOCAL_WRITE,
-  reachesOtherService,
+  processesElsewhere,
   refuseOffline,
   sharedTranscribeEngine,
   speechModel,
@@ -72,7 +72,7 @@ export const addLocalTranscriptionCommands = (
   const meetings = program.commands.find((command) => command.name() === "meetings")
   if (!meetings) throw new CliError("configuration_error", "meeting command group is unavailable")
   annotate(
-    reachesOtherService(runsLong(meetings.command("transcribe")))
+    processesElsewhere(runsLong(meetings.command("transcribe")))
       .description(
         "preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or " +
           "wcat models speech), by your own service; --yes adds the transcript",
