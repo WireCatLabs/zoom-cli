@@ -67,7 +67,7 @@
   },
   "dependencies": {
     "@wirecat/cli-base": "3.3.1",
-    "@wirecat/cli-core": "3.17.5",
+    "@wirecat/cli-core": "3.18.0",
     "commander": "15.0.0",
     "valibot": "1.5.0"
   },

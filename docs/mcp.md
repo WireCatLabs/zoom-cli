@@ -42,8 +42,8 @@ serves:
 | Tool | What it does |
 |---|---|
 | `zm_tools_search` | finds the command for a task — "meetings list", "search", "prepare" — with its arguments |
-| `zm_read` | runs a command that changes nothing: `{ "command": "meetings list", "arguments": {} }` |
-| `zm_write` | runs a command that changes something, such as `meetings create` |
+| `zm_read` | runs a command that changes nothing at Zoom: `{ "command": "meetings list", "arguments": {} }`, a recording download or a transcription too |
+| `zm_write` | runs a command that changes Zoom, such as `meetings create`, or replaces the local store; it refuses what `zm_read` runs |
 
 A call runs the command line itself, so it answers and fails exactly as `zm personal <command> --json` does. The
 server speaks for the profile named in its `args`; a caller cannot change it. `watch` and the server itself are not

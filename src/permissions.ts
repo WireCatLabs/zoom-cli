@@ -2,6 +2,7 @@ import { CliError } from "@wirecat/cli-base"
 import {
   CEILING_KEY,
   ceilingRefusal,
+  changesSource,
   keyForCommand,
   LEVELS,
   type Level,
@@ -99,7 +100,9 @@ const refuse = (key: string, level: Level, profile: string, what: string) =>
 
 /**
  * Checks a command against its profile's permissions before anything connects. `deny` stops it; `readonly` stops it
- * when it changes something, as `ZM_READ_ONLY` would. A change to Zoom asks later, in `askBeforeWrite`.
+ * only when it changes the source (`changesSource`), as cli-core judges it and `zm_read` routes it: a transcription,
+ * an import or a saved search changes only this computer. `ZM_READ_ONLY` stays stricter (`refusalOf`). A change to
+ * Zoom asks later, in `askBeforeWrite`.
  */
 export const checkPermission = (command: Command, context: PermissionContext): Promise<void> | undefined => {
   const key = permissionKeyOf(command)
@@ -111,10 +114,9 @@ export const checkPermission = (command: Command, context: PermissionContext): P
   const { level, key: by } = levelFor(levels, key, DEFAULT_PERMISSIONS)
   const at = by ?? key
   if (level === "deny") throw refuse(at, level, profile, "refused")
-  const changes = refusalOf(command)
-  if (level === "readonly" && changes && by === CEILING_KEY)
-    throw ceilingRefusal(key, ZM.command, context.ceilingSource)
-  if (level === "readonly" && changes) throw refuse(at, level, profile, `refused to ${changes}`)
+  if (level !== "readonly" || !changesSource(command)) return
+  if (by === CEILING_KEY) throw ceilingRefusal(key, ZM.command, context.ceilingSource)
+  throw refuse(at, level, profile, `refused to ${refusalOf(command) ?? "change Zoom or another service"}`)
 }
 
 const askOwner = async (command: Command, at: string, profile: string, confirm: PermissionContext["confirm"]) => {
