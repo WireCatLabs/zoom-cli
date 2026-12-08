@@ -1479,7 +1479,7 @@
     "storeReset": null,
     "storage": {
       "app": "zoom-cli",
-      "env": "ZM"
+      "env": "WCZM"
     },
     "settings": null,
     "accountRemove": {
