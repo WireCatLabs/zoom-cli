@@ -96,7 +96,26 @@ it('**the shared setup answer "read only" holds over a profile\'s allow**, and r
   capped.deps.env = { WIRECAT_CONFIG_DIR: shared }
   expect(await run(create, capped.deps)).toBe(5)
   expect(capped.applied).toEqual([])
-  expect(capped.error().message).toContain("setup answer keeps every tool read-only")
+  expect(capped.error()).toMatchObject({
+    message: expect.stringContaining("writes are off for every tool"),
+    reason: "permission.ceiling",
+  })
+  expect(capped.error().message).toContain("to turn them on: zm config set writes.all on")
+  expect(await run(["meetings", "list", "--json"], capped.deps)).toBe(0)
+})
+
+it("**zm config set writes off** stops zm's writes for every profile, and names the switch to turn back on", async () => {
+  const capped = await setup({ "meetings.create": "allow" })
+  capped.deps.env = { WIRECAT_CONFIG_DIR: await mkdtemp(join(tmpdir(), "zm-test-setup-")) }
+  expect(await run(["config", "set", "writes", "off", "--json"], capped.deps)).toBe(0)
+  expect(await run(create, capped.deps)).toBe(5)
+  expect(capped.applied).toEqual([])
+  expect(capped.error()).toMatchObject({ reason: "permission.ceiling", details: { permission: "meetings.create" } })
+  expect(capped.error().message).toContain("to turn them on: zm config set writes on")
+  expect(await run(["config", "show", "--json"], capped.deps)).toBe(0)
+  expect(JSON.parse(capped.stdout.at(-1) ?? "{}").item.store_settings).toContainEqual(
+    expect.objectContaining({ setting: "writes", value: "off" }),
+  )
   expect(await run(["meetings", "list", "--json"], capped.deps)).toBe(0)
 })
 

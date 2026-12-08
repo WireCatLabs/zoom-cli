@@ -319,7 +319,7 @@ zm mcp config [options]
 
 ### `zm mcp add`
 
-add this profile's local MCP server to Codex or Claude Code
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent
 
 **Changes local data.**
 
@@ -329,7 +329,7 @@ zm mcp add <client> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `client` | required | codex or claude-code. |
+| `client` | required | codex, claude-code or hermes. |
 
 | Option | What it does |
 |---|---|
@@ -378,8 +378,8 @@ zm config set <key> <value>
 
 | Argument | | What it is |
 |---|---|---|
-| `key` | required | setting name, such as zoom.client_id. |
-| `value` | required | new value. |
+| `key` | required | setting name, such as zoom.client_id, or writes and writes.all. |
+| `value` | required | new value; writes and writes.all take on or off. |
 
 **Example:** `zm config set files.timezone Europe/Madrid --json`
 
@@ -1640,7 +1640,7 @@ zm search all <query> [options]
 | `--page <n>` | which page, starting at 1. |
 | `--exact` | request exact matching; unsupported meeting queries are reported as skipped. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: zm commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: zm commands info search all
 
 **Example:** `zm personal search all "example plan" --json`
 
@@ -1703,7 +1703,7 @@ zm search recordings <directory> <query> [options]
 |---|---|
 | `--limit <n>` | how many hits, 1 through 1000 (default 100). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: zm commands info search recordings
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: zm commands info search recordings
 
 **Example:** `zm personal search recordings ./zoom-archive "example plan" --limit 100 --offline --json`
 
@@ -1957,7 +1957,7 @@ zm batch <file> [options]
 
 | Option | What it does |
 |---|---|
-| `--max-read-bytes <bytes>` | aggregate stored-text read ceilings, including one 4 MiB index pass; at most 67108864. |
+| `--max-read-bytes <bytes>` | aggregate stored-text read ceilings of all inputs; at most 67108864. |
 | `--format <format>` | text, markdown or json. One of: `text`, `markdown`, `json`. Default: `text`. |
 
 **Returns:** meeting batch result — id, command, status, answer, complete, error; every field: zm commands info batch

@@ -131,6 +131,11 @@ a broader key the owner sets never loosens it, a key as deep does. `--yes` only 
 a level that is not one of the four, is refused when set; one already saved stops every command until
 `zm <profile> config unset permissions.<key>` removes it. `ZM_READ_ONLY` applies on top of every level.
 
+Two write switches cap every profile, for you, scripts and agents alike. `zm config set writes off` stops zm's
+changes, `zm config set writes.all off` stops every WireCat tool's; neither needs a profile. Turning one on works only
+at a terminal or from WireCat Desktop, never from an agent's run. A change they refuse names the line that turns them
+back on, and `zm config show` lists both under `store_settings`.
+
 Over MCP nobody is at a terminal to answer, so a change set to `ask` runs without asking you, the built-in `ask` on
 `meetings.create`, `meetings.update` and `meetings.cancel` included. Set a key to `readonly` or `deny` to stop an agent.
 

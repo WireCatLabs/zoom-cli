@@ -229,9 +229,10 @@ describe("installed package", { concurrent: false, shuffle: false, timeout: 1500
     expect(saved.stderr).toBe("")
     expect(readAnswer(saved.stdout).client_id).toBe("invented-public-client")
     const read = invoke("--json", "config", "show")
-    const { settings, ...shown } = readAnswer(read.stdout) as Record<string, unknown>
+    const { settings, store_settings, ...shown } = readAnswer(read.stdout) as Record<string, unknown>
     expect(shown).toEqual(readAnswer(saved.stdout))
     expect(settings).toContainEqual(expect.objectContaining({ setting: "source", default: "api" }))
+    expect(store_settings).toContainEqual(expect.objectContaining({ setting: "writes", value: "on" }))
     expect(read.stderr).toBe("")
     const disk = JSON.parse(readFileSync(join(config, "config.json"), "utf8"))
     expect(Object.keys(disk)).toEqual([

@@ -1,12 +1,14 @@
 import { CliError } from "@wirecat/cli-base"
 import {
   CEILING_KEY,
+  ceilingRefusal,
   keyForCommand,
   LEVELS,
   type Level,
   levelFor,
   readOnlyLockOf,
   DEFAULT_PERMISSIONS as SHARED_DEFAULT_PERMISSIONS,
+  setupCeilingSource,
   setupPermissionCeiling,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -18,7 +20,7 @@ import { refusalOf, refuseChangeWhenReadOnly, ZM } from "./read-only.js"
 export const DEFAULT_PERMISSIONS: Readonly<Record<string, Level>> = SHARED_DEFAULT_PERMISSIONS
 
 export const discoveryLevels = (own: Readonly<Record<string, Level>>, env: NodeJS.ProcessEnv) => {
-  const ceiling = setupPermissionCeiling(env)
+  const ceiling = setupPermissionCeiling(env, ZM.command)
   return {
     ...DEFAULT_PERMISSIONS,
     ...own,
@@ -82,8 +84,10 @@ export interface PermissionContext {
   config: () => Pick<ZoomConfig, "permissions">
   /** A y/N question at a terminal; absent without one or with --no-input. */
   confirm?: (question: string) => Promise<boolean>
-  /** The shared first-run answer, which no profile goes above. */
+  /** The write switches' cap, which no profile goes above. */
   ceiling?: Level
+  /** Which switch set the cap, so its refusal names the one to turn back on. */
+  ceilingSource?: string
 }
 
 const refuse = (key: string, level: Level, profile: string, what: string) =>
@@ -109,12 +113,7 @@ export const checkPermission = (command: Command, context: PermissionContext): P
   if (level === "deny") throw refuse(at, level, profile, "refused")
   const changes = refusalOf(command)
   if (level === "readonly" && changes && by === CEILING_KEY)
-    throw new CliError(
-      "permission_error",
-      `refused to ${changes}: the WireCat setup answer keeps every tool read-only — \`tg setup\`, \`max setup\` ` +
-        "or `wa setup` at a terminal changes it",
-      { key, level },
-    )
+    throw ceilingRefusal(key, ZM.command, context.ceilingSource)
   if (level === "readonly" && changes) throw refuse(at, level, profile, `refused to ${changes}`)
 }
 
@@ -151,6 +150,10 @@ export const guardCommand = (
   confirm?: PermissionContext["confirm"],
 ): Promise<void> | undefined => {
   refuseChangeWhenReadOnly(command, env)
-  const ceiling = setupPermissionCeiling(env)
-  return checkPermission(command, { ...context, ...(confirm ? { confirm } : {}), ...(ceiling ? { ceiling } : {}) })
+  const ceiling = setupPermissionCeiling(env, ZM.command)
+  return checkPermission(command, {
+    ...context,
+    ...(confirm ? { confirm } : {}),
+    ...(ceiling ? { ceiling, ceilingSource: setupCeilingSource(env, ZM.command) } : {}),
+  })
 }

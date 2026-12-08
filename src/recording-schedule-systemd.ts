@@ -21,7 +21,14 @@ const execute: RecordingScheduleExecutor = (executable, args, options) =>
     execFile(
       executable,
       [...args],
-      { shell: false, signal: options.signal, timeout: 30000, maxBuffer: 65536, encoding: "utf8" },
+      {
+        shell: false,
+        signal: options.signal,
+        timeout: 30000,
+        maxBuffer: 65536,
+        encoding: "utf8",
+        windowsHide: true,
+      },
       (error) => {
         if (!error) return resolve({ exitCode: 0 })
         if (typeof error.code === "number") return resolve({ exitCode: error.code })

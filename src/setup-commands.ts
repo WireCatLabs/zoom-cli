@@ -3,19 +3,23 @@ import { annotate } from "@wirecat/cli-base/commands"
 import {
   agentOf,
   type Body,
+  changeWrites,
   environmentOf,
   grantsAuthority,
+  isWritesSetting,
   itemOf,
   LOCAL_READ,
   LOCAL_WRITE,
   NO_EFFECTS,
   settingRows,
   TRANSCRIBE_SETTINGS,
+  writesRows,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { zoomAccountRemoveCommand } from "./account-removal.js"
 import { addStandardCommands } from "./commands.js"
 import { inspectConfig, migrateConfig, setConfig, unsetConfig, ZOOM_SETTINGS } from "./config.js"
+import { ZM } from "./identity.js"
 import { addModelsCommands } from "./models-commands.js"
 import { permissionKeys } from "./permissions.js"
 import type { ProgramDeps } from "./program.js"
@@ -46,20 +50,37 @@ export const addConfigCommands = (
 ): void => {
   const { configPath, diagnostic: warn } = deps
   const env = () => deps.env ?? process.env
+  // The write switches belong to the computer, not a profile; changeWrites decides who may turn them on.
+  const switchWrites = (command: Command, setting: string, value: string | undefined) => {
+    const { agent, tty } = environmentOf(command)
+    const changed = changeWrites(ZM, env(), setting, value, {
+      agent: agent !== undefined,
+      terminal: tty ?? process.stdin.isTTY === true,
+    })
+    output(itemOf(changed.result))
+    warn(changed.note)
+  }
   const cfg = annotate(program.command("config"), { effects: NO_EFFECTS }).description("local Zoom configuration")
   annotate(cfg.command("show"), { effects: LOCAL_READ })
     .description("show local configuration")
     .action(() => {
       const { config, issues, raw } = inspectConfig(configPath, permissionKeys(program))
-      output(itemOf({ ...config, settings: settingRows(raw ?? {}, ZOOM_SETTINGS) }))
+      output(
+        itemOf({
+          ...config,
+          settings: settingRows(raw ?? {}, ZOOM_SETTINGS),
+          store_settings: writesRows(ZM, env()),
+        }),
+      )
       for (const issue of issues)
         warn(`${issue.what}, so it is left out${issue.fix ? ` — \`${issue.fix}\` removes it` : ""}`)
     })
   grantsAuthority(annotate(cfg.command("set"), { effects: LOCAL_WRITE }))
     .description("set a configuration value")
-    .argument("<key>", "setting name, such as zoom.client_id")
-    .argument("<value>", "new value")
+    .argument("<key>", "setting name, such as zoom.client_id, or writes and writes.all")
+    .argument("<value>", "new value; writes and writes.all take on or off")
     .action(function (this: Command, key: string, value: string) {
+      if (isWritesSetting(key)) return switchWrites(this, key, value)
       refuseAgentPermissions(this, env(), key)
       output(itemOf(setConfig(configPath, key, value, named, permissionKeys(program))))
     })
@@ -67,6 +88,7 @@ export const addConfigCommands = (
     .description("remove a setting, or a part of the file doctor reports a problem in")
     .argument("<key>", "setting name, such as files.folder, or the key a doctor fix names")
     .action(function (this: Command, key: string) {
+      if (isWritesSetting(key)) return switchWrites(this, key, undefined)
       refuseAgentPermissions(this, env(), key)
       output(itemOf(unsetConfig(configPath, key, named(), permissionKeys(program))))
     })
