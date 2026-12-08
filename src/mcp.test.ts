@@ -56,7 +56,7 @@ const setup = async (
   }
   setConfig(deps.configPath, "zoom.client_id", "example-client")
   useProfile(deps.configPath, "work", env)
-  delete env.ZM_PROFILE
+  delete env.WCZM_PROFILE
   const transcripts = join(directory, "transcripts")
   await import("node:fs/promises").then((fs) => fs.mkdir(transcripts))
   await writeFile(
@@ -241,9 +241,9 @@ it("runs date-range downloads through the read tool, since they change only this
   expect(answer.structuredContent).toMatchObject({ items: [{ meeting: { uuid: "example-occurrence" } }] })
 })
 
-it("serves under ZM_READ_ONLY, reads still answer and Zoom changes are refused", async () => {
+it("serves under WCZM_READ_ONLY, reads still answer and Zoom changes are refused", async () => {
   const base = await setup()
-  const { call } = await setup(undefined, undefined, { env: { ...base.deps.env, ZM_READ_ONLY: "1" } })
+  const { call } = await setup(undefined, undefined, { env: { ...base.deps.env, WCZM_READ_ONLY: "1" } })
   expect((await call("zm_read", { command: "meetings list", arguments: {} })).isError).toBeFalsy()
   const refused = await call("zm_write", {
     command: "meetings create",
@@ -327,7 +327,7 @@ it("never reads the protocol's stdin as batch input", async () => {
   expect(readBatchInput).not.toHaveBeenCalled()
 })
 
-it("readonly runs what changes only this computer, in a terminal and through zm_read alike; ZM_READ_ONLY still refuses", async () => {
+it("readonly runs what changes only this computer, in a terminal and through zm_read alike; WCZM_READ_ONLY still refuses", async () => {
   const { call, deps } = await setup({ meetings: "readonly", searches: "readonly" })
   const errors: string[] = []
   deps.diagnostic = (text) => errors.push(text)
@@ -357,7 +357,7 @@ it("readonly runs what changes only this computer, in a terminal and through zm_
       expect(answer.isError, `${command}: ${JSON.stringify(answer.structuredContent)}`).toBeFalsy()
     }
   }
-  deps.env = { ...deps.env, ZM_READ_ONLY: "1" }
+  deps.env = { ...deps.env, WCZM_READ_ONLY: "1" }
   errors.length = 0
   expect(await run(["work", "searches", "create", "locked-search", "hello", "--json"], deps)).toBe(5)
   expect(JSON.parse(errors.at(-1) ?? "{}").error?.code).toBe("permission_error")

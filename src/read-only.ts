@@ -33,7 +33,7 @@ export const refusalOf = (command: Command): string | undefined => {
 }
 
 /**
- * `ZM_READ_ONLY` refuses, before anything connects, every command that changes Zoom, the login, settings or what the
+ * `WCZM_READ_ONLY` refuses, before anything connects, every command that changes Zoom, the login, settings or what the
  * owner added; syncs and downloads from Zoom still run.
  */
 export const refuseChangeWhenReadOnly = (command: Command, env: NodeJS.ProcessEnv): void => {

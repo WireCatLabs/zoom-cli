@@ -74,7 +74,7 @@ const unitPlan = (value: RecordingScheduleJob): RecordingScheduleUnits => {
   return {
     serviceName,
     timerName,
-    service: `${owner}\n[Unit]\nDescription=WireCat Zoom recording archive\n\n[Service]\nType=oneshot\nUMask=0077\nTimeoutStartSec=6h\nEnvironment=${quote(`ZM_CONFIG_DIR=${job.capture.configDir}`, false)}\nExecStart=${args.map((value) => quote(value, true)).join(" ")}\n`,
+    service: `${owner}\n[Unit]\nDescription=WireCat Zoom recording archive\n\n[Service]\nType=oneshot\nUMask=0077\nTimeoutStartSec=6h\nEnvironment=${quote(`WCZM_CONFIG_DIR=${job.capture.configDir}`, false)}\nExecStart=${args.map((value) => quote(value, true)).join(" ")}\n`,
     timer: `${owner}\n[Unit]\nDescription=WireCat Zoom recording archive timer\n\n[Timer]\nOnCalendar=*-*-* ${job.schedule.dailyAt}:00 ${timeZone}\nPersistent=true\nUnit=${serviceName}\n\n[Install]\nWantedBy=timers.target\n`,
   }
 }
@@ -180,8 +180,10 @@ export const createSystemdRecordingArchiveScheduler = (options: {
       checkCancelled(active.signal)
       if (!(await recordingScheduleDirectory(directory, false)))
         throw new CliError("not_found", "archive timer units were not found")
+      // Units installed before the WCZM_ rename set ZM_CONFIG_DIR; they are still zm's own and must stay removable.
+      const service = await existingUnit(join(directory, units.serviceName))
       if (
-        (await existingUnit(join(directory, units.serviceName))) !== units.service ||
+        (service !== units.service && service !== units.service.replace("WCZM_CONFIG_DIR=", "ZM_CONFIG_DIR=")) ||
         (await existingUnit(join(directory, units.timerName))) !== units.timer
       )
         throw new CliError("validation_error", "archive timer units are foreign or were edited; they were preserved")

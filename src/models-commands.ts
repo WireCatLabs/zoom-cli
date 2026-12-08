@@ -1,5 +1,6 @@
 import { type Body, modelCatalogueCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
+import { ZM } from "./identity.js"
 
 export const addModelsCommands = (
   program: Command,
@@ -7,7 +8,7 @@ export const addModelsCommands = (
 ): void => {
   program.addCommand(
     modelCatalogueCommand(
-      { command: "zm", appName: "zoom-cli", envPrefix: "ZM", description: "Zoom meetings", version: "" },
+      { command: "zm", appName: "zoom-cli", envPrefix: ZM.envPrefix, description: "Zoom meetings", version: "" },
       {
         kinds: ["audio"],
         env: deps.env,

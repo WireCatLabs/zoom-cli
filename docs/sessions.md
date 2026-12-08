@@ -80,10 +80,10 @@ MCP tool.
 
 ```sh
 zm personal meetings list
-ZM_PROFILE=personal zm meetings list
+WCZM_PROFILE=personal zm meetings list
 ```
 
-The first word is the profile, as in `tg` and `max`; `ZM_PROFILE` says the same for a whole shell
+The first word is the profile, as in `tg` and `max`; `WCZM_PROFILE` says the same for a whole shell
 session. A profile is one Zoom login and its own meetings in the store. Nothing picks one for you:
 without a profile, a command that uses an account fails with `validation_error` and lists the
 profiles here in `details.profiles`. Names have 1–64 letters, digits, dots, underscores or hyphens
@@ -105,7 +105,7 @@ first run copies one to the new entry and leaves the old one until `session end`
 `missing`, or `unknown` when the keyring cannot be read). It takes no profile and does not contact Zoom.
 `zm <profile> session status` gives `expires_at`, when the access token runs out; a refresh moves it on.
 
-`ZM_PROFILE_LOCK=personal` pins a process to one profile: a first word or `ZM_PROFILE` naming any
+`WCZM_PROFILE_LOCK=personal` pins a process to one profile: a first word or `WCZM_PROFILE` naming any
 other is refused with `permission_error`. Set it where an agent runs.
 
 `MESSAGING_STORE` selects the shared database. Use the same path for Zoom, `wcat`, `files` and your MCP

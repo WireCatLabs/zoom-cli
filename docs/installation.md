@@ -200,7 +200,7 @@ Once that works, [search a topic and read its surrounding evidence](search.md).
 
 `config.json` holds public settings; it is not a downloaded credentials file. `zm doctor --json`
 shows its location. Login tokens stay in your operating system's password store. Recording downloads
-go to the destination you name. `ZM_CONFIG_DIR` changes configuration and its keyring service;
+go to the destination you name. `WCZM_CONFIG_DIR` changes configuration and its keyring service;
 `MESSAGING_STORE` selects a different database. See [configuration](configuration.md).
 
 ## Update or remove the tool

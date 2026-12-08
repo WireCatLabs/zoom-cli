@@ -1,11 +1,12 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, renameSync, rmdirSync, symlinkSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { isMovedRun, type Paths, resolvePaths } from "@wirecat/cli-base"
+import { ZM } from "./identity.js"
 
 type FolderOptions = Pick<Parameters<typeof resolvePaths>[0], "env" | "platform">
 
 const APP = "zoom-cli"
-const PREFIX = "ZM"
+const PREFIX = ZM.envPrefix
 const KINDS = ["config", "state", "cache"] as const
 const overrideOf = (kind: (typeof KINDS)[number]) => `${PREFIX}_${kind.toUpperCase()}_DIR`
 
@@ -17,7 +18,7 @@ const legacyPaths = ({ env = process.env, platform }: FolderOptions = {}): Paths
   resolvePaths({ appName: "zm", prefix: PREFIX, env: withoutOverrides(env), ...(platform ? { platform } : {}) })
 
 /**
- * The archive timer sets `ZM_CONFIG_DIR` to the default folder. That names the owner's own folder, so it must not make
+ * The archive timer sets `WCZM_CONFIG_DIR` to the default folder. That names the owner's own folder, so it must not make
  * the run a moved one, which would keep its refreshed sign-in apart from the owner's.
  */
 const ownEnv = ({ env = process.env, platform }: FolderOptions = {}): NodeJS.ProcessEnv => {
@@ -32,7 +33,7 @@ const ownEnv = ({ env = process.env, platform }: FolderOptions = {}): NodeJS.Pro
   return kept
 }
 
-/** cli-core reads the `ZM_*_DIR` variables too, so one naming the owner's own folder goes before anything starts. */
+/** cli-core reads the `WCZM_*_DIR` variables too, so one naming the owner's own folder goes before anything starts. */
 export const dropOwnFolderOverrides = (env: NodeJS.ProcessEnv = process.env): void => {
   const own = ownEnv({ env })
   for (const kind of KINDS) if (own[overrideOf(kind)] === undefined) delete env[overrideOf(kind)]

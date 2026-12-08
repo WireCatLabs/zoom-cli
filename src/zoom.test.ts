@@ -514,7 +514,7 @@ describe("zm", () => {
   it("keeps the login in a private file with --credential-storage file", async () => {
     const configDir = await temporary()
     const setup = await programSetup({
-      env: { ZM_CONFIG_DIR: configDir },
+      env: { WCZM_CONFIG_DIR: configDir },
       signInFetch: tokenManager().options.fetch,
       fetch: zoomUser,
       openBrowser: async (url) => {

@@ -44,7 +44,7 @@ zm has no Zoom app of its own: use your own General app or a team app. `zm docto
 under `oauth_client`.
 
 Instead of the setting, you can pass the ID once with `zm personal session start --client-id AbCdEf123456`
-(a successful sign-in saves it as `zoom.client_id`) or set `ZM_ZOOM_CLIENT_ID`, which wins over the setting. See
+(a successful sign-in saves it as `zoom.client_id`) or set `WCZM_ZOOM_CLIENT_ID`, which wins over the setting. See
 [which app zm uses](configuration.md#which-zoom-app-zm-uses).
 
 <a id="use-a-wirecat-or-team-app"></a>

@@ -134,13 +134,13 @@ describe("portable CLI discovery and diagnostics", () => {
       client: null,
       source: null,
       reason:
-        "WireCat has no Zoom app yet; make your own (docs/zoom-app.md) and set zoom.client_id or ZM_ZOOM_CLIENT_ID",
+        "WireCat has no Zoom app yet; make your own (docs/zoom-app.md) and set zoom.client_id or WCZM_ZOOM_CLIENT_ID",
     })
   })
-  it("reports ZM_ZOOM_CLIENT_ID in doctor over the configured client id", async () => {
+  it("reports WCZM_ZOOM_CLIENT_ID in doctor over the configured client id", async () => {
     const { deps, stdout } = await setup()
     setConfig(deps.configPath, "zoom.client_id", "example-client")
-    deps.env = { ZM_ZOOM_CLIENT_ID: "example-env-client" }
+    deps.env = { WCZM_ZOOM_CLIENT_ID: "example-env-client" }
     expect(await run(["--json", "doctor"], deps)).toBe(0)
     expect(readAnswer(stdout[0] ?? "{}").oauth_client).toEqual({ client: "own", source: "env" })
   })

@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { planRecordingArchiveSchedule } from "@wirecat/cli-core"
@@ -70,6 +70,15 @@ it("the real executor adapter supplies shell:false and bounded invocation, using
   }
   await backend.disable(job, {})
   expect(executor.calls).toHaveLength(11)
+})
+it("disables a timer whose service was installed with the old ZM_CONFIG_DIR name", async () => {
+  const { root, job, backend } = await fixture()
+  const units = backend.plan(job)
+  await mkdir(join(root, "units"), { recursive: true })
+  await writeFile(join(root, "units", units.serviceName), units.service.replace("WCZM_CONFIG_DIR=", "ZM_CONFIG_DIR="))
+  await writeFile(join(root, "units", units.timerName), units.timer)
+  await backend.disable(job, {})
+  expect(executor.calls.map((call) => call.args[1])).toEqual(["disable", "is-enabled", "is-active"])
 })
 it.each([{ code: "ENOENT" }, { code: "ABORT_ERR" }, { code: 2 }])(
   "preserves pending installation and never retries failed native execution %j",

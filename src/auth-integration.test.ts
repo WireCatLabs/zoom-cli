@@ -107,9 +107,9 @@ describe("CLI configuration isolation", () => {
     setConfig(deps.configPath, "zoom.client_id", "example-client")
     expect(await run(["--json", "--jsonl", "config", "show"], deps)).toBe(2)
   })
-  it("signs in with --client-id over ZM_ZOOM_CLIENT_ID and saves it as zoom.client_id only once it succeeds", async () => {
+  it("signs in with --client-id over WCZM_ZOOM_CLIENT_ID and saves it as zoom.client_id only once it succeeds", async () => {
     const { deps } = await setup()
-    deps.env = { ZM_ZOOM_CLIENT_ID: "example-env-client" }
+    deps.env = { WCZM_ZOOM_CLIENT_ID: "example-env-client" }
     signingIn(deps)
     deps.openBrowser = async (url) => {
       await fetch(callback(url, { error: "access_denied" }))
@@ -540,11 +540,11 @@ it("reads canonical configuration without an optional profile and validates opti
   expect(readConfig(deps.configPath)).toMatchObject({ profiles: ["Example-work_1.2"] })
   expect(profileAccountKey("Example-work_1.2")).toBe("zm-profile:Example-work_1.2")
   expect(() =>
-    chooseProfile({ word: "other-example", env: { ZM_PROFILE_LOCK: "locked-example" }, profiles: () => [] }),
+    chooseProfile({ word: "other-example", env: { WCZM_PROFILE_LOCK: "locked-example" }, profiles: () => [] }),
   ).toThrow(expect.objectContaining({ code: "permission_error" }))
-  expect(chooseProfile({ env: { ZM_PROFILE_LOCK: "locked-example" }, profiles: () => [] })).toBe("locked-example")
+  expect(chooseProfile({ env: { WCZM_PROFILE_LOCK: "locked-example" }, profiles: () => [] })).toBe("locked-example")
   for (const value of ["has space", "../example", "-example", "a".repeat(65)]) {
-    expect(() => chooseProfile({ env: { ZM_PROFILE: value }, profiles: () => [] })).toThrow(CliError)
+    expect(() => chooseProfile({ env: { WCZM_PROFILE: value }, profiles: () => [] })).toThrow(CliError)
   }
   await writeFile(
     deps.configPath,

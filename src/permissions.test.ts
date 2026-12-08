@@ -199,7 +199,7 @@ it("names a saved remote-meetings key as one that no longer names a command", as
 it("keeps the untrusted marks of a locked run when --json selects fields", async () => {
   const { deps, stdout } = await setup()
   const mark = "0123456789abcdef"
-  deps.env = { ...process.env, ZM_READ_ONLY: "1", ZM_UNTRUSTED_MARK: mark }
+  deps.env = { ...process.env, WCZM_READ_ONLY: "1", WCZM_UNTRUSTED_MARK: mark }
   ;(deps.remoteMeetings as unknown as Record<string, unknown>).invitation = async (id: string) => ({
     id,
     invitation: "Example invitation",

@@ -22,7 +22,7 @@ This package contains Zoom-specific login and sources; it contains no SQL.
 | [meeting-project-evidence-commands.ts](../../src/meeting-project-evidence-commands.ts) | thin account/resource bindings over Core project discovery and registered schemas |
 | [meeting-preparation.ts](../../src/meeting-preparation.ts) | per-call account/credential binding and close-before-output over Core preparation services and adapters |
 | [meeting-read-command-bindings.ts](../../src/meeting-read-command-bindings.ts) | native command composition without expanding the main program |
-| [profile.ts](../../src/profile.ts), [profile-word.ts](../../src/profile-word.ts) | the profile word, `ZM_PROFILE` and `ZM_PROFILE_LOCK` (WC-ACCT-1..5) |
+| [profile.ts](../../src/profile.ts), [profile-word.ts](../../src/profile-word.ts) | the profile word, `WCZM_PROFILE` and `WCZM_PROFILE_LOCK` (WC-ACCT-1..5) |
 | [permissions.ts](../../src/permissions.ts) | per-profile permission levels and the `ask` question, checked before a command connects (WC-PERM) |
 | [upgrade.ts](../../src/upgrade.ts) | cli-core's `upgrade` |
 | [meeting-inventory.ts](../../src/meeting-inventory.ts), [series-inventory.ts](../../src/series-inventory.ts) | captured public account and cold credentials over Core’s bounded series inventory CLI/MCP/SDK, without opening SQLite |

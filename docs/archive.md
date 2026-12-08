@@ -313,7 +313,7 @@ computer needs no key. Only you change these settings: an agent that tries, over
 refused. `--model` is not needed. The preview sends nothing; with `--yes`, each 30-second window goes as one request,
 and the run says where on stderr before the first. When it fails, the error names the meeting, the service, the cause
 and the command that fixes it: a refused key names `wcat models ai keys set <address>`, no credit left or a piece too
-large names `zm personal config set transcribe_engine local`. `--offline`, `ZM_READ_ONLY=1` and WireCat's local-only
+large names `zm personal config set transcribe_engine local`. `--offline`, `WCZM_READ_ONLY=1` and WireCat's local-only
 switch refuse it. `config set transcribe_engine local` goes back to this computer.
 
 Recognition needs an installed supported speech model, unless the profile uses its own service; this guide does not

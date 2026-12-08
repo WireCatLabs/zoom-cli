@@ -31,19 +31,19 @@ describe("zm folders", () => {
     expect(existsSync(join(paths.config, "config.json"))).toBe(false)
   })
 
-  it("keeps the ZM_ overrides and the per-folder name of the old keyring entry", () => {
+  it("keeps the WCZM_ overrides and the per-folder name of the old keyring entry", () => {
     const { home, env } = sandbox()
     const moved = join(home, "elsewhere")
-    expect(zmPaths({ env: { ...env, ZM_CONFIG_DIR: moved } }).config).toBe(moved)
-    expect(isMovedZmRun({ env: { ...env, ZM_CONFIG_DIR: moved } })).toBe(true)
+    expect(zmPaths({ env: { ...env, WCZM_CONFIG_DIR: moved } }).config).toBe(moved)
+    expect(isMovedZmRun({ env: { ...env, WCZM_CONFIG_DIR: moved } })).toBe(true)
     expect(legacyLoginService({ env })).toBe(`zoom-cli:${join(home, ".config", "zm")}`)
-    expect(legacyLoginService({ env: { ...env, ZM_CONFIG_DIR: moved } })).toBe(`zoom-cli:${moved}`)
+    expect(legacyLoginService({ env: { ...env, WCZM_CONFIG_DIR: moved } })).toBe(`zoom-cli:${moved}`)
   })
 
   it("treats an override naming the default folder, old or new, as the owner's own (the archive timer sets one)", () => {
     const { home, env } = sandbox()
     for (const folder of [join(home, ".config", "zm"), join(home, ".config", "zoom-cli")]) {
-      const timer = { ...env, ZM_CONFIG_DIR: folder }
+      const timer = { ...env, WCZM_CONFIG_DIR: folder }
       expect(zmPaths({ env: timer }).config).toBe(join(home, ".config", "zoom-cli"))
       expect(isMovedZmRun({ env: timer })).toBe(isMovedZmRun({ env }))
     }
@@ -85,7 +85,7 @@ describe("zm folders", () => {
     mkdirSync(oldConfig, { recursive: true })
     writeFileSync(join(oldConfig, "config.json"), "{}")
     const moved = join(home, "elsewhere")
-    moveLegacyFolders({ env: { ...env, ZM_CONFIG_DIR: moved } })
+    moveLegacyFolders({ env: { ...env, WCZM_CONFIG_DIR: moved } })
     expect(existsSync(join(oldConfig, "config.json"))).toBe(true)
     expect(existsSync(moved)).toBe(false)
   })
@@ -98,7 +98,7 @@ it("tells WireCat Desktop the hosts zm reaches, and each command's permission ke
 
 it("drops an override naming the owner's own folder before cli-core reads it, and keeps a real one", () => {
   const { home, env } = sandbox()
-  const timer = { ...env, ZM_CONFIG_DIR: join(home, ".config", "zm"), ZM_STATE_DIR: join(home, "elsewhere") }
+  const timer = { ...env, WCZM_CONFIG_DIR: join(home, ".config", "zm"), WCZM_STATE_DIR: join(home, "elsewhere") }
   dropOwnFolderOverrides(timer)
-  expect(timer).toEqual({ ...env, ZM_STATE_DIR: join(home, "elsewhere") })
+  expect(timer).toEqual({ ...env, WCZM_STATE_DIR: join(home, "elsewhere") })
 })

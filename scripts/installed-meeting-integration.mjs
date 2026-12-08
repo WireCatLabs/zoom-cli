@@ -132,7 +132,7 @@ export const installedMeetingIntegration = async ({
     assert.equal(result.error, undefined)
     assert.equal(result.status, 0, `${phase} installed native fixture: ${result.stderr}`)
     assert.equal(diagnostics(result.stderr), "")
-    assert.equal(existsSync(environment.ZM_PLATFORM_DENIED), false)
+    assert.equal(existsSync(environment.WCZM_PLATFORM_DENIED), false)
     return JSON.parse(result.stdout)
   }
   const target = native("seed")
@@ -363,7 +363,7 @@ export const installedMeetingIntegration = async ({
     ],
     2,
   )
-  environment.ZM_PROFILE = "invented-foreign-platform"
+  environment.WCZM_PROFILE = "invented-foreign-platform"
   invoke(
     [
       "--json",
@@ -381,7 +381,7 @@ export const installedMeetingIntegration = async ({
     2,
   )
   invoke(["--json", "meetings", "link", reference, "--event-id", "none", "--yes"], 6)
-  environment.ZM_PROFILE = "invented-platform"
+  environment.WCZM_PROFILE = "invented-platform"
   const audio = join(sandbox, "AliceExample-transcription.wav")
   const dataSize = 32000
   const wav = Buffer.alloc(44 + dataSize)

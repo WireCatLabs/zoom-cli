@@ -20,7 +20,7 @@ const entry = (expiresAt: number) =>
 const setup = (keyring: KeyringStore = memoryKeyring()) => {
   const root = mkdtempSync(join(tmpdir(), "zm-test-session-"))
   const config = join(root, "config")
-  const env: NodeJS.ProcessEnv = { ZM_CONFIG_DIR: config, ZM_STATE_DIR: join(root, "state") }
+  const env: NodeJS.ProcessEnv = { WCZM_CONFIG_DIR: config, WCZM_STATE_DIR: join(root, "state") }
   const stdout: string[] = []
   const stderr: string[] = []
   const tokenRequests: string[] = []
@@ -67,7 +67,7 @@ describe("zm session on cli-core's oauthSessionCommand", () => {
 
   it("refuses another profile than the locked one", async () => {
     const { deps, env, error } = setup()
-    env.ZM_PROFILE_LOCK = "work"
+    env.WCZM_PROFILE_LOCK = "work"
     expect(await run(["--json", "home", "session", "status"], deps)).not.toBe(0)
     expect(error()).toMatchObject({ code: "permission_error" })
   })
@@ -89,7 +89,7 @@ describe("zm session on cli-core's oauthSessionCommand", () => {
 
   it("reads a sign-in under an older version's per-folder service", async () => {
     const { deps, env, keyring, stdout } = setup()
-    keyring.set(`zoom-cli:${env.ZM_CONFIG_DIR}`, "example-client:work", entry(NOW + 3600_000))
+    keyring.set(`zoom-cli:${env.WCZM_CONFIG_DIR}`, "example-client:work", entry(NOW + 3600_000))
     expect(await run(["--json", "work", "session", "status"], deps)).toBe(0)
     expect(readAnswer(stdout.at(-1) ?? "")).toMatchObject({ state: "saved" })
   })

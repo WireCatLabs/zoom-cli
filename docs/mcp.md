@@ -75,7 +75,7 @@ In the `mcpServers` format of
 A desktop app may not see your terminal's `PATH`, and a stdio server inherits only part of the
 environment ([MCP debugging guide](https://modelcontextprotocol.io/docs/tools/debugging)). If the
 server does not start, use the full path from `command -v zm` on Linux/macOS or `where.exe zm` on Windows as the
-command. If you set `ZM_CONFIG_DIR` or `MESSAGING_STORE`, pass the same values in the entry's `env`, or the server
+command. If you set `WCZM_CONFIG_DIR` or `MESSAGING_STORE`, pass the same values in the entry's `env`, or the server
 reads a different profile or database. Keep stdout for protocol messages; omit `--json` and `--jsonl`.
 
 ### Make one server stricter
@@ -103,7 +103,7 @@ starts.
 
 A server always names what it serves: `zm mcp serve` with no profile and no `--profiles` stops and lists the
 profiles here, and so do a profile together with `--profiles` and a name that is not a profile here. Under
-`ZM_PROFILE_LOCK`, `--profiles` may name only the locked profile.
+`WCZM_PROFILE_LOCK`, `--profiles` may name only the locked profile.
 
 ```json
 {

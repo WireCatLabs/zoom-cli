@@ -158,7 +158,7 @@ it("says a plain meetings list is not complete when Zoom has more stretches to r
   const manager = tokens()
   const deps = {
     configPath: join(directory, "config.json"),
-    env: { HOME: directory, ZM_STATE_DIR: join(directory, "state") },
+    env: { HOME: directory, WCZM_STATE_DIR: join(directory, "state") },
     tokens: manager,
     fetch: async (input: Parameters<typeof fetch>[0]) => {
       const url = new URL(String(input))
@@ -199,7 +199,7 @@ it("ends a meetings list the run stopped mid-read as cancelled, not answered fro
   const manager = tokens()
   const deps = {
     configPath: join(directory, "config.json"),
-    env: { HOME: directory, ZM_STATE_DIR: join(directory, "state") },
+    env: { HOME: directory, WCZM_STATE_DIR: join(directory, "state") },
     tokens: manager,
     signal: stop.signal,
     fetch: async (input: Parameters<typeof fetch>[0]) => {

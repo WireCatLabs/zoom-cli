@@ -174,7 +174,7 @@ it("marks transcript text in a scheduled agent's text and Markdown passage, and 
   const MARK = "0123456789abcdef"
   const f = await setup()
   const passage = async (format: string, agent: boolean) => {
-    const env: NodeJS.ProcessEnv = agent ? { ZM_READ_ONLY: "1", ZM_UNTRUSTED_MARK: MARK } : {}
+    const env: NodeJS.ProcessEnv = agent ? { WCZM_READ_ONLY: "1", WCZM_UNTRUSTED_MARK: MARK } : {}
     useProfile(f.deps.configPath, "AliceExample", env)
     f.output.length = 0
     expect(await run(["meetings", "passage", f.reference, "--format", format], { ...f.deps, env })).toBe(0)

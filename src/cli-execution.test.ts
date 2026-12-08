@@ -565,7 +565,7 @@ it("shows and installs the packaged skill through the CLI using an isolated home
 
 const twoProfiles = async () => {
   const context = await setup()
-  const { ZM_PROFILE: _named, ZM_PROFILE_LOCK: _lock, ...env } = process.env
+  const { WCZM_PROFILE: _named, WCZM_PROFILE_LOCK: _lock, ...env } = process.env
   context.deps.env = env
   addProfile(context.deps.configPath, "work")
   addProfile(context.deps.configPath, "personal")
@@ -584,9 +584,9 @@ it("refuses zm mcp serve that names no profile, both a profile and --profiles, o
   expect(await run(["mcp", "serve", "--profiles", "all,work"], deps)).toBe(2)
 })
 
-it("lets --profiles name only the locked profile under ZM_PROFILE_LOCK", async () => {
+it("lets --profiles name only the locked profile under WCZM_PROFILE_LOCK", async () => {
   const { deps, stderr } = await twoProfiles()
-  deps.env = { ...deps.env, ZM_PROFILE_LOCK: "work" }
+  deps.env = { ...deps.env, WCZM_PROFILE_LOCK: "work" }
 
   expect(await run(["mcp", "serve", "--profiles", "all,personal"], deps)).toBe(5)
   expect(await run(["mcp", "serve", "--profiles", "personal"], deps)).toBe(5)

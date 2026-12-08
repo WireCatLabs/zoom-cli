@@ -22,17 +22,17 @@ export interface ProfileChoice {
 }
 
 /**
- * The profile a command acts for: the first word, else `ZM_PROFILE`, else `ZM_PROFILE_LOCK`. Nothing else
+ * The profile a command acts for: the first word, else `WCZM_PROFILE`, else `WCZM_PROFILE_LOCK`. Nothing else
  * picks one — not a saved setting, not the only profile here.
  */
 export const chooseProfile = ({ word, env, profiles }: ProfileChoice): string => {
-  const lock = given(env.ZM_PROFILE_LOCK)
-  const named = word !== undefined ? word : given(env.ZM_PROFILE)
+  const lock = given(env.WCZM_PROFILE_LOCK)
+  const named = word !== undefined ? word : given(env.WCZM_PROFILE)
   if (lock !== undefined) usable(lock)
   if (named !== undefined && lock !== undefined && named !== lock)
     throw new CliError(
       "permission_error",
-      `this process is locked to profile ${lock} (ZM_PROFILE_LOCK) — profile ${named} is refused`,
+      `this process is locked to profile ${lock} (WCZM_PROFILE_LOCK) — profile ${named} is refused`,
     )
   const profile = named ?? lock
   if (profile === undefined) {
@@ -42,7 +42,7 @@ export const chooseProfile = ({ word, env, profiles }: ProfileChoice): string =>
       here.length === 0
         ? "name a profile: there is none on this computer yet — create one with `zm personal session start` " +
             "(any name in place of personal)"
-        : `name a profile: \`zm <profile> …\` — profiles here: ${here.join(", ")} (or set ZM_PROFILE)`,
+        : `name a profile: \`zm <profile> …\` — profiles here: ${here.join(", ")} (or set WCZM_PROFILE)`,
       { profiles: [...here] },
     )
   }

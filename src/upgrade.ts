@@ -14,7 +14,7 @@ const { installer, latest, runUpdate } = appUpdate({
   entry: import.meta.url,
   statePath: (env) => join(zmPaths({ env }).state, "update-check.json"),
   enabled: () => true,
-  offVariables: ["ZM_NO_UPDATE_CHECK"],
+  offVariables: ["WCZM_NO_UPDATE_CHECK"],
 })
 
 /** cli-core's `upgrade`: the package manager that installed zm, or only a look with `--check` (WC-CMD-5). */

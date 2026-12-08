@@ -55,7 +55,7 @@ const zoomConfiguration = (deps: ProgramDeps, program: () => Command | undefined
     const word = flags?.profile
     const profile = options?.needsProfile
       ? chooseProfile({ word, env, profiles: () => readConfig(deps.configPath, known).profiles })
-      : (word ?? env.ZM_PROFILE ?? env.ZM_PROFILE_LOCK ?? "")
+      : (word ?? env.WCZM_PROFILE ?? env.WCZM_PROFILE_LOCK ?? "")
     const saved = configured(deps.configPath)
     const { keepFailedRuns, keepRunsForDays, keepSuccessfulRunsForDays } = runSettings(flags?.record, saved)
     const own = profile ? (readConfig(deps.configPath, known).permissions[profile] ?? {}) : {}

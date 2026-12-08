@@ -55,34 +55,34 @@ const environment = {
   XDG_CONFIG_HOME: join(sandbox, "xdg-config"),
   XDG_STATE_HOME: join(sandbox, "xdg-state"),
   XDG_CACHE_HOME: join(sandbox, "xdg-cache"),
-  ZM_CONFIG_DIR: join(sandbox, "config"),
-  ZM_STATE_DIR: join(sandbox, "state"),
-  ZM_CACHE_DIR: join(sandbox, "cache"),
+  WCZM_CONFIG_DIR: join(sandbox, "config"),
+  WCZM_STATE_DIR: join(sandbox, "state"),
+  WCZM_CACHE_DIR: join(sandbox, "cache"),
   MESSAGING_STORE: join(sandbox, "wirecat.db"),
   WIRECAT_STATE_DIR: join(sandbox, "wirecat-state"),
-  ZM_PLATFORM_DENIED: denied,
-  ZM_PLATFORM_LOADED: loaded,
+  WCZM_PLATFORM_DENIED: denied,
+  WCZM_PLATFORM_LOADED: loaded,
 }
 writeFileSync(
   guard,
   `
 const fs=require('node:fs'),mod=require('node:module');
-fs.writeFileSync(process.env.ZM_PLATFORM_LOADED,'loaded');
-const deny=()=>{fs.appendFileSync(process.env.ZM_PLATFORM_DENIED,'denied\\n');throw Error('unexpected external IO')};
+fs.writeFileSync(process.env.WCZM_PLATFORM_LOADED,'loaded');
+const deny=()=>{fs.appendFileSync(process.env.WCZM_PLATFORM_DENIED,'denied\\n');throw Error('unexpected external IO')};
 const load=mod._load;mod._load=function(name,...args){if(name.startsWith('@napi-rs/keyring')||name==='keytar')return deny();return load.call(this,name,...args)};
 const fetch=globalThis.fetch;
-globalThis.fetch=(input,...args)=>{const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);if(process.env.ZM_PLATFORM_MODEL_ORIGIN&&url.origin===process.env.ZM_PLATFORM_MODEL_ORIGIN&&url.pathname==='/v1/embeddings')return fetch(input,...args);return deny()};
+globalThis.fetch=(input,...args)=>{const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);if(process.env.WCZM_PLATFORM_MODEL_ORIGIN&&url.origin===process.env.WCZM_PLATFORM_MODEL_ORIGIN&&url.pathname==='/v1/embeddings')return fetch(input,...args);return deny()};
 for(const name of ['node:http','node:https']){const api=require(name);api.request=api.get=deny}
 const net=require('node:net'),connect=net.Socket.prototype.connect;
-net.Socket.prototype.connect=function(...args){const input=Array.isArray(args[0])?args[0][0]:args[0];if(process.env.ZM_PLATFORM_MODEL_ORIGIN&&typeof input==='object'&&input!==null&&input.host==='127.0.0.1'&&String(input.port)===new URL(process.env.ZM_PLATFORM_MODEL_ORIGIN).port)return connect.apply(this,args);return deny()};
+net.Socket.prototype.connect=function(...args){const input=Array.isArray(args[0])?args[0][0]:args[0];if(process.env.WCZM_PLATFORM_MODEL_ORIGIN&&typeof input==='object'&&input!==null&&input.host==='127.0.0.1'&&String(input.port)===new URL(process.env.WCZM_PLATFORM_MODEL_ORIGIN).port)return connect.apply(this,args);return deny()};
 net.connect=net.createConnection=function(...args){return new net.Socket().connect(...args)};
 require('node:tls').connect=deny;
 const child=require('node:child_process');for(const key of ['spawn','spawnSync','exec','execSync','execFile','execFileSync'])child[key]=deny;
 const promises=require('node:fs/promises'),open=promises.open;
 promises.open=async(...args)=>{
  const file=await open(...args);
- if(String(args[0])===process.env.ZM_PLATFORM_RACE){fs.renameSync(args[0],args[0]+'.before-race');fs.writeFileSync(args[0],'private replacement bytes must not be read')}
- if(String(args[0])===process.env.ZM_PLATFORM_CANCEL){fs.writeFileSync(process.env.ZM_PLATFORM_CANCEL_MARKER,'injected');process.emit('SIGINT')}
+ if(String(args[0])===process.env.WCZM_PLATFORM_RACE){fs.renameSync(args[0],args[0]+'.before-race');fs.writeFileSync(args[0],'private replacement bytes must not be read')}
+ if(String(args[0])===process.env.WCZM_PLATFORM_CANCEL){fs.writeFileSync(process.env.WCZM_PLATFORM_CANCEL_MARKER,'injected');process.emit('SIGINT')}
  return file;
 };
 mod.syncBuiltinESMExports();
@@ -152,7 +152,7 @@ writeFileSync(invalidBatch, '{"requests":[{"id":"write","command":["meetings","s
 invoke(["batch", invalidBatch, "--json"], 2)
 invoke(["batch", "-", "--json"], 2, {}, Buffer.from([0xff]))
 invoke(["batch", "-", "--json"], 2, {}, " ".repeat(262145))
-assert.equal(existsSync(environment.ZM_CONFIG_DIR), false)
+assert.equal(existsSync(environment.WCZM_CONFIG_DIR), false)
 assert.equal(existsSync(environment.MESSAGING_STORE), false)
 const missingProfileArchive = join(sandbox, "missing-profile-archive")
 invoke(["recordings", "download", "example-occurrence", "--output-dir", missingProfileArchive, "--resume", "--json"], 2)
@@ -172,7 +172,7 @@ invoke(
   2,
 )
 assert.equal(existsSync(missingProfileArchive), false)
-environment.ZM_PROFILE = "invented-platform"
+environment.WCZM_PROFILE = "invented-platform"
 json("config", "set", "zoom.client_id", "example-public-client")
 const scheduleArchive = join(sandbox, "scheduled-archive")
 const schedulePreview = json(
@@ -220,7 +220,7 @@ for (const [path, flags] of [
 ])
   invoke([...path, "--output-dir", scheduleArchive, ...flags], 2)
 assert.equal(existsSync(scheduleArchive), false)
-assert.equal(existsSync(join(environment.ZM_CONFIG_DIR, "recording-schedules")), false)
+assert.equal(existsSync(join(environment.WCZM_CONFIG_DIR, "recording-schedules")), false)
 assert.equal(existsSync(join(environment.XDG_CONFIG_HOME, "systemd", "user")), false)
 const resumeHelper = fileURLToPath(new URL("./installed-recording-resume.mjs", import.meta.url))
 const recordingResume = []
@@ -373,7 +373,7 @@ try {
 }
 assert.equal(json("recordings", "archive", "transcript", archive).items[0].cues[0].text, "Original invented plan")
 assert.equal(json("search", "recordings", archive, "invented").items.length, 1)
-invoke(["recordings", "archive", "transcript", archive, "--json"], 2, { ZM_PLATFORM_RACE: asset })
+invoke(["recordings", "archive", "transcript", archive, "--json"], 2, { WCZM_PLATFORM_RACE: asset })
 assert.equal(readFileSync(asset, "utf8"), "private replacement bytes must not be read")
 renameSync(asset, `${asset}.replacement`)
 renameSync(`${asset}.before-race`, asset)
@@ -384,8 +384,8 @@ unlinkSync(asset)
 renameSync(`${asset}.original`, asset)
 const cancelMarker = join(sandbox, "cancel-injected")
 invoke(["recordings", "archive", "transcript", archive, "--json"], 130, {
-  ZM_PLATFORM_CANCEL: asset,
-  ZM_PLATFORM_CANCEL_MARKER: cancelMarker,
+  WCZM_PLATFORM_CANCEL: asset,
+  WCZM_PLATFORM_CANCEL_MARKER: cancelMarker,
 })
 assert.equal(existsSync(cancelMarker), true)
 // Actual installed append APIs: replay deduplication and correction history survive process boundaries.
@@ -428,14 +428,14 @@ assert.equal(
 )
 // Seed a distinct account, then name the initial profile again before the MCP process starts. Beside a profile, an
 // unknown one is refused on import, so the second is made explicitly first, as a login or its settings would.
-environment.ZM_PROFILE = "invented-foreign-platform"
+environment.WCZM_PROFILE = "invented-foreign-platform"
 invoke(["meetings", "import", folder, "--json"], 2)
 json("config", "set", "permissions", "{}")
 writeFileSync(vtt, original.replace("Original invented plan", "Foreign invented boundary"))
 json("meetings", "import", folder)
 const foreignMeetingId = String(json("meetings", "list", "--backend", "archive").items[0].id)
 assert.notEqual(foreignMeetingId, meetingId)
-environment.ZM_PROFILE = "invented-platform"
+environment.WCZM_PROFILE = "invented-platform"
 const { installedMeetingIntegration } = await import("./installed-meeting-integration.mjs")
 const meetingIntegration = await installedMeetingIntegration({
   root,
@@ -550,7 +550,7 @@ try {
     firstScope.items.some((meeting) => String(meeting.id) === foreignMeetingId),
     false,
   )
-  environment.ZM_PROFILE = "invented-foreign-platform"
+  environment.WCZM_PROFILE = "invented-foreign-platform"
   assert.ok(
     json("meetings", "list", "--backend", "archive").items.some((meeting) => String(meeting.id) === foreignMeetingId),
   )
@@ -573,7 +573,7 @@ try {
   await exited
 }
 assert.equal(existsSync(denied), false)
-environment.ZM_PROFILE = "invented-platform"
+environment.WCZM_PROFILE = "invented-platform"
 // A separate fixture process answers synchronous CLI children. Only its exact loopback endpoint
 // is allowed by the runtime guard; no credentials, real model, Zoom or internet are involved.
 const modelServer = join(root, "model-server.cjs")
@@ -585,13 +585,13 @@ const http=require('node:http'),fs=require('node:fs');
 const server=http.createServer((request,response)=>{
  if(request.method!=='POST'||request.url!=='/v1/embeddings'||request.headers.authorization){response.writeHead(400);response.end();return}
  let body='';request.setEncoding('utf8');request.on('data',part=>body+=part);
- request.on('end',()=>{const input=JSON.parse(body);fs.appendFileSync(process.env.ZM_PLATFORM_MODEL_REQUESTS,JSON.stringify(input)+'\\n');response.setHeader('content-type','application/json');response.end(JSON.stringify({data:input.input.map((text,index)=>({index,embedding:[1,0.5]}))}))});
+ request.on('end',()=>{const input=JSON.parse(body);fs.appendFileSync(process.env.WCZM_PLATFORM_MODEL_REQUESTS,JSON.stringify(input)+'\\n');response.setHeader('content-type','application/json');response.end(JSON.stringify({data:input.input.map((text,index)=>({index,embedding:[1,0.5]}))}))});
 });server.listen(0,'127.0.0.1',()=>process.stdout.write(String(server.address().port)+'\\n'));
 `,
 )
 const modelChild = spawn(process.execPath, [modelServer], {
   cwd: root,
-  env: { ...environment, ZM_PLATFORM_MODEL_REQUESTS: modelRequests },
+  env: { ...environment, WCZM_PLATFORM_MODEL_REQUESTS: modelRequests },
   stdio: ["ignore", "pipe", "pipe"],
 })
 const modelExited = new Promise((resolveExit, reject) => {
@@ -617,7 +617,7 @@ try {
   clearTimeout(modelTimer)
   const origin = `http://127.0.0.1:${port}`
   const modelOptions = ["--model", "invented-platform-model", "--base-url", `${origin}/v1`, "--dims", "2"]
-  const remoteEnvironment = { ZM_PLATFORM_MODEL_ORIGIN: origin }
+  const remoteEnvironment = { WCZM_PLATFORM_MODEL_ORIGIN: origin }
   const remoteJson = (...args) => answer(invoke(["--json", ...args], 0, remoteEnvironment).stdout)
   const requests = () =>
     existsSync(modelRequests)

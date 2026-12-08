@@ -1,6 +1,7 @@
 import { CliError } from "@wirecat/cli-base"
 import { constants, constantsSchema, oauthApp, oauthClientReport } from "@wirecat/cli-core"
 import * as v from "valibot"
+import { ZM } from "./identity.js"
 import { REDIRECT } from "./tokens.js"
 
 const schema = v.object({
@@ -11,11 +12,11 @@ const schema = v.object({
 export const ZOOM_CONSTANTS = new URL("../constants.json", import.meta.url)
 
 export const NO_ZOOM_APP =
-  "WireCat has no Zoom app yet; make your own (docs/zoom-app.md) and set zoom.client_id or ZM_ZOOM_CLIENT_ID"
+  "WireCat has no Zoom app yet; make your own (docs/zoom-app.md) and set zoom.client_id or WCZM_ZOOM_CLIENT_ID"
 
-export const SET_ZOOM_APP = "run zm config set zoom.client_id <Public Client ID> first, or set ZM_ZOOM_CLIENT_ID"
+export const SET_ZOOM_APP = "run zm config set zoom.client_id <Public Client ID> first, or set WCZM_ZOOM_CLIENT_ID"
 
-/** The Zoom app a sign-in uses (WC-SECR-25): `--client-id`, `ZM_ZOOM_CLIENT_ID`, `zoom.client_id`, the constants. */
+/** The Zoom app a sign-in uses (WC-SECR-25): `--client-id`, `WCZM_ZOOM_CLIENT_ID`, `zoom.client_id`, the constants. */
 export const zoomApp = (options: {
   env: NodeJS.ProcessEnv
   configClientId?: string | null | undefined
@@ -23,7 +24,7 @@ export const zoomApp = (options: {
 }) =>
   oauthApp({
     provider: "zoom",
-    prefix: "ZM",
+    prefix: ZM.envPrefix,
     env: options.env,
     clientId: options.clientId,
     configClientId: options.configClientId ?? undefined,

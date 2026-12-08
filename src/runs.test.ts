@@ -18,7 +18,7 @@ const setup = async () => {
   const directory = await mkdtemp(join(tmpdir(), "zm-test-runs-"))
   const stdout: string[] = []
   const requests: string[] = []
-  const env: NodeJS.ProcessEnv = { HOME: directory, ZM_STATE_DIR: join(directory, "state") }
+  const env: NodeJS.ProcessEnv = { HOME: directory, WCZM_STATE_DIR: join(directory, "state") }
   const deps: ProgramDeps = {
     configPath: join(directory, "config.json"),
     env,

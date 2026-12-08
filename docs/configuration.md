@@ -29,7 +29,7 @@ files folder and the time zone are not written: unset, they mean "none yet" and 
 
 | Key | Meaning |
 |---|---|
-| `zoom.client_id` | Public Client ID of the [existing or new app](zoom-app.md); unset by default. API login needs it, `ZM_ZOOM_CLIENT_ID` or `--client-id` ([which app](#which-zoom-app-zm-uses)) |
+| `zoom.client_id` | Public Client ID of the [existing or new app](zoom-app.md); unset by default. API login needs it, `WCZM_ZOOM_CLIENT_ID` or `--client-id` ([which app](#which-zoom-app-zm-uses)) |
 | `source` | Where `meetings sync` and `watch` read from: `api` (default) or `files` |
 | `files.folder` | Transcript folder for a sync or watch from files; unset by default |
 | `context.sources` | JSON array of explicitly selected message, mail or document accounts for this profile; empty by default ([setup below](#select-communications-for-preparation)) |
@@ -54,7 +54,7 @@ names one:
 
 1. `zm <profile> session start --client-id <id>`. A successful sign-in saves the id as `zoom.client_id`, so later
    commands find the login it made;
-2. the `ZM_ZOOM_CLIENT_ID` environment variable;
+2. the `WCZM_ZOOM_CLIENT_ID` environment variable;
 3. the `zoom.client_id` setting;
 4. WireCat's app, which is not set.
 
@@ -97,7 +97,7 @@ actual path without checking the saved OAuth session.
 |---|---|
 | Linux and macOS | `~/.config/zoom-cli/config.json`, or the `zoom-cli` directory under `XDG_CONFIG_HOME` |
 | Windows | `%APPDATA%\zoom-cli\Config\config.json` |
-| Explicit override | `config.json` inside `ZM_CONFIG_DIR` |
+| Explicit override | `config.json` inside `WCZM_CONFIG_DIR` |
 
 zm keeps its folders under `zoom-cli`, the name `zm doctor` and the run log use; older versions used `zm`. The first
 run of a newer version moves what the old folders hold; anything already in the new folder stays, and so does its old copy.
@@ -129,7 +129,7 @@ and `meetings.cancel` are `ask`;
 a broader key the owner sets never loosens it, a key as deep does. `--yes` only answers `ask`: it never lifts
 `deny` or `readonly`. In a terminal, settings, login, help and the MCP server are never gated. A key that names no command, or
 a level that is not one of the four, is refused when set; one already saved stops every command until
-`zm <profile> config unset permissions.<key>` removes it. `ZM_READ_ONLY` applies on top of every level.
+`zm <profile> config unset permissions.<key>` removes it. `WCZM_READ_ONLY` applies on top of every level.
 
 Two write switches cap every profile, for you, scripts and agents alike. `zm config set writes off` stops zm's
 changes, `zm config set writes.all off` stops every WireCat tool's; neither needs a profile. Turning one on works only
@@ -157,10 +157,10 @@ log without a profile; an answer's `meta.run_id` is the id `runs show` takes.
 
 | Variable | Effect |
 |---|---|
-| `ZM_CONFIG_DIR` | overrides the configuration directory; such a run reads your sign-in but keeps its own changes to it apart ([security](security.md)) |
-| `ZM_STATE_DIR` | overrides the directory for recorded runs (`runs/`) |
-| `ZM_CACHE_DIR` | overrides the cache directory |
-| `ZM_READ_ONLY` | `1` refuses changes to Zoom, the login, settings and what you added, with exit 5; reads and syncs from Zoom still run ([security](security.md#what-agents-can-do)) |
+| `WCZM_CONFIG_DIR` | overrides the configuration directory; such a run reads your sign-in but keeps its own changes to it apart ([security](security.md)) |
+| `WCZM_STATE_DIR` | overrides the directory for recorded runs (`runs/`) |
+| `WCZM_CACHE_DIR` | overrides the cache directory |
+| `WCZM_READ_ONLY` | `1` refuses changes to Zoom, the login, settings and what you added, with exit 5; reads and syncs from Zoom still run ([security](security.md#what-agents-can-do)) |
 | `WIRECAT_STATE_DIR` | moves the WireCat folder every WireCat CLI shares: the database and the speech models |
 | `MESSAGING_STORE` | selects an explicit shared database path for import, sync, watch, meeting reads and MCP reads |
 | `OPENAI_API_KEY` | used by an explicitly selected OpenAI embedding endpoint ([topic search](topic-search.md)) |
