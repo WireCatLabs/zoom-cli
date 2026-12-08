@@ -7,18 +7,18 @@ settings:
 overrides:
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.18.2
-  '@wirecat/cli-core': 3.12.8-dev
+  '@wirecat/cli-core': 3.17.1-dev
 
 importers:
 
   .:
     dependencies:
       '@wirecat/cli-base':
-        specifier: 3.2.9
-        version: 3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+        specifier: 3.3.1
+        version: 3.3.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core':
-        specifier: 3.12.8-dev
-        version: 3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
+        specifier: 3.17.1-dev
+        version: 3.17.1-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -1060,8 +1060,8 @@ packages:
   '@wasm-audio-decoders/ogg-vorbis@0.1.20':
     resolution: {integrity: sha512-zaQPasU5usRjUDXtXOHYED5tfkR4QMXd+EH3Nrz1+4+M5pCsdD+s9YxJqb0oqnTyRu/KUujOmu5Z/m/NT47vwg==}
 
-  '@wirecat/cli-base@3.2.9':
-    resolution: {integrity: sha512-vVgWsfZxIFde8UVvbNzHStaQCDFZR2E7VlGv5cndjq++QWErqo7HSGeVVJb+A5ONf2SAwokLr/2MZzH1VAaqSg==}
+  '@wirecat/cli-base@3.3.1':
+    resolution: {integrity: sha512-xne8RUIvdLKunlmD0Ak3j9sJUFg3822iUh/OIEzAydusrvhqfaQ/uLdov9220396S0wu1IVFVb1rgmE4wYNcIw==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -1120,14 +1120,14 @@ packages:
   '@wirecat/cli-core-sqlite@1.2.0':
     resolution: {integrity: sha512-Xu8eeuvgjNMsGiJz5V29jmuMkxrEYZQ5gQnf8lHSnqrf/wHSGEhskPSrvT9J293orUM1YSqMsDo56CwYLN0xJg==}
 
-  '@wirecat/cli-core@3.12.8-dev':
-    resolution: {integrity: sha512-5NcbYUC+wpaKX7YD81vTDwrGqbLeZBLfw2U8HP6tbjoAkrOOIZfTorhqRLxnW9QS85SRMyDq3uuJua76WDy05Q==}
+  '@wirecat/cli-core@3.17.1-dev':
+    resolution: {integrity: sha512-OsdNa6o6qPreB6+7kzORK1vnI1bc/78uWgXXZxmWHPX6y5K0nz56u8w6RPh8+nwQIgWl84Rk4VNbyz0sjMzLpQ==}
     engines: {node: ^22.16.0 || >=24}
     hasBin: true
     peerDependencies:
       '@modelcontextprotocol/server': ^2.4.0
       '@napi-rs/canvas': '>=0.1.69 <2'
-      '@wirecat/cli-base': ^3.2.5
+      '@wirecat/cli-base': ^3.3.0
       commander: ^15.0.0
       liquidjs: ^10.30.0
       mysql2: ^3.24.6
@@ -2921,7 +2921,7 @@ snapshots:
       '@wasm-audio-decoders/common': 9.0.7
       codec-parser: 2.5.0
 
-  '@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
+  '@wirecat/cli-base@3.3.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       cli-table3: 0.6.5
@@ -2963,13 +2963,13 @@ snapshots:
       '@wirecat/cli-core-sqlite-linux-x64-musl': 1.2.0
       '@wirecat/cli-core-sqlite-win32-x64': 1.2.0
 
-  '@wirecat/cli-core@3.12.8-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
+  '@wirecat/cli-core@3.17.1-dev(@modelcontextprotocol/server@2.4.0)(@wirecat/cli-base@3.3.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5))(commander@15.0.0)(typescript@7.0.2)':
     dependencies:
       '@bomb.sh/tab': 0.0.22(commander@15.0.0)
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@7.0.2))
       '@wasm-audio-decoders/flac': 0.2.11
       '@wasm-audio-decoders/ogg-vorbis': 0.1.20
-      '@wirecat/cli-base': 3.2.9(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
+      '@wirecat/cli-base': 3.3.1(commander@15.0.0)(esbuild@0.28.2)(typescript@7.0.2)(vitest@5.0.5)
       '@wirecat/cli-core-sqlite': 1.2.0
       '@xmldom/xmldom': 0.9.12
       chardet: 2.2.0

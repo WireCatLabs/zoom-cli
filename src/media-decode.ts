@@ -48,7 +48,7 @@ export const wavFor = async (
       execFile(
         options.ffmpeg ?? "ffmpeg",
         args,
-        { signal: options.signal, maxBuffer: 1024 * 1024 },
+        { signal: options.signal, maxBuffer: 1024 * 1024, windowsHide: true },
         (error, _out, err) => {
           if (!error) return resolve()
           if ((error as NodeJS.ErrnoException).code === "ENOENT")
