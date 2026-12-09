@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.90.0 — 09.12.2026
+
+### Changed — may break callers
+
+- **`mcp add` installs a profile that may write without `--allow-writes`** (cli-core 3.20). It says on stderr how many
+  tools may write and how to turn writes off. `--allow-writes` is still accepted and does nothing.
+- **The Zoom app's main scopes now include the three that change meetings.** zm reads and writes by default, so
+  `zm app`, its `--json` answer and the [app guide](docs/zoom-app.md#permissions-to-change-meetings) list
+  `meeting:write:meeting`, `meeting:update:meeting` and `meeting:delete:meeting` with the scopes to sync meetings
+  (`required: true`), not among the optional ones. Before, an app made from the guide could not create, change or
+  cancel a meeting even when zm allowed it. To keep zm read only, run `zm config set writes off`, or leave the three
+  scopes out of the app. An app made before keeps working for reads, and a change it lacks a scope for still fails
+  with the missing scope's name.
+
+### Fixed
+
+- **Fewer "database is locked" waits in a store shared with other WireCat tools** (cli-core 3.20.3 and 3.20.4). Store
+  writes hold the write lock for less time, and on a slow disk the write-ahead log is synced outside the lock.
+- **`serve` no longer keeps one CPU core busy** (cli-core 3.19.2).
+- Built on @wirecat/cli-core 3.20.4 and @wirecat/cli-base 3.5.0 (were 3.19.0 and 3.4.0).
+
 ## 0.89.0 — 08.12.2026
 
 ### Changed — may break callers
