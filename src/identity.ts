@@ -42,7 +42,8 @@ export const DESKTOP: ManifestIdentity = {
   syncs: "meetings and transcripts",
   meetingsProvider: "zoom",
   signIn: {
-    gives: "Lets your agent find your Zoom meetings and read their transcripts and summaries.",
+    gives:
+      "Lets your agent find your Zoom meetings, read their transcripts and summaries, and create, change or cancel meetings.",
     asks: "Your browser opens Zoom to approve access. Zoom first needs an app of your own, made once in the Zoom App Marketplace.",
     methods: [
       { id: "browser", label: "Browser", words: ["{profile}", "session", "start", "--json", "--answer-stdin"] },

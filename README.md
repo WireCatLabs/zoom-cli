@@ -171,9 +171,11 @@ More: [usage][docs/usage.md] · [every command and option][docs/commands.md] · 
 
 `zm` reads your meetings through Zoom's official API using a **configured user-managed Zoom app**
 with Public Client OAuth. Reuse an existing app available to your user or create one. Enable Public
-Client OAuth, copy its Public Client ID, configure the redirect and add the required scopes manually.
-The optional starter manifest supplies neither scopes nor Public Client OAuth. Zoom may show a
-Client Secret, but `zm` does not use it. Recording archives and management need additional scopes.
+Client OAuth, copy its Public Client ID, configure the redirect and add the required scopes manually:
+the ones to read meetings and the ones to create, change and cancel them. To keep `zm` read only, run
+`zm config set writes off` or leave the three meeting change scopes out. The optional starter manifest supplies
+neither scopes nor Public Client OAuth. Zoom may show a Client Secret, but `zm` does not use it. Recording archives
+need additional scopes.
 Follow the [app setup guide][docs/zoom-app.md]; no credentials file is downloaded.
 
 `zm personal session start` opens Zoom's consent page. Zoom redirects to the static page

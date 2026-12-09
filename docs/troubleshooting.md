@@ -68,8 +68,9 @@ refreshing at once. Read them with `cat ~/.local/share/zoom-cli/runs/*/*/events.
 
 The error names the exact permission. The app owner adds it in **Scopes** and saves; then the user
 runs `zm personal session start` again. Check the granted scopes with `zm personal session status --json` and retry the failed
-read. Tokens already issued do not gain newly configured scopes. Archive, meeting details from Zoom,
-session checks with Zoom and meeting changes have [separate permissions](zoom-app.md#add-archive-or-management-access).
+read. Tokens already issued do not gain newly configured scopes. Meeting changes need
+[their own three scopes](zoom-app.md#permissions-to-change-meetings). Archive, meeting details from Zoom and session
+checks with Zoom have [separate permissions](zoom-app.md#add-archive-or-management-access).
 
 ## Configuration
 
