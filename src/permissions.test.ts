@@ -119,6 +119,33 @@ it("**zm config set writes off** stops zm's writes for every profile, and names 
   expect(await run(["meetings", "list", "--json"], capped.deps)).toBe(0)
 })
 
+it("only the owner turns zm's writes back on: an agent is refused, WireCat Desktop's own commands are not", async () => {
+  const capped = await setup({ "meetings.create": "allow" })
+  const shared = await mkdtemp(join(tmpdir(), "zm-test-setup-"))
+  capped.deps.env = { WIRECAT_CONFIG_DIR: shared }
+  expect(await run(["config", "set", "writes", "off", "--json"], capped.deps)).toBe(0)
+
+  capped.deps.env = { WIRECAT_CONFIG_DIR: shared, AI_AGENT: "claude-code", WIRECAT_CALLER: "desktop" }
+  expect(await run(["config", "set", "writes", "on", "--json"], capped.deps)).toBe(5)
+  expect(capped.error()).toMatchObject({ code: "permission_error", reason: "permission.owner-only" })
+  await run(["--json", "doctor"], capped.deps)
+  expect(JSON.parse(capped.stdout.at(-1) ?? "{}").item.writes).toMatchObject({
+    on: false,
+    tool: "off",
+    all: "on",
+    fix: "zm config set writes on",
+  })
+
+  // The words Desktop runs (wirecat-desktop src-tauri/src/writes.rs), with no terminal.
+  capped.deps.env = { WIRECAT_CONFIG_DIR: shared, WIRECAT_CALLER: "desktop" }
+  expect(await run(["config", "set", "--json", "writes", "on"], capped.deps)).toBe(0)
+  expect(await run(["config", "show", "--no-record", "--json"], capped.deps)).toBe(0)
+  expect(JSON.parse(capped.stdout.at(-1) ?? "{}").item.store_settings).toEqual([
+    expect.objectContaining({ setting: "writes", value: "on" }),
+    expect.objectContaining({ setting: "writes.all", value: "on" }),
+  ])
+})
+
 it("a built-in ask is not loosened by a broader allow, and is by a key as deep", async () => {
   expect(await run(create, (await setup({ meetings: "allow" })).deps)).toBe(7)
   const deep = await setup({ "meetings.create": "allow" })
