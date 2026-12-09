@@ -319,7 +319,7 @@ zm mcp config [options]
 
 ### `zm mcp add`
 
-add this profile's local MCP server to Codex, Claude Code or Hermes Agent
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent, and say how many of its tools may write
 
 **Changes local data.**
 
@@ -333,10 +333,10 @@ zm mcp add <client> [options]
 
 | Option | What it does |
 |---|---|
-| `--allow-writes` | acknowledge that this profile offers writing tools. |
+| `--allow-writes` | not needed any more: mcp add installs a profile that may write without it. |
 | `--permission <key=level>` | make a permission stricter for this server only, like meetings.cancel=deny; it never loosens the profile; repeat for more keys. |
 
-**Example:** `zm personal mcp add codex --allow-writes`
+**Example:** `zm personal mcp add codex`
 
 ### `zm mcp check`
 
