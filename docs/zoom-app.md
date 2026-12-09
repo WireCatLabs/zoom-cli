@@ -79,8 +79,8 @@ a different callback URL requires a code change, not a config setting. Zoom also
 redirects for eligible public clients, but that is not the redirect this tool sends.
 
 5. Open **Scopes → Add Scopes**, search each name in the table below, select the user-managed
-   scopes and save. Explain their use if Zoom asks for a scope description. Add recording or write
-   permissions only if you need those tasks.
+   scopes and save. Explain their use if Zoom asks for a scope description. Add the scopes to read
+   and to change meetings, and the others only for the features you use.
 6. Check **Local Test** for app installation/access and any account approval requirement. Zoom's
    **Add App Now** can authorize a development app, but return to the terminal and run `zm personal session start`
    to establish this tool's session. Other-account distribution has a separate Zoom review process.
@@ -122,6 +122,21 @@ or summary content may be absent. Zoom's plan, host settings and retention deter
 exist. For a schedule-only workflow, `meetings scheduled` needs just its list scope. Verifying a selected
 series with preparation also needs `meeting:read:meeting`, listed below.
 
+### Permissions to change meetings
+
+zm reads and writes by default, so add these three too. They let you and your agent create, change and cancel a
+meeting with [meeting management](meeting-management.md).
+
+| Scope | Use |
+|---|---|
+| `meeting:write:meeting` | Create a meeting in Zoom |
+| `meeting:update:meeting` | Update a meeting in Zoom |
+| `meeting:delete:meeting` | Cancel a meeting in Zoom |
+
+To keep zm read only, run `zm config set writes off`. It stops every change zm makes, for every profile, and only a
+terminal or WireCat Desktop turns it back on ([write switches](configuration.md#permissions)). Or leave these three
+scopes out of the app, and Zoom refuses every change.
+
 ## Add archive or management access
 
 The app owner adds the required scope in **Scopes**, saves it, then the user runs `zm personal session start` again.
@@ -136,9 +151,6 @@ with `zm personal session status --json`.
 | `meeting:read:meeting` | Show remote details and prepare a selected upcoming series with stored context |
 | `meeting:read:invitation` | Retrieve its invitation text |
 | `meeting:read:past_meeting` | Read a meeting that ran again from Zoom with `meetings show` |
-| `meeting:write:meeting` | Create a meeting in Zoom |
-| `meeting:update:meeting` | Update a meeting in Zoom |
-| `meeting:delete:meeting` | Cancel a meeting in Zoom |
 | `team_chat:read:list_contacts` | List your company and external contacts with `contacts list` |
 | `team_chat:read:contact` | Show one contact and their phone numbers with `contacts show` |
 | `agentic_search:read:search` | Search chat, docs and meetings live with `zm personal zoom search` |

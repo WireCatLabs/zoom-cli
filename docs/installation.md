@@ -95,7 +95,7 @@ Before login, check the same Development or Production environment as that publi
 | App type / management | General app / User-managed |
 | Use Public Client OAuth | On |
 | OAuth Redirect URL and OAuth Allow Lists | Both include exactly `https://wirecat.dev/zoom-callback` |
-| Scopes | All five [hosted-meeting read permissions](zoom-app.md#what-the-manifest-asks-for) for meeting sync |
+| Scopes | All five [hosted-meeting read permissions](zoom-app.md#what-the-manifest-asks-for) for meeting sync, and the three [to change meetings](zoom-app.md#permissions-to-change-meetings) |
 
 The [app guide](zoom-app.md) gives the Marketplace steps and explains adding recording permissions.
 Installing `zm` does not choose a shared app for you. A development app may be restricted to its

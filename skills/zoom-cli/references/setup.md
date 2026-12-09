@@ -9,7 +9,9 @@ The core rules in [SKILL.md](../SKILL.md) apply.
   With `--no-input` or in CI no browser opens, and the command still waits for the approval. The owner can also sign in from WireCat Desktop (Tools → Zoom → Manage).
 - Tokens stay in the keyring.
 - Missing scopes require changes to the Zoom app and a new login. `meetings show` from Zoom needs the optional
-  `meeting:read:past_meeting` scope.
+  `meeting:read:past_meeting` scope. Creating, changing and cancelling meetings need `meeting:write:meeting`,
+  `meeting:update:meeting` and `meeting:delete:meeting`, part of the app's main scopes. `zm config set writes off`
+  keeps zm read only.
 - `session status` is cached locally; `--check` verifies it remotely.
 
 ## The Zoom app and its client id

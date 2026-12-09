@@ -32,10 +32,18 @@ describe("what to enter when making the Zoom app", () => {
         named.add(scope as string)
     expect(ZOOM_APP_SCOPES.map((one) => one.scope).sort()).toEqual([...named].sort())
   })
-  it("prints a numbered checklist with the redirect and the scopes sync needs", () => {
+  it("prints a numbered checklist with the redirect, the scopes to sync and change meetings, and how to stay read only", () => {
     const text = zoomAppChecklist()
     expect(text).toMatch(/^1\. Open https:\/\/marketplace\.zoom\.us\/develop\/create/)
     expect(text).toContain("OAuth Redirect URL: https://wirecat.dev/zoom-callback")
-    expect(text).toContain("meeting:read:summary")
+    const main = text.split("\n").find((line) => line.startsWith("5. ")) ?? ""
+    for (const scope of [
+      "meeting:read:summary",
+      "meeting:write:meeting",
+      "meeting:update:meeting",
+      "meeting:delete:meeting",
+    ])
+      expect(main).toContain(scope)
+    expect(text).toContain("zm config set writes off")
   })
 })

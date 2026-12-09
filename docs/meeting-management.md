@@ -20,7 +20,8 @@ Create, update and cancel ask first: at a terminal zm asks y/N (default no); wit
 command stops with `confirmation_required` (exit 7) unless `--yes` applies it once. `--dry-run`
 previews the command and its permission without reaching Zoom, also when `--yes` is present. A profile whose
 [permissions](configuration.md#permissions) allow `meetings.create`, `meetings.update` or `meetings.cancel` applies
-without asking; `readonly` or `deny` refuses even with `--yes`.
+without asking; `readonly` or `deny` refuses even with `--yes`. These commands need the
+[three scopes to change meetings](zoom-app.md#permissions-to-change-meetings) in your Zoom app.
 
 ```sh
 zm personal meetings create --title "Example planning" --start-time 2026-10-20T10:00:00Z --duration-minutes 30 --json
