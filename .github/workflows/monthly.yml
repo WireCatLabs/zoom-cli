@@ -20,7 +20,7 @@ jobs:
       contents: read
       actions: read
       security-events: write
-    uses: WireCatLabs/cli-base/.github/workflows/release-checks.yml@32ebca3ddb987ceaf6c5d76073baad5dd3753503 # v0.99.0
+    uses: WireCatLabs/cli-base/.github/workflows/release-checks.yml@823ea1f624e0150d83c422d93d03ce486e36a348 # v3.5.0
     with:
       dependencies: true
       languages: '["actions","javascript-typescript"]'
