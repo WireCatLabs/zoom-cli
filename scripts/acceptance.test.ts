@@ -93,6 +93,8 @@ beforeAll(() => {
     execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", install, coreSource], {
       cwd: install,
       encoding: "utf8",
+      // The file list of cli-core 3.21.4 passed the default 1 MiB and failed its release with ENOBUFS.
+      maxBuffer: 64 * 1024 * 1024,
       timeout: 30000,
       env: npmEnvironment(),
     }),
