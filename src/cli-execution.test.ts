@@ -133,7 +133,7 @@ describe("command execution controls", () => {
       ["meetings", "sync"],
       ["meetings", "create", "--title", "Example", "--start-time", "2026-10-10T15:30:00Z", "--yes"],
     ])
-      expect([3, 5]).toContain(await run(["--offline", ...args], deps))
+      expect([3, 5], args.join(" ")).toContain(await run(["--offline", ...args], deps))
     expect(stdout).toEqual([])
   })
   it("waits for an in-flight store operation before closing after cancellation", async () => {
