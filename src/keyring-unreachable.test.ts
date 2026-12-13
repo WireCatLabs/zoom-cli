@@ -48,7 +48,10 @@ it("with no keyring and no sign-in file, session status, end and account remove 
     stderr.length = 0
     expect(await run(args, deps), args.join(" ")).not.toBe(0)
     expect(stdout, args.join(" ")).toEqual([])
-    expect(failure(stderr), args.join(" ")).toMatchObject({ reason: "keyring.unreachable" })
+    expect(failure(stderr), args.join(" ")).toMatchObject({
+      code: "provider_unavailable",
+      reason: "credentials.unreachable",
+    })
     expect(failure(stderr).message).toContain("log out and back in")
   }
   warnings.mockRestore()
