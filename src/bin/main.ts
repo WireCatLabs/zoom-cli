@@ -31,6 +31,7 @@ await startCli({
       { writeExportFile },
       { run },
       { lazyRunLog },
+      { followRecordingArchiveUnits },
       { createStoreConnector },
       { writeStream },
       { TOKEN_LOG_ALLOW },
@@ -43,6 +44,7 @@ await startCli({
       import("../output-file.js"),
       import("../program.js"),
       import("../run-log.js"),
+      import("../recording-schedule-systemd.js"),
       import("../store-connection.js"),
       import("../streaming.js"),
       import("@wirecat/cli-core"),
@@ -52,6 +54,17 @@ await startCli({
     moveLegacyFolders()
     const paths = zmPaths()
     const configPath = join(paths.config, "config.json")
+    // The bin, not this file: the installer's link on PATH leads to it, and that link outlives an upgrade.
+    const recordingScheduleTarget = {
+      runtime: process.execPath,
+      cliPath: fileURLToPath(new URL("zm.js", import.meta.url)),
+    }
+    for (const line of await followRecordingArchiveUnits({
+      ...recordingScheduleTarget,
+      env: entry.env,
+      configDir: paths.config,
+    }).catch(() => []))
+      process.stderr.write(`${line}\n`)
     const tokenRun = lazyRunLog({
       runsDir: runsDirFor(ZM, entry.env),
       command: "oauth token",
@@ -76,7 +89,7 @@ await startCli({
       })
       const code = await run(entry.args, {
         configPath,
-        recordingScheduleTarget: { runtime: process.execPath, cliPath: fileURLToPath(import.meta.url) },
+        recordingScheduleTarget,
         tokens,
         connectStore: createStoreConnector({ env: entry.env }),
         fetch: zoomFetch,

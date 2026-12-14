@@ -1,4 +1,3 @@
-import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { CliError } from "@wirecat/cli-base"
 import { readConfig, type ZoomConfig } from "./config.js"
@@ -11,7 +10,7 @@ import {
   type RecordingScheduleService,
 } from "./recording-schedule.js"
 import { fileRecordingScheduleStore } from "./recording-schedule-store.js"
-import { createSystemdRecordingArchiveScheduler } from "./recording-schedule-systemd.js"
+import { createSystemdRecordingArchiveScheduler, recordingArchiveUnitDirectory } from "./recording-schedule-systemd.js"
 import { ZoomRecordings } from "./recordings.js"
 import type { RemoteOptions } from "./remote-http.js"
 import { TokenManager } from "./tokens.js"
@@ -47,7 +46,8 @@ export const zoomRecordingSchedule = ({
         recordingSchedule = createRecordingScheduleService({
           store: fileRecordingScheduleStore(join(configDir, "recording-schedules")),
           backend: createSystemdRecordingArchiveScheduler({
-            unitDirectory: join(env.XDG_CONFIG_HOME ?? join(env.HOME ?? homedir(), ".config"), "systemd", "user"),
+            unitDirectory: recordingArchiveUnitDirectory(env),
+            env,
           }),
           recordings: (job) => {
             if (
