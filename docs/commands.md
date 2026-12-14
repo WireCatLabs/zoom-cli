@@ -1052,7 +1052,7 @@ the store file: where it is, its size, its schema against the one this tool spea
 zm store info
 ```
 
-**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: zm commands info store info
+**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 13 more; every field: zm commands info store info
 
 **Example:** `zm personal store info --json`
 
