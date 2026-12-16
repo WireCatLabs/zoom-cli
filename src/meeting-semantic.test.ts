@@ -4,6 +4,8 @@ import { createMeetingSemanticCapabilities } from "./meeting-semantic.js"
 
 const fixture = () => {
   const vectors = {
+    // Spread, so the fixture fits both the pinned cli-core and one whose MeetingVectors has `anyEmbedded` (3.22.7).
+    ...{ anyEmbedded: vi.fn() },
     rebuild: vi.fn(async () => ({ transcripts: 1, chunks: 2, hasMore: true, nextTranscriptId: 20 })),
     chunksToEmbed: vi.fn(),
     nearest: vi.fn(),
