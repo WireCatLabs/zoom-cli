@@ -519,7 +519,7 @@
         "meetings",
         "transcribe"
       ],
-      "summary": "preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or wcat models speech), by your own service; --yes adds the transcript",
+      "summary": "preview a transcript of a recording, or add it with --yes",
       "effects": {
         "remote": "none",
         "local": "write"
@@ -692,7 +692,7 @@
         "models",
         "download"
       ],
-      "summary": "download and verify one speech or embedding model",
+      "summary": "download and verify one speech, embedding or reranker model",
       "effects": {
         "remote": "read",
         "local": "write"
