@@ -123,7 +123,9 @@ await startCli({
       failed = code !== 0
       return code
     } finally {
-      await tokenRun.finish(failed ? "failed" : "success").catch(() => {})
+      await tokenRun.finish(failed ? "failed" : "success").catch(() => {
+        // The run's own result is already decided; a lost log line must not change it.
+      })
     }
   },
   fail: (error, entry) => {

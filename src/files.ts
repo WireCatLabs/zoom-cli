@@ -10,7 +10,7 @@ import {
   parseVtt,
   type SourceMeeting,
 } from "@wirecat/cli-core"
-import { TRANSCRIPT_MAX_BYTES } from "./api.js"
+import { OVERLAP_MS, TRANSCRIPT_MAX_BYTES } from "./api.js"
 import { filesZone, type ZoomConfig } from "./config.js"
 
 export interface DownloadedFile {
@@ -329,6 +329,7 @@ export class FilesSource implements MeetingSource {
   readonly provider = "zoom"
   readonly transcriptFormat = "vtt"
   readonly name = "file"
+  readonly overlapMs = OVERLAP_MS
   constructor(
     private readonly filesData: DownloadedFile[],
     private readonly timezone = "UTC",

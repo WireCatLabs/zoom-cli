@@ -374,6 +374,13 @@ describe("API source", () => {
       { sentAt: "2026-10-20T09:01:30.000Z", sender: "Alice Example", text: "See https://example.com/plan" },
     ])
     expect(await new ZoomApiSource(tokens, recorded([{ ...chatFile, file_type: "MP4" }])).chat("example")).toBeNull()
+    const later = { ...chatFile, recording_start: "2026-10-20T10:00:00Z" }
+    const both = await new ZoomApiSource(tokens, recorded([later, chatFile])).chat("example")
+    expect(both?.map(({ sentAt }) => sentAt)).toEqual(["2026-10-20T09:01:30.000Z", "2026-10-20T10:00:30.000Z"])
+    const processing = { ...later, status: "processing", download_url: undefined }
+    await expect(new ZoomApiSource(tokens, recorded([chatFile, processing])).chat("example")).rejects.toThrow(
+      /not finished this chat yet/,
+    )
     expect(await new ZoomApiSource(tokens, async () => response({ code: 3301 }, 404)).chat("example")).toBeNull()
   })
 })

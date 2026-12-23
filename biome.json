@@ -16,6 +16,20 @@
       "!contracts/wirecat.json"
     ]
   },
+  "plugins": [
+    {
+      "path": "./node_modules/@wirecat/cli-base/config/lint/no-chunk-to-string.grit",
+      "includes": ["src/**", "!**/*.test.ts", "!src/testing/**"]
+    },
+    {
+      "path": "./node_modules/@wirecat/cli-base/config/lint/no-silent-catch.grit",
+      "includes": ["src/**", "!**/*.test.ts", "!src/testing/**"]
+    },
+    {
+      "path": "./node_modules/@wirecat/cli-base/config/lint/no-command-write-file.grit",
+      "includes": ["src/**", "!**/*.test.ts", "!src/testing/**"]
+    }
+  ],
   "linter": {
     "rules": {
       "style": {

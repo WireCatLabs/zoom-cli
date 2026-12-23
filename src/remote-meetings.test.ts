@@ -125,14 +125,24 @@ it("applies typed changes once and never retries management requests", async () 
   })
   await expect(failed.create({ topic: "Example", type: 1 }, { apply: true })).rejects.toThrow(/verify remote state/)
   expect(calls).toBe(1)
-  calls = 0
-  await expect(
-    source(async () => {
-      calls++
-      return response({ message: "Private example" }, 503)
-    }).create({ topic: "Example", type: 1 }, { apply: true }),
-  ).rejects.toThrow(/HTTP 503/)
-  expect(calls).toBe(1)
+})
+it.each([500, 502, 503, 504])("a change Zoom answers with HTTP %i is an unknown outcome, sent once", async (status) => {
+  let calls = 0
+  const meetings = source(async () => {
+    calls++
+    return response({ message: "Private example" }, status)
+  })
+  const unknown = { code: "outcome_unknown", message: expect.stringContaining(`HTTP ${status}`) }
+  await expect(meetings.create({ topic: "Example", type: 1 }, { apply: true })).rejects.toMatchObject(unknown)
+  await expect(meetings.update("123456", { topic: "Example" }, { apply: true })).rejects.toMatchObject(unknown)
+  await expect(meetings.cancel("123456", { apply: true })).rejects.toMatchObject(unknown)
+  expect(calls).toBe(3)
+})
+it("a change Zoom refuses is a refusal, not an unknown outcome", async () => {
+  const refused = source(async () => response({ code: 300, message: "Private example" }, 400))
+  await expect(refused.create({ topic: "Example", type: 1 }, { apply: true })).rejects.toMatchObject({
+    code: "validation_error",
+  })
 })
 it("rejects unsupported, empty and malformed mutation data before network access", () => {
   const meetings = source(async () => {

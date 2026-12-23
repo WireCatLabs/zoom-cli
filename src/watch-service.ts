@@ -6,6 +6,7 @@ import { checkCancelled, type ZoneAssumptions } from "./errors.js"
 import { importFile, readDownloadedFiles, validateDownloadedFiles } from "./files.js"
 import type { ProgramDeps } from "./program.js"
 import {
+  indexSaved,
   type StoreConnection,
   type StoreConnectRequest,
   storeUnavailable,
@@ -86,6 +87,7 @@ export const createWatchService = ({
       if (!config) throw new CliError("configuration_error", "watch configuration is unavailable")
       let cycle: StoreConnection | undefined
       let failure: unknown
+      let sourceFailure: CliError | undefined
       let result: Awaited<ReturnType<typeof importFiles>> | undefined
       try {
         if (!deps.store) cycle = await openStore("ingestion")
@@ -117,7 +119,6 @@ export const createWatchService = ({
               },
               zones,
             )
-          let sourceFailure: CliError | undefined
           const source = new Proxy(original, {
             get(target, key, receiver) {
               const method = Reflect.get(target, key, receiver)
@@ -163,12 +164,13 @@ export const createWatchService = ({
           if (cursorAdvanced) watchSince = undefined
         }
       } catch (error) {
-        failure = error
+        // After an uncertain sign-in the pull may still fail on a cancelled store write; the uncertain result comes first.
+        failure = sourceFailure ?? error
       } finally {
         if (cycle) {
           try {
             // A store's close indexes for 1 s only: what a cycle saved would wait unsearchable for later cycles.
-            await cycle.upkeep?.(() => operation.aborted).catch(() => undefined)
+            await indexSaved(cycle, () => operation.aborted)
             await cycle.close()
           } catch {
             failure ??= new CliError("configuration_error", "could not close the shared meeting store")

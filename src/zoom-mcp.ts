@@ -114,7 +114,9 @@ const toolError = (text: string | undefined): CliError => {
   try {
     const value = JSON.parse(text?.replace(/^[^{]*/, "") ?? "")
     if (record(value)) body = value
-  } catch {}
+  } catch {
+    // Not JSON: the text itself becomes the message below.
+  }
   const reason = typeof body.error_message === "string" ? body.error_message : (text ?? "").slice(0, 200)
   const status = typeof body.status_code === "number" ? body.status_code : null
   return new CliError(

@@ -8,7 +8,7 @@ import {
   syncRecordingArchive as syncArchive,
 } from "@wirecat/cli-core"
 import { checkCancelled } from "./errors.js"
-import { validateDownloadOptions } from "./recording-archive.js"
+import { ArchiveChanged, validateDownloadOptions } from "./recording-archive.js"
 import { fileRecordingSyncCheckpointStore } from "./recording-sync-store.js"
 import type { ArchiveReport, DownloadOptions, RecordingMeeting, ZoomRecordings } from "./recordings.js"
 import { operationSignal } from "./remote-http.js"
@@ -60,6 +60,7 @@ export async function* syncRecordingArchive(
           options.checkpointPath ?? join(options.destination, ".zoom-archive-sync.json"),
         ))
       : undefined
+    const changed: string[] = []
     const receipts = syncArchive(catalog, {
       scope: { provider: "zoom", account },
       from: options.from,
@@ -73,13 +74,19 @@ export async function* syncRecordingArchive(
         ? {}
         : { checkpoint: { store: checkpointStore, jobId: "recording-archive", configKey } }),
       archive: async (occurrence, activeSignal) => {
-        const { uuid, ...archive } = await recordings.download(occurrence.externalId, {
-          destination: options.destination,
-          signal: activeSignal,
-          ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
-          resume,
-          account,
-        })
+        const { uuid, ...archive } = await recordings
+          .download(occurrence.externalId, {
+            destination: options.destination,
+            signal: activeSignal,
+            ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+            resume,
+            account,
+          })
+          .catch((error) => {
+            if (!(error instanceof ArchiveChanged)) throw error
+            changed.push(occurrence.externalId)
+            return error.report
+          })
         return { ...archive, externalId: uuid }
       },
     })
@@ -92,6 +99,15 @@ export async function* syncRecordingArchive(
         ...(resume ? { availability: receipt.availability, checkpointRevision: receipt.checkpointRevision } : {}),
       }
     }
+    if (changed.length > 0)
+      throw new CliError(
+        "validation_error",
+        `${changed.length} archived ${changed.length === 1 ? "meeting has" : "meetings have"} a recording file that ` +
+          `changed at Zoom, or was changed or removed here: ${changed.slice(0, 5).join(", ")}` +
+          `${changed.length > 5 ? ", …" : ""}. The other recordings are saved; ` +
+          "download these meetings to a new archive destination",
+        { occurrences: changed },
+      )
   } catch (error) {
     if (error instanceof RecordingSyncError && error.code === "cancelled") checkCancelled(signal)
     throw error

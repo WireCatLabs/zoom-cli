@@ -73,6 +73,7 @@ export const addLocalTranscriptionCommands = (
   if (!meetings) throw new CliError("configuration_error", "meeting command group is unavailable")
   annotate(
     processesElsewhere(runsLong(meetings.command("transcribe")))
+      .summary("preview a transcript of a recording, or add it with --yes")
       .description(
         "preview transcribing a recording, on this machine or, with transcribe_engine openai (the profile's or " +
           "wcat models speech), by your own service; --yes adds the transcript",

@@ -196,6 +196,12 @@ export class ZoomRemote {
         `Zoom scope ${scope} is missing; add it to the app and run zm <profile> session start again`,
       )
     if (response.status === 404 && missingCode !== undefined && body.code === missingCode) return null
+    if (method !== "GET" && response.status >= 500)
+      throw new CliError(
+        "outcome_unknown",
+        `Zoom failed while it handled the change (HTTP ${response.status}); verify remote state before retrying`,
+        { status: response.status },
+      )
     if (!response.ok || (typeof body.code === "number" && body.code !== 0))
       throw new CliError(
         body.code === 200 ? "permission_error" : statusToCode(response.status),

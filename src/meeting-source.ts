@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import type { MeetingSource } from "@wirecat/cli-core"
-import { ZOOM_FINDS, ZoomApiSource } from "./api.js"
+import { OVERLAP_MS, ZOOM_FINDS, ZoomApiSource } from "./api.js"
 import { filesZone, type ZoomConfig } from "./config.js"
 import type { ZoneAssumptions } from "./errors.js"
 import { FilesSource, readDownloadedFiles } from "./files.js"
@@ -50,6 +50,9 @@ export const configuredMeetingSource = ({
     },
     get transcriptFormat() {
       return deps.source ? deps.source.transcriptFormat : "vtt"
+    },
+    get overlapMs() {
+      return deps.source ? deps.source.overlapMs : OVERLAP_MS
     },
     async meetings(since) {
       return (await getSource()).meetings(since)

@@ -58,12 +58,14 @@ zm personal meetings transcript 1 --json
 ```
 
 Use an ID from the list in place of `1`. `zm personal meetings sync` retrieves hosted occurrences with available participants,
-transcripts and AI summaries. It does not create missing transcripts. Check Zoom's
+transcripts and AI summaries. Zoom's list holds scheduled meetings of the last six months: an instant meeting or an
+older one is not in it. Sync does not create missing transcripts. Check Zoom's
 [generation and retention settings](zoom-app.md#before-your-first-zm-meetings-sync) if the text is absent.
 
 Use `meetings sync --lookback-days 7` to revisit the last seven days, or an older explicit
-`meetings sync --since-time 2026-10-01` for earlier occurrences whose transcript appeared later. The cursor alone
-does not guarantee that late transcripts are revisited. Run one sync at a time for the same account, so two
+`meetings sync --since-time 2026-10-01` for earlier occurrences whose transcript appeared later. Each sync also reads the
+two days before its cursor again, because Zoom lists a meeting only after it has ended; a transcript that comes later
+than that needs one of the two options. Run one sync at a time for the same account, so two
 syncs do not create the same events. A failed occurrence leaves the cursor unchanged so the next sync can retry it.
 
 ## Downloaded transcripts
@@ -117,7 +119,8 @@ importing a partial folder.
 
 For repeated API ingestion, use `zm personal watch api --lookback-days 7 --jsonl`. `zm personal watch files [folder]` watches
 a transcript folder, `files.folder` when none is given. With neither, the configured source applies.
-API watching accepts `--since-time` and revisits zero through 31 days, and requires online access.
+API watching accepts `--since-time` and `--lookback-days` (zero through 31; two days are always read again), and requires
+online access.
 `--since-time` sets the initial lower bound; after a successful cursor write, later cycles use the cursor
 with the selected overlap. Failed cycles retain the initial bound until a cursor write succeeds.
 The overlap also subtracts from the initial `--since-time` bound.
@@ -169,7 +172,7 @@ zm personal recordings download --since-time 2026-01-01 --until-time 2026-10-10 
 A date-range download accepts explicit ordered dates spanning at most ten calendar years. It splits them into monthly
 requests, deduplicates occurrence UUIDs and downloads serially. Each JSONL item record describes one
 completed occurrence; earlier receipts and completed files remain if a later request fails. Repeat the
-same range or an overlapping recent range to discover new assets. With a selected local profile,
+same range to go on from where a run stopped. With a selected local profile,
 the download saves durable progress and retains pending recordings. Use `--recheck-since-time YYYY-MM-DD` to
 rediscover recent dates for late or changed assets, and `--checkpoint` to select its checkpoint file.
 `--max-pages` and `--max-entries` bound discovery. Use `--jsonl` to stream completed receipts, or `--json` for a bounded list returned after the whole range finishes.
@@ -192,6 +195,7 @@ Each occurrence has a manifest containing metadata, file sizes and SHA-256 check
 download URLs and OAuth tokens are excluded. Repeating a download verifies existing manifest files
 and skips matching assets; a file whose size and modification time are unchanged since it was last
 verified (`.zoom-verified.json`) is not hashed again. `recordings archive check` always hashes every file. Existing files are never overwritten; a mismatch requires a new destination.
+A date range goes on past such a meeting, saves the rest and then ends with an error that names it.
 Downloads and syncs act for the profile named first (`zm personal recordings …`); the
 archive belongs to its account. Interrupted downloads retain verified partial bytes and resume only
 when a strong validator and the returned range agree. Changed representations restart safely.

@@ -3,6 +3,7 @@ import { annotate } from "@wirecat/cli-base/commands"
 import { type Body, FETCH, itemOf, type RunReport, type WatchSleep, watchMeetingIngestion } from "@wirecat/cli-core"
 import { Argument, type Command } from "commander"
 import { duration } from "./execution.js"
+import { failedBody } from "./sync-answer.js"
 
 export type WatchTarget = "api" | "files"
 export interface WatchFlags {
@@ -68,7 +69,9 @@ export const addWatchCommand = (program: Command, deps: WatchCommandDeps): void 
         intervalMs: plan.intervalMs,
         sleep: deps.sleep,
       }))
-        await deps.receipt(itemOf(report))
+        await deps.receipt(
+          report.failed ? failedBody(itemOf(report), plan.source === "api" ? "zoom" : "files") : itemOf(report),
+        )
     })
   annotate(command, {
     origin: "handwritten",

@@ -577,7 +577,7 @@ zm meetings sync [options]
 | `--query <query>` | store what `meetings list <query>` finds on the service and shows unstored; the sync's position stays. |
 | `--meeting <id>` | store one meeting as `meetings show` reads it, with its people, transcript, documents and files: its number, ref or the service's id. |
 
-**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, timezone; every field: zm commands info meetings sync
+**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, failed, timezone, stopped, and 1 more; every field: zm commands info meetings sync
 
 **Example:** `zm personal meetings sync --dry-run --json`
 
@@ -595,7 +595,7 @@ zm meetings import <folder>
 |---|---|---|
 | `folder` | required | folder of transcripts downloaded from the provider. |
 
-**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, timezone; every field: zm commands info meetings import
+**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, failed, timezone, stopped, and 1 more; every field: zm commands info meetings import
 
 **Example:** `zm personal meetings import ./downloaded-transcripts --json`
 
@@ -986,7 +986,7 @@ zm meetings embeddings [options]
 | `--after-hash <hash>` | continue embedding after this passage. |
 | `--yes` | split transcripts and build their vectors; otherwise only preview. |
 
-**Returns:** meeting embedding — account_id, model, status, applied, scope, rebuild_required, saved, skipped, and 3 more; every field: zm commands info meetings embeddings
+**Returns:** meeting embedding — account_id, model, status, applied, scope, rebuild_required, saved, skipped, and 4 more; every field: zm commands info meetings embeddings
 
 **Example:** `zm personal meetings embeddings --model e5-small --json`
 
@@ -1115,7 +1115,7 @@ zm models list [query]
 
 ### `zm models download`
 
-download and verify one speech or embedding model
+download and verify one speech, embedding or reranker model
 
 **Changes local data.**
 
@@ -1181,7 +1181,7 @@ zm watch [target] [folder] [options]
 | `--lookback-days <days>` | API cursor overlap for late transcripts (0 through 31). |
 | `--pause <duration>` | delay after each completed receipt (1s through 24h). Default: `10000`. |
 
-**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, timezone; every field: zm commands info watch
+**Returns:** meeting ingestion — meetings, participants, transcript_rows, summaries, warnings, failed, timezone, stopped, and 1 more; every field: zm commands info watch
 
 **Example:** `zm personal watch files ./downloads --pause 10s --jsonl`, `zm personal watch api --lookback-days 2 --dry-run --jsonl`
 
@@ -1641,7 +1641,7 @@ zm search all <query> [options]
 | `--page <n>` | which page, starting at 1. |
 | `--exact` | request exact matching; unsupported meeting queries are reported as skipped. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: zm commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 29 more; every field: zm commands info search all
 
 **Example:** `zm personal search all "example plan" --json`
 
@@ -1704,7 +1704,7 @@ zm search recordings <directory> <query> [options]
 |---|---|
 | `--limit <n>` | how many hits, 1 through 1000 (default 100). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: zm commands info search recordings
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 29 more; every field: zm commands info search recordings
 
 **Example:** `zm personal search recordings ./zoom-archive "example plan" --limit 100 --offline --json`
 

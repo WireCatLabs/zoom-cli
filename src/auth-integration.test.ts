@@ -513,7 +513,7 @@ it("closes after source and rejected-save errors and sanitizes connector failure
   store.saveMeeting = async () => {
     throw new Error("example rejected save")
   }
-  expect(await run(["meetings", "import", "example-folder"], deps)).toBe(0)
+  expect(await run(["meetings", "import", "example-folder"], deps)).toBe(13)
   expect(readAnswer(stdout.at(-1) ?? "{}").warnings).toHaveLength(1)
   expect(closes).toBe(2)
   deps.connectStore = async () => {

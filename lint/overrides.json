@@ -68,5 +68,12 @@
     "reason": "Turns off a saved archive timer without deleting its files; the vocabulary has no verb for pausing a schedule.",
     "owner": "@WireCatLabs",
     "review_after": "2027-05-13"
+  },
+  {
+    "rule": "shared-rule",
+    "target": "no-own-settings",
+    "reason": "One place, src/zoom-session.ts, is no context built on its own: it hands cli-core's session command a resolver that requires a profile, and the rule cannot tell a wrapper from a call.",
+    "owner": "@WireCatLabs",
+    "review_after": "2027-03-23"
   }
 ]
