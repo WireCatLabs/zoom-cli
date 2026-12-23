@@ -80,6 +80,23 @@ it("a meeting that runs during one sync is kept by the next plain sync", async (
   expect(await stored()).toEqual(["example-instance"])
 })
 
+it("a transcript file added after a sync is kept by the next plain sync", async () => {
+  const { deps, clock, stored } = await setup()
+  setConfig(deps.configPath, "source", "files")
+  setConfig(deps.configPath, "files.folder", "example-folder")
+  const file = {
+    name: "GMT20261010-100000_Recording.transcript.vtt",
+    content: "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nAnna: hello\n",
+  }
+  deps.readFiles = async () => (clock.now < at("12:00") ? [] : [file])
+  clock.now = at("11:30")
+  expect(await run(["meetings", "sync", "--json"], deps)).toBe(0)
+  expect(await stored()).toEqual([])
+  clock.now = at("13:00")
+  expect(await run(["meetings", "sync", "--json"], deps)).toBe(0)
+  expect(await stored()).toHaveLength(1)
+})
+
 it("a sync from before Zoom's six months says that older meetings are missing", async () => {
   const { deps, clock } = await setup()
   const output: string[] = []

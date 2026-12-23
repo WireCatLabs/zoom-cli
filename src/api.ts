@@ -59,8 +59,11 @@ const requiredString = (value: unknown): string => {
 const PAST_MEETING = "meeting:read:past_meeting"
 
 const DAY = 86_400_000
-/** Zoom lists a meeting only once it has ended, under its start, so a sync during the call moves the cursor past it. */
-export const ZOOM_OVERLAP_MS = 2 * DAY
+/**
+ * Zoom lists a meeting only once it has ended, and its file is downloaded later still, both under the meeting's start,
+ * so a sync before that moves the cursor past it.
+ */
+export const OVERLAP_MS = 2 * DAY
 // Zoom recommends a month or less for past instances, lists 6 months of past meetings, and takes 300 per page.
 const FIND_SPAN = 30 * DAY
 export const FIND_REACH = 183 * DAY
@@ -104,7 +107,7 @@ export class ZoomApiSource implements MeetingSource {
   readonly provider = "zoom"
   readonly transcriptFormat = "vtt"
   readonly name = "api"
-  readonly overlapMs = ZOOM_OVERLAP_MS
+  readonly overlapMs = OVERLAP_MS
   private readonly remote: ZoomRemote
   constructor(
     private readonly tokens: TokenManager,
