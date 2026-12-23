@@ -63,7 +63,7 @@ const DAY = 86_400_000
 export const ZOOM_OVERLAP_MS = 2 * DAY
 // Zoom recommends a month or less for past instances, lists 6 months of past meetings, and takes 300 per page.
 const FIND_SPAN = 30 * DAY
-const FIND_REACH = 183 * DAY
+export const FIND_REACH = 183 * DAY
 const FIND_PAGE = 300
 const FIND_SERIES = 20
 interface FindCursor {

@@ -80,6 +80,28 @@ it("a meeting that runs during one sync is kept by the next plain sync", async (
   expect(await stored()).toEqual(["example-instance"])
 })
 
+it("a sync from before Zoom's six months says that older meetings are missing", async () => {
+  const { deps, clock } = await setup()
+  const output: string[] = []
+  deps.data = (text) => output.push(text)
+  clock.now = at("12:00")
+  const sync = async (since: string) => {
+    expect(await run(["meetings", "sync", "--since-time", since, "--json"], deps)).toBe(0)
+    return JSON.parse(output.pop() ?? "{}")
+  }
+  expect(await sync("2026-01-01")).toMatchObject({
+    missing: [{ field: "meetings", why: expect.stringContaining("six months") }],
+    meta: { complete: false },
+  })
+  const recent = await sync("2026-08-01")
+  expect(recent).not.toHaveProperty("missing")
+  expect(recent.meta.complete).toBe(true)
+  deps.readFiles = async () => []
+  setConfig(deps.configPath, "source", "files")
+  setConfig(deps.configPath, "files.folder", "example-folder")
+  expect(await sync("2026-01-01")).not.toHaveProperty("missing")
+})
+
 it("a watch with cycles before, during and after a meeting keeps it", async () => {
   const { deps, clock, controller, stored } = await setup()
   deps.sleep = async () => {

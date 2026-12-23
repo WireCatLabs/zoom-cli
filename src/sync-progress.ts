@@ -10,7 +10,7 @@ export const meetingProgress = (profile: string, env: NodeJS.ProcessEnv, now: ()
       saveCheckpoint(
         path,
         {
-          cursor: { complete: report.warnings.length === 0 },
+          cursor: { complete: report.warnings.length === 0 && report.stopped === undefined },
           done: report.meetings,
         },
         new Date(now()),

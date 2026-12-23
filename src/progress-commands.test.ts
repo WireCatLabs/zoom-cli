@@ -48,6 +48,10 @@ it("meeting status retains unknown totals and reports an unfinished or completed
     state: "complete",
     cursor_age_ms: 0,
   })
+  const stopped = { meetings: 3, participants: 5, transcriptRows: 12, summaries: 1, warnings: [], remaining: 5 }
+  progress.complete({ ...stopped, stopped: "deadline" })
+  expect(await run(["meetings", "status", "--json"], f.deps)).toBe(0)
+  expect(readAnswer(f.output.pop() ?? "{}")).toMatchObject({ done: 3, state: "partial" })
   progress.begin()
   expect(await run(["meetings", "status", "--json"], f.deps)).toBe(0)
   expect(readAnswer(f.output.pop() ?? "{}")).toMatchObject({ done: 0, state: "partial" })

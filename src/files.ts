@@ -329,6 +329,7 @@ export class FilesSource implements MeetingSource {
   readonly provider = "zoom"
   readonly transcriptFormat = "vtt"
   readonly name = "file"
+  readonly overlapMs = 0
   constructor(
     private readonly filesData: DownloadedFile[],
     private readonly timezone = "UTC",

@@ -71,6 +71,7 @@ import {
   unavailableStore,
 } from "./store-connection.js"
 import { emitReceipt } from "./streaming.js"
+import { syncBody } from "./sync-answer.js"
 import { meetingProgress } from "./sync-progress.js"
 import type { TokenManager } from "./tokens.js"
 import { addWatchCommand } from "./watch-commands.js"
@@ -316,7 +317,8 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
       () => profileAccountKey(profile()),
     ),
     askFirst: (command) => askBeforeWrite(command, { profile: named, config: getConfig, confirm: ask() }),
-    write: (value, _format, command) => output(meetingAnswerBody(command, value)),
+    write: (value, _format, command) =>
+      output(syncBody(command, meetingAnswerBody(command, value), { api: source.name === "api", now: deps.now?.() })),
     // inCommandRun would open a second run beside zm's own commandRuns, so a sync would be kept twice.
     inRun: (_command, body) => body(),
     budgetOf: runBudgetOf,

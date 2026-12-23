@@ -58,7 +58,8 @@ zm personal meetings transcript 1 --json
 ```
 
 Use an ID from the list in place of `1`. `zm personal meetings sync` retrieves hosted occurrences with available participants,
-transcripts and AI summaries. It does not create missing transcripts. Check Zoom's
+transcripts and AI summaries. Zoom's list holds scheduled meetings of the last six months: an instant meeting or an
+older one is not in it. Sync does not create missing transcripts. Check Zoom's
 [generation and retention settings](zoom-app.md#before-your-first-zm-meetings-sync) if the text is absent.
 
 Use `meetings sync --lookback-days 7` to revisit the last seven days, or an older explicit
