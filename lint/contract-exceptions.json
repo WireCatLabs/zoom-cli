@@ -1,0 +1,6 @@
+[
+  {
+    "contract": "eventStoreContract",
+    "reason": "zm keeps no calendar events; the event store is cli-core's, tested there."
+  }
+]
