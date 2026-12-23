@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from "node:fs/promises"
+import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { RecordingCatalog } from "@wirecat/cli-core"
@@ -408,6 +408,73 @@ it("bounds local manifest reads and verification hashes to one open handle", asy
   } finally {
     handles.tracking = false
   }
+})
+it("archives the meetings after one whose archived file changed, then names it in the error", async () => {
+  const destination = await mkdtemp(join(tmpdir(), "zm-test-sync-changed-"))
+  const sizes: Record<string, number> = { "example-first": 6 }
+  const recordings = new ZoomRecordings(
+    {
+      tokens: async () => ({
+        accessToken: "example-access",
+        refreshToken: "example-refresh",
+        expiresAt: Number.MAX_SAFE_INTEGER,
+        scopes: ["cloud_recording:read:list_user_recordings", "cloud_recording:read:list_recording_files"],
+      }),
+    },
+    async (input) => {
+      const path = new URL(String(input)).pathname
+      const row = (uuid: string) => ({
+        id: 123456,
+        uuid,
+        topic: "Example planning",
+        start_time: "2026-01-20T10:00:00Z",
+        recording_files: [
+          {
+            id: `${uuid}-file`,
+            file_type: "CHAT",
+            file_extension: "TXT",
+            file_size: sizes[uuid],
+            status: "completed",
+            download_url: `https://zoom.us/${uuid}`,
+          },
+        ],
+      })
+      if (path.endsWith("/users/me/recordings")) return Response.json({ meetings: Object.keys(sizes).map(row) })
+      if (path.endsWith("/recordings")) return Response.json(row(path.split("/").at(-2) ?? ""))
+      return new Response("x".repeat(sizes[path.slice(1)] ?? 0))
+    },
+    { sleep: async () => {} },
+  )
+  const receipts: ArchiveSyncReceipt[] = []
+  const sync = async () => {
+    receipts.length = 0
+    const range = { ...options, from: "2026-01-01", to: "2026-01-31", recheckFrom: "2026-01-01", destination }
+    for await (const receipt of syncRecordingArchive(recordings, { ...range, resume: true })) receipts.push(receipt)
+  }
+  const saved = () => receipts.map(({ meeting, archive }) => [meeting.uuid, archive.downloaded.length])
+  const changed = {
+    code: "validation_error",
+    message: expect.stringContaining("example-first"),
+    details: { occurrences: ["example-first"] },
+  }
+  await sync()
+  expect(saved()).toEqual([["example-first", 1]])
+  const file = receipts[0]?.archive.downloaded[0]?.path ?? "missing"
+  sizes["example-first"] = 7
+  sizes["example-next"] = 5
+  await expect(sync()).rejects.toMatchObject(changed)
+  expect(saved()).toEqual([
+    ["example-first", 0],
+    ["example-next", 1],
+  ])
+  sizes["example-first"] = 6
+  await rm(join(destination, file))
+  sizes["example-next-week"] = 4
+  await expect(sync()).rejects.toMatchObject(changed)
+  expect(saved()).toEqual([
+    ["example-first", 0],
+    ["example-next-week", 1],
+  ])
 })
 it("resumes verified archive acknowledgements with an explicit account and durable native checkpoint", async () => {
   const destination = await mkdtemp(join(tmpdir(), "zm-test-sync-resume-"))

@@ -485,13 +485,21 @@ export class ZoomApiSource implements MeetingSource {
     if (![scope, `${scope}:admin`].some((grant) => granted.includes(grant))) return null
     const body = await this.request(`/meetings/${encodeUuid(id)}/recordings`, scope, 3301)
     if (!body || !Array.isArray(body.recording_files)) return null
-    const file = body.recording_files
-      .map(object)
-      .find((row) => row.file_type === "CHAT" && row.status === "completed" && string(row.download_url) !== null)
-    if (!file) return null
-    const start = this.time(file.recording_start ?? body.start_time, { zoneless: false })
-    if (start === null) throw new CliError("invalid_response", "Zoom chat file is missing its start time")
-    return parseZoomChat(await this.downloadText(requiredString(file.download_url), "chat"), start)
+    // A recording stopped and started again has a chat file for each part.
+    const files = body.recording_files.map(object).filter((row) => row.file_type === "CHAT")
+    if (files.some((file) => file.status === "processing"))
+      throw new CliError("provider_error", "Zoom has not finished this chat yet; a later sync reads it")
+    const parts: SourceChatLine[] = []
+    let read = false
+    for (const file of files) {
+      const url = string(file.download_url)
+      if (file.status !== "completed" || url === null) continue
+      const start = this.time(file.recording_start ?? body.start_time, { zoneless: false })
+      if (start === null) throw new CliError("invalid_response", "Zoom chat file is missing its start time")
+      for (const line of parseZoomChat(await this.downloadText(url, "chat"), start)) parts.push(line)
+      read = true
+    }
+    return read ? parts.toSorted((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt)) : null
   }
   async files() {
     return null

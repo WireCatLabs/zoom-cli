@@ -68,6 +68,12 @@ export interface ArchiveReport {
   skipped: ArchivedFile[]
   unavailable: RecordingAsset[]
 }
+/** Archived files that no longer match Zoom or the disk. Everything else of the meeting is in `report`, saved. */
+export class ArchiveChanged extends CliError {
+  constructor(readonly report: ArchiveReport) {
+    super("validation_error", "existing recording has changed; choose a new archive destination")
+  }
+}
 class DownloadFailure extends CliError {
   constructor(readonly response: Response) {
     super(statusToCode(response.status), `Recording download failed (HTTP ${response.status})`)
@@ -171,6 +177,7 @@ export const archiveRecording = async (
     const report: ArchiveReport = { uuid: meeting.uuid, manifestPath, downloaded: [], skipped: [], unavailable: [] }
     const verified = await readVerified(root)
     let verifiedChanged = false
+    let changed = false
     const remember = async (path: string, sha256: string) => {
       const stat = await lstat(join(root, path))
       verified.files[path] = { size: stat.size, mtimeMs: stat.mtimeMs, sha256 }
@@ -196,16 +203,22 @@ export const archiveRecording = async (
           seen.sha256 === existing.sha256
         const local = unchanged
           ? { size: seen.size, sha256: seen.sha256 }
-          : await fingerprint(join(root, existing.path), signal)
+          : await fingerprint(join(root, existing.path), signal).catch((error) => {
+              if (missing(error)) return undefined
+              throw error
+            })
         if (
+          local === undefined ||
           existing.path !== path ||
           existing.remoteSize !== asset.size ||
           existing.startedAt !== asset.startedAt ||
           existing.endedAt !== asset.endedAt ||
           existing.size !== local.size ||
           existing.sha256 !== local.sha256
-        )
-          throw new CliError("validation_error", "existing recording has changed; choose a new archive destination")
+        ) {
+          changed = true
+          continue
+        }
         if (!unchanged) await remember(existing.path, existing.sha256)
         report.skipped.push(existing)
         continue
@@ -307,6 +320,7 @@ export const archiveRecording = async (
     }
     if (!previous) await writeManifest(root, manifest)
     if (verifiedChanged) await writeVerified(root, verified)
+    if (changed) throw new ArchiveChanged(report)
     return report
   } catch (error) {
     checkCancelled(signal)

@@ -171,7 +171,7 @@ zm personal recordings download --since-time 2026-01-01 --until-time 2026-10-10 
 A date-range download accepts explicit ordered dates spanning at most ten calendar years. It splits them into monthly
 requests, deduplicates occurrence UUIDs and downloads serially. Each JSONL item record describes one
 completed occurrence; earlier receipts and completed files remain if a later request fails. Repeat the
-same range or an overlapping recent range to discover new assets. With a selected local profile,
+same range to go on from where a run stopped. With a selected local profile,
 the download saves durable progress and retains pending recordings. Use `--recheck-since-time YYYY-MM-DD` to
 rediscover recent dates for late or changed assets, and `--checkpoint` to select its checkpoint file.
 `--max-pages` and `--max-entries` bound discovery. Use `--jsonl` to stream completed receipts, or `--json` for a bounded list returned after the whole range finishes.
@@ -194,6 +194,7 @@ Each occurrence has a manifest containing metadata, file sizes and SHA-256 check
 download URLs and OAuth tokens are excluded. Repeating a download verifies existing manifest files
 and skips matching assets; a file whose size and modification time are unchanged since it was last
 verified (`.zoom-verified.json`) is not hashed again. `recordings archive check` always hashes every file. Existing files are never overwritten; a mismatch requires a new destination.
+A date range goes on past such a meeting, saves the rest and then ends with an error that names it.
 Downloads and syncs act for the profile named first (`zm personal recordings …`); the
 archive belongs to its account. Interrupted downloads retain verified partial bytes and resume only
 when a strong validator and the returned range agree. Changed representations restart safely.
