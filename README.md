@@ -219,8 +219,8 @@ zm personal meetings import ./downloaded-transcripts              # .vtt or zoom
 zm personal watch api --lookback-days 7 --jsonl                   # keep syncing in the foreground
 ```
 
-The cursor alone does not revisit transcripts that appear late, so use `--lookback-days` or an older
-`--since-time`. A failed occurrence leaves the cursor unchanged for the next sync. Imported files follow
+Each sync also reads the two days before its cursor again. For transcripts that appear later than that, use
+`--lookback-days` or an older `--since-time`. A failed occurrence leaves the cursor unchanged for the next sync. Imported files follow
 Zoom's own names (`GMT20250314-101500_Recording.transcript.vtt`, whose stamp is the start in UTC, or a `.vtt` in a
 desktop folder `2025-03-14 10.15.00 Topic`), the exporter's `YYYY-MM-DD_HHMM_topic-slug.vtt` names, or `.txt` with a
 zoom-searcher header, in the folder or the folders directly in it. Every time but the GMT stamp is read in

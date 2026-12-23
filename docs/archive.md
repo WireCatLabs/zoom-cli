@@ -62,8 +62,9 @@ transcripts and AI summaries. It does not create missing transcripts. Check Zoom
 [generation and retention settings](zoom-app.md#before-your-first-zm-meetings-sync) if the text is absent.
 
 Use `meetings sync --lookback-days 7` to revisit the last seven days, or an older explicit
-`meetings sync --since-time 2026-10-01` for earlier occurrences whose transcript appeared later. The cursor alone
-does not guarantee that late transcripts are revisited. Run one sync at a time for the same account, so two
+`meetings sync --since-time 2026-10-01` for earlier occurrences whose transcript appeared later. Each sync also reads the
+two days before its cursor again, because Zoom lists a meeting only after it has ended; a transcript that comes later
+than that needs one of the two options. Run one sync at a time for the same account, so two
 syncs do not create the same events. A failed occurrence leaves the cursor unchanged so the next sync can retry it.
 
 ## Downloaded transcripts
@@ -117,7 +118,8 @@ importing a partial folder.
 
 For repeated API ingestion, use `zm personal watch api --lookback-days 7 --jsonl`. `zm personal watch files [folder]` watches
 a transcript folder, `files.folder` when none is given. With neither, the configured source applies.
-API watching accepts `--since-time` and revisits zero through 31 days, and requires online access.
+API watching accepts `--since-time` and `--lookback-days` (zero through 31; two days are always read again), and requires
+online access.
 `--since-time` sets the initial lower bound; after a successful cursor write, later cycles use the cursor
 with the selected overlap. Failed cycles retain the initial bound until a cursor write succeeds.
 The overlap also subtracts from the initial `--since-time` bound.
