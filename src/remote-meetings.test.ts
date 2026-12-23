@@ -1,6 +1,12 @@
+import { meetingManagementContract } from "@wirecat/cli-core/testing"
 import { expect, it, vi } from "vitest"
 import { getZoomProfile } from "./recordings.js"
-import { createZoomMeetingManagement, type MeetingChange, ZoomRemoteMeetings } from "./remote-meetings.js"
+import {
+  createZoomMeetingManagement,
+  type MeetingChange,
+  ZoomRemoteMeetings,
+  zoomMeetingPorts,
+} from "./remote-meetings.js"
 
 const scopes = [
   "meeting:read:list_meetings",
@@ -29,6 +35,15 @@ const fixture = {
   start_url: "https://zoom.us/private-example-host-token",
 }
 const source = (fetcher: typeof fetch) => new ZoomRemoteMeetings(tokens, fetcher, { sleep: async () => {} })
+
+for (const { name, run } of meetingManagementContract(() => ({
+  scope: { provider: "zoom", account: "Alice Example profile" },
+  ports: zoomMeetingPorts(
+    source(async (_url, init) => (init?.method === "POST" ? response(fixture, 201) : response(null, 204))),
+  ),
+  id: String(fixture.id),
+})))
+  it(name, run)
 
 it("reads invitations by Zoom's meeting number, and keeps host start URLs out of a created meeting", async () => {
   expect(await source(async () => response({ invitation: "Example invitation" })).invitation("123456")).toEqual({

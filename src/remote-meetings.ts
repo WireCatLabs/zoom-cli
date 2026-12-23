@@ -5,6 +5,7 @@ import {
   type ManagedMeeting,
   type ManagedMeetingChange,
   type MeetingManagement,
+  type MeetingManagementPorts,
   validateMeetingChange,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -180,26 +181,25 @@ export type RemoteMeetingsService = Pick<ZoomRemoteMeetings, "invitation" | "cre
 // Zoom schedules, so a create names its start; there is no instant meeting to start from here.
 const ZOOM_FIELDS = { fields: ["title", "startTime", "durationMinutes", "timezone", "agenda"] } as const
 
+export const zoomMeetingPorts = (remote: RemoteMeetingsService): MeetingManagementPorts => ({
+  fields: { create: ZOOM_FIELDS, update: ZOOM_FIELDS },
+  invitation: (id, { signal }) => remote.invitation(id, { signal }),
+  create: async (change, { signal }) => {
+    const receipt = await remote.create({ ...zoomChange(change), type: 2 }, { apply: true, signal })
+    if (!receipt.meeting) throw new CliError("outcome_unknown", "Zoom did not acknowledge the created meeting")
+    return managedMeeting(receipt.meeting)
+  },
+  update: async (id, change, { signal }) => {
+    await remote.update(id, zoomChange(change), { apply: true, signal })
+  },
+  cancel: async (id, { signal, occurrenceId }) => {
+    await remote.cancel(id, { apply: true, signal, occurrenceId })
+  },
+})
+
 /** The remote client must already be bound to the selected account's token manager. */
 export const createZoomMeetingManagement = (remote: RemoteMeetingsService, account: string) =>
-  createMeetingManagement(
-    { provider: "zoom", account },
-    {
-      fields: { create: ZOOM_FIELDS, update: ZOOM_FIELDS },
-      invitation: (id, { signal }) => remote.invitation(id, { signal }),
-      create: async (change, { signal }) => {
-        const receipt = await remote.create({ ...zoomChange(change), type: 2 }, { apply: true, signal })
-        if (!receipt.meeting) throw new CliError("outcome_unknown", "Zoom did not acknowledge the created meeting")
-        return managedMeeting(receipt.meeting)
-      },
-      update: async (id, change, { signal }) => {
-        await remote.update(id, zoomChange(change), { apply: true, signal })
-      },
-      cancel: async (id, { signal, occurrenceId }) => {
-        await remote.cancel(id, { apply: true, signal, occurrenceId })
-      },
-    },
-  )
+  createMeetingManagement({ provider: "zoom", account }, zoomMeetingPorts(remote))
 
 /**
  * The management `meetings create|update|cancel|invitation` mount with: its declaration is the same for every profile,
