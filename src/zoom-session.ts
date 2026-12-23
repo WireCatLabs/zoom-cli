@@ -1,5 +1,11 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
-import { type Configuration, environmentOf, oauthSessionCommand } from "@wirecat/cli-core"
+import {
+  type Configuration,
+  environmentOf,
+  oauthSessionCommand,
+  recalledAccount,
+  rememberAccount,
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { addProfile, readConfig, setConfig } from "./config.js"
 import { legacyLoginService } from "./folders.js"
@@ -69,8 +75,18 @@ export const zoomSessionCommand = (
         throw error
       }
     },
-    claim: () => {},
-    afterSignIn: (_command, { client, profile }) => {
+    // Without user:read:user Zoom does not say who signed in, so there is nothing to compare or to remember.
+    claim: (env, profile, id) => {
+      const previous = recalledAccount(ZM, "zoom", profile, env)?.account
+      if (id && previous && previous !== id)
+        throw new CliError(
+          "authentication_error",
+          `profile ${profile} holds the meetings of another Zoom user; sign this one in under a new profile name`,
+          { reason: "profile.wrong-account" },
+        )
+    },
+    afterSignIn: (_command, { client, env, profile, id }) => {
+      if (id) rememberAccount(ZM, profile, id, env)
       // A refresh uses the configured app, so an app named only for this sign-in is kept with it (WC-SECR-25).
       if (client.source === "flag") setConfig(deps.configPath, "zoom.client_id", client.clientId)
       addProfile(deps.configPath, profile)

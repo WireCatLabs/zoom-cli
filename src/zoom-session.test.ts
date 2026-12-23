@@ -145,4 +145,25 @@ describe("zm session on cli-core's oauthSessionCommand", () => {
     expect(keyring.get("zoom-cli", "oauth:zoom:work")).toContain("example-new")
     expect(readConfig(deps.configPath)).toMatchObject({ clientId: "example-flag-client", profiles: ["work"] })
   })
+
+  it("refuses another Zoom user under the same profile, and keeps the first one's sign-in", async () => {
+    const { deps, keyring, error } = setup()
+    let user = "example-first"
+    deps.fetch = async () => Response.json({ id: user, email: `${user}@example.com`, display_name: "Example" })
+    deps.openBrowser = async (url) => {
+      const state = new URL(url).searchParams.get("state") ?? ""
+      await fetch(`http://127.0.0.1:${state.split(".")[0]}/callback?${new URLSearchParams({ state, code: "c" })}`)
+    }
+    const signIn = (profile: string) => run(["--json", profile, "session", "start"], deps)
+    expect(await signIn("work")).toBe(0)
+    expect(await signIn("work")).toBe(0)
+    const first = keyring.get("zoom-cli", "oauth:zoom:work")
+    user = "example-second"
+    expect(await signIn("work")).not.toBe(0)
+    expect(error()).toMatchObject({ code: "authentication_error", reason: "profile.wrong-account" })
+    expect(keyring.get("zoom-cli", "oauth:zoom:work")).toBe(first)
+    expect(await run(["--json", "work", "session", "end"], deps)).toBe(0)
+    expect(await signIn("work")).not.toBe(0)
+    expect(await signIn("home")).toBe(0)
+  })
 })

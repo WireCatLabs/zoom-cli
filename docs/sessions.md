@@ -97,7 +97,8 @@ that only imports files. Read commands only look a profile up: sync or import on
 `meetings list` to find it.
 
 For another Zoom user, start a second profile — `zm work session start` — and choose that user in
-the browser. Each profile's login is its own keyring entry, `oauth:zoom:<profile>` under the service `zoom-cli`.
+the browser. A profile remembers which Zoom user signed in, and `session start` refuses another one with
+`profile.wrong-account`. Each profile's login is its own keyring entry, `oauth:zoom:<profile>` under the service `zoom-cli`.
 Older versions kept logins under `zoom-cli:<configuration directory>` as `<client id>:<profile>`; the
 first run copies one to the new entry and leaves the old one until `session end`.
 
