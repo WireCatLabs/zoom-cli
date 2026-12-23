@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.93.0 — 23.12.2026
+
+### Changed — may break callers
+
+- **`meetings import` exits 13, not 0, when a file could not be saved.** The answer is still printed on stdout, with
+  `failed`, `meta.complete: false` and the reason in `warnings`, and the other files are saved. Watch for: a script that
+  runs on after an import with a failed file now stops there. `meetings sync` still exits 0 and says it in `meta`.
+
+### Fixed
+
+- **One changed recording no longer stops a date-range archive.** When a recording file changed at Zoom, or the archived
+  file was changed or removed here, `recordings download --since-time … --until-time …` and `recordings schedule run`
+  stopped at that meeting on every run, and newer recordings were never saved. They now save everything else and end
+  with an error that names the meetings; download those to a new archive destination.
+- **The chat of a meeting recorded in parts is stored whole.** Zoom makes a chat file for each part of the recording, and
+  only the first was read.
+- **A chat Zoom is still preparing is read by a later sync.** It counted as "no chat" and was never asked for again.
+- **A meeting that runs while `zm meetings sync` or `zm watch api` works is no longer missed.** Zoom lists a meeting only
+  after it has ended, under the time it started. A sync during the call moved its start point past that time, so every
+  later plain sync skipped the meeting and still said it was complete; a default `zm watch api` missed almost every
+  meeting. Each sync now also reads the two days before its start point again; `--lookback-days` makes that longer.
+  To get meetings missed before, run `zm <profile> meetings sync --lookback-days 31` once, or
+  `--since-time <date>` for older ones.
+- **`meetings sync` with `source: files` reads a transcript file added after the last sync.** A meeting from before that
+  sync was skipped and the answer said it was complete. The two days before the start point are read again here too.
+- **A `meetings sync` that stopped at its deadline says so.** It failed with `invalid_response` after it had saved
+  meetings. The answer now has `stopped`, `remaining` and `meta.complete: false`, and names the next step.
+- **`meetings sync`, `meetings import` and `watch` are not complete when a meeting could not be saved whole.** The
+  meeting was named in `warnings` only, beside `meta.complete: true`. It is now counted in `failed`, with
+  `meta.complete: false` and an entry in `meta.issues`.
+- **`meetings status` no longer says complete after a sync that stopped at its deadline.** It now says `partial` until
+  a sync reaches every meeting.
+- **`meetings sync --since-time` older than six months says what is missing.** Zoom lists scheduled meetings of the last
+  six months only, and the answer said it was complete. It now has `meta.complete: false` and names the gap under
+  `missing`. The docs say that instant meetings are not in Zoom's list either.
+- **A Zoom change answered with a server error is an unknown outcome.** `meetings create`, `update` and `cancel` that
+  Zoom answered with HTTP 500 or higher ended as `provider_unavailable`, which reads as "nothing happened, try again",
+  though Zoom may have made the change. They now end with `outcome_unknown` (exit 14): check Zoom before you repeat.
+- **`zm <profile> session start` refuses another Zoom user than the profile's own.** Nothing stopped a second user from
+  signing in under the same profile, and their meetings then went in among the first one's. zm now remembers who signed
+  in and answers `profile.wrong-account`; the saved sign-in stays as it was. A profile signed in before this version is
+  remembered at its next `session start`. Without the optional `user:read:user` scope Zoom does not say who signed in,
+  and nothing is refused.
+- **A repeated `recordings download` of the same dates finds what appeared since** (cli-core 3.23.0). A range whose last
+  day was still going on counted as read whole.
+- **`meetings sync --since-time` later than the last sync skips nothing for the next plain sync**, and a meeting that
+  failed in the first sync is tried again (cli-core 3.23.0).
+- **A connection that breaks in the middle of an answer is `network_error` or `timeout`** (cli-base 3.9.0), not "the
+  command failed; this is a bug".
+
 ## 0.92.1 — 15.12.2026
 
 ### Fixed
