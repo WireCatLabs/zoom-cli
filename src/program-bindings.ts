@@ -64,6 +64,7 @@ import { addStoreCommands } from "./store-commands.js"
 import {
   connectSelectedProfile,
   indexesToTheEnd,
+  indexSaved,
   readsOnly,
   type StoreConnection,
   type StoreConnectRequest,
@@ -485,8 +486,7 @@ export const bindZoomProgram = (program: Command, given: ProgramDeps, lifecycle:
       try {
         const connection = await closing
         // A store's close indexes for 1 s only, and a search never indexes: what a big sync saved would wait.
-        if (connection && indexesToTheEnd(activeAction))
-          await connection.upkeep?.(() => signal()?.aborted === true).catch(() => undefined)
+        if (connection && indexesToTheEnd(activeAction)) await indexSaved(connection, () => signal()?.aborted === true)
         await connection?.close()
       } catch {
         throw new CliError("configuration_error", "could not close the shared meeting store")

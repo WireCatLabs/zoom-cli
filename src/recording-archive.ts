@@ -194,7 +194,10 @@ export const archiveRecording = async (
       const existing = manifest.files.find((file) => file.id === asset.id)
       if (existing) {
         const seen = verified.files[existing.path]
-        const stat = await lstat(join(root, existing.path)).catch(() => undefined)
+        const stat = await lstat(join(root, existing.path)).catch(() => {
+          // A file that cannot be read counts as changed, so it is checked in full below.
+          return undefined
+        })
         const unchanged =
           seen !== undefined &&
           stat?.isFile() === true &&
@@ -301,7 +304,10 @@ export const archiveRecording = async (
           })
           break
         } catch (error) {
-          if (!persistent) await unlink(temp).catch(() => undefined)
+          if (!persistent)
+            await unlink(temp).catch(() => {
+              // Most often it was never made; the download's own error is the one to report.
+            })
           checkCancelled(signal)
           const retryable =
             error instanceof DownloadFailure

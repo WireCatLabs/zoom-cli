@@ -6,6 +6,7 @@ import { checkCancelled, type ZoneAssumptions } from "./errors.js"
 import { importFile, readDownloadedFiles, validateDownloadedFiles } from "./files.js"
 import type { ProgramDeps } from "./program.js"
 import {
+  indexSaved,
   type StoreConnection,
   type StoreConnectRequest,
   storeUnavailable,
@@ -169,7 +170,7 @@ export const createWatchService = ({
         if (cycle) {
           try {
             // A store's close indexes for 1 s only: what a cycle saved would wait unsearchable for later cycles.
-            await cycle.upkeep?.(() => operation.aborted).catch(() => undefined)
+            await indexSaved(cycle, () => operation.aborted)
             await cycle.close()
           } catch {
             failure ??= new CliError("configuration_error", "could not close the shared meeting store")

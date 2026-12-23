@@ -148,6 +148,55 @@ it("a sync that stops gives a valid answer that says it is not whole", async () 
   })
 })
 
+it("a sync with a meeting that was not saved whole is not complete", async () => {
+  const { deps, clock } = await setup()
+  clock.now = at("12:00")
+  const output: string[] = []
+  deps.data = (text) => output.push(text)
+  const single = deps.fetch
+  deps.fetch = async (input, init) =>
+    new URL(String(input)).pathname.endsWith("/participants")
+      ? response({ code: 200, message: "example refusal" }, 400)
+      : (single?.(input, init) as Promise<Response>)
+  expect(await run(["meetings", "sync", "--json"], deps)).toBe(0)
+  expect(JSON.parse(output.pop() ?? "{}")).toMatchObject({
+    item: { failed: 1 },
+    meta: { complete: false, issues: [{ code: "provider_error", source: "zoom" }] },
+  })
+})
+
+it("an import and a watch cycle with a meeting that was not saved are not complete", async () => {
+  const { deps, controller } = await setup()
+  const output: string[] = []
+  deps.data = (text) => output.push(text)
+  deps.streamData = async (text) => {
+    output.push(text)
+    controller.abort(new CliError("cancelled", "example done"))
+  }
+  const store = memoryMeetingStore()
+  store.saveMeeting = async () => {
+    throw new Error("example refusal")
+  }
+  deps.connectStore = async () => fakeConnection({ store, accountId: 1, close: async () => {} })
+  deps.readFiles = async () => [
+    {
+      name: "GMT20261010-080000_Recording.transcript.vtt",
+      content: "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nAnna: hello\n",
+    },
+  ]
+  const incomplete = { complete: false, issues: [{ code: "invalid_response", source: "files" }] }
+  // Import declares no `partial`, so the exit code is that of the first issue (WC-OUT-8).
+  expect(await run(["meetings", "import", "example-folder", "--json"], deps)).toBe(13)
+  expect(JSON.parse(output.pop() ?? "{}")).toMatchObject({ item: { meetings: 0, failed: 1 }, meta: incomplete })
+  expect(await run(["watch", "files", "example-folder", "--jsonl"], deps)).toBe(130)
+  const [item, end] = (output.pop() ?? "")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line))
+  expect(item).toMatchObject({ data: { meetings: 0, failed: 1 } })
+  expect(end).toMatchObject(incomplete)
+})
+
 it("a watch with cycles before, during and after a meeting keeps it", async () => {
   const { deps, clock, controller, stored } = await setup()
   deps.sleep = async () => {

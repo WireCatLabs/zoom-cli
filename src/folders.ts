@@ -77,7 +77,9 @@ export const moveLegacyFolders = (options: FolderOptions = {}): void => {
     const attempt = (step: () => void) => {
       try {
         step()
-      } catch {}
+      } catch {
+        // Described above: the entry stays in the old folder.
+      }
     }
     attempt(() => mkdirSync(current[kind], { recursive: true, mode: 0o700 }))
     let names: string[] = []

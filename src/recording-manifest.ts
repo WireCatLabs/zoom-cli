@@ -73,7 +73,9 @@ export const readVerified = async (root: string): Promise<Verified> => {
     } finally {
       await file.close()
     }
-  } catch {}
+  } catch {
+    // Only a cache of checks already made: without it every file is verified again.
+  }
   return { version: 1, files: {} }
 }
 export const writeVerified = async (root: string, verified: Verified) => {

@@ -306,7 +306,9 @@ export const createStoreConnector =
         },
       }
     } catch (error) {
-      await store?.close().catch(() => undefined)
+      await store?.close().catch(() => {
+        // The error that stopped the opening is the one to report.
+      })
       if (isCliError(error) && error.code === "not_found")
         throw new CliError(
           "configuration_error",
@@ -319,3 +321,12 @@ export const createStoreConnector =
       )
     }
   }
+
+/** Indexes what was saved until it is done or `stopped`; a failure loses nothing, since the next upkeep indexes it. */
+export const indexSaved = async (connection: Pick<StoreConnection, "upkeep">, stopped: () => boolean) => {
+  try {
+    await connection.upkeep?.(stopped)
+  } catch {
+    // See above.
+  }
+}
