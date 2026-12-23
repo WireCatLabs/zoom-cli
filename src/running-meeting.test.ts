@@ -102,6 +102,35 @@ it("a sync from before Zoom's six months says that older meetings are missing", 
   expect(await sync("2026-01-01")).not.toHaveProperty("missing")
 })
 
+it("a sync that stops gives a valid answer that says it is not whole", async () => {
+  const { deps, clock } = await setup()
+  clock.now = at("12:00")
+  const output: string[] = []
+  deps.data = (text) => output.push(text)
+  const times = ["2026-10-10T08:00:00Z", "2026-10-10T10:00:00Z"]
+  const single = deps.fetch
+  deps.fetch = async (input, init) => {
+    if (!new URL(String(input)).pathname.endsWith("/instances")) return single?.(input, init) as Promise<Response>
+    return response({ meetings: times.map((start_time, i) => ({ uuid: `example-instance-${i}`, start_time })) })
+  }
+  const sync = async (timeout: string) => {
+    expect(await run(["meetings", "sync", "--timeout", timeout, "--json"], deps)).toBe(0)
+    return JSON.parse(output.pop() ?? "{}")
+  }
+  const none = await sync("2s")
+  expect(none).toMatchObject({
+    item: { meetings: 0, remaining: 2 },
+    meta: { complete: false },
+    missing: [{ why: expect.stringContaining("raise --timeout") }],
+  })
+  expect(none).not.toHaveProperty("next")
+  expect(await sync("8s")).toMatchObject({
+    item: { meetings: 1, remaining: 1 },
+    meta: { complete: false },
+    next: [{ command: "meetings sync", args: { timeout: expect.anything() } }],
+  })
+})
+
 it("a watch with cycles before, during and after a meeting keeps it", async () => {
   const { deps, clock, controller, stored } = await setup()
   deps.sleep = async () => {
